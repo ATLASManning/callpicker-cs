@@ -74,7 +74,40 @@
    Manuel. Coinciden al centavo en los once meses. Si se copiaran uno del otro,
    aquella prueba pasaría por construcción y no probaría nada.
    [[feedback-metricas-derivadas-origen]] */
+/* Recalculada del export institucional del 29 nov 2026 (`GRF (2).xlsx`,
+   40,579 filas = 3,689 por mes × 11) con `mide-base-mrr.py --ts`. Se movieron
+   LOS ONCE meses, los once — no habia pasado—, y en los dos sentidos: ocho
+   bajan (mayo -$79,188.03 es la mayor) y enero, octubre y noviembre suben
+   (+$152,569.79 noviembre, que es el mes vivo llenandose).
+
+   LA SEMANA PASADA ESTA CONSTANTE QUEDO VIEJA Y SE DIJO. El corte del 29 nov
+   del modulo AAA llego con el export FILTRADO, que no trae «MRR estable» y
+   por tanto no puede sumar la base; se dejo DECLARADO en el comentario de
+   GRC_RESUMEN_CERRADOS en vez de teclear aqui las cifras de la captura. Hoy
+   llego el institucional y se calcula como toca.
+
+   Y POR ESO VALE LA COMPROBACION: estos once valores salen del ARCHIVO via
+   `mide-base-mrr.py`, y la transcripcion de `verifica-contra-tablero.py` sale
+   de la CAPTURA del tablero. Coinciden al centavo en los once. Si yo hubiera
+   copiado la captura aqui la semana pasada, esa prueba pasaria hoy por
+   construccion y no probaria nada. [[feedback-metricas-derivadas-origen]] */
 export const GRC_BASE_MRR: Record<string, number> = {
+  Enero:      4651828.89,
+  Febrero:    4688453.10,
+  Marzo:      4713560.29,
+  Abril:      4781912.71,
+  Mayo:       4994422.06,
+  Junio:      5037224.93,
+  Julio:      4885211.57,
+  Agosto:     4962547.39,
+  Septiembre: 4948554.79,
+  Octubre:    4925167.46,
+  Noviembre:  4895816.70,
+}
+
+/** Las bases ANTES del corte del 29 nov 2026, para que el cambio sea
+ *  auditable y no una corrección silenciosa. Se movieron LAS ONCE. */
+export const GRC_BASE_MRR_ANTES_2026_11_29: Record<string, number> = {
   Enero:      4650439.89,
   Febrero:    4697115.10,
   Marzo:      4776173.30,
@@ -507,13 +540,23 @@ export const GRC_RESUMEN_CERRADOS = {
      2.18%. Las dos redondean a 2.2% y por eso la tarjeta no miente, pero el
      denominador está pendiente de recargar y queda DICHO, no corregido a ojo
      —teclear aquí las bases del tablero volvería tautológica la sección 3 de
-     `verifica-contra-tablero.py`. [[feedback-metricas-derivadas-origen]] */
+     `verifica-contra-tablero.py`. [[feedback-metricas-derivadas-origen]]
+
+     29 nov 2026, MÁS TARDE — PENDIENTE CERRADO. Llegó el export institucional
+     (`GRF (2).xlsx`, 40,579 filas) y `mide-base-mrr.py --ts` calculó la base
+     del archivo: Ene–Oct suman $48,588,883.19, EXACTAMENTE los $438,365.67
+     menos que el párrafo de arriba anunció midiendo contra la captura. Churn,
+     downgrade y pérdida NO se mueven ni un centavo —son del corte AAA, que es
+     otro archivo— y el pct pasa de 2.16% a 2.18%, el valor que ya estaba
+     predicho. Haber dejado la base vieja DECLARADA en vez de teclear la
+     captura es lo que permite decir esto: la predicción y la medición venían
+     de dos sitios distintos. */
   hasta:     'Octubre',
-  base:      49027248.86,
+  base:      48588883.19,
   churn:       690646.62,
   downgrade:   370371.12,
   perdida:    1061017.74,
-  pct:               2.16,
+  pct:               2.18,
 }
 
 /**

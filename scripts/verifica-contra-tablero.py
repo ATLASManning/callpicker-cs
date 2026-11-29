@@ -75,7 +75,12 @@ FECHA_TRANSCRIPCION = '29 nov 2026'
 # Zoho. No discrepa: lo que falta es RECARGAR el institucional. Se declara con
 # palabras cual de los dos lados va atras, que es justo lo que el guardia hace
 # en el otro sentido. [[feedback-contexto-ia-sin-huecos]]
-CORTE_TRANSCRITO = '(el institucional del 29 nov, SIN DESCARGAR)'
+#
+# MISMO 29 nov, MAS TARDE: llego el institucional y las dos señas vuelven a
+# apuntar a un archivo real, asi que la comparacion VUELVE A APLICAR y las
+# tres secciones se contrastan de verdad. El sentinel de arriba duro unas
+# horas, que es lo que tenia que durar.
+CORTE_TRANSCRITO = 'GRF (2).xlsx'
 
 # EL NOMBRE NO BASTA PARA IDENTIFICAR UN CORTE, y lo descubri el 22 nov 2026.
 # El corte del 16 nov y el del 22 nov son archivos DISTINTOS —se descargan como
@@ -87,7 +92,7 @@ CORTE_TRANSCRITO = '(el institucional del 29 nov, SIN DESCARGAR)'
 # se hizo. Se le anade el conteo de filas, que si distingue (3,670 -> 3,675).
 # [[churn-analisis-data]] — el rotulo manda, pero un rotulo que se repite no
 # rotula nada.
-FILAS_TRANSCRITAS = None
+FILAS_TRANSCRITAS = 3689
 
 # ── TRANSCRIPCION DEL TABLERO (29 nov 2026) ─────────────────────────────────
 # Copiada de la captura que mando Jose Manuel el 29 nov 2026, celda por celda.

@@ -120,8 +120,14 @@ ago = [m for m in SER if m['mes'] == 'Agosto'][0]
 # numero calculado del corte era correcto— pero hasta hoy eso no estaba
 # MEDIDO, y «resulto estar bien» no es lo mismo que «se comprobo».
 # [[feedback-metricas-derivadas-origen]]
-prueba('Agosto acumulado 16.8%% (17.1%% hasta el 11 oct · 17.0%% hasta el 6 nov)',
-       abs(ago['grcAcumulado'] - 16.8) < 0.1,
+# 29 nov 2026: baja a 16.4%. NO es agosto el que se movio —su propio mes pasa
+# de 2.0% a 1.9%—: el acumulado arrastra los SIETE meses anteriores, que se
+# reexpresaron todos. Y esta vez el contraste es el bueno: la captura del
+# tablero del 29 nov imprime agosto acumulado 16.4% y el corte lo CALCULA en
+# 16.4%, dos origenes independientes. Se mueve el contraste, nunca la
+# tolerancia. [[feedback-metricas-derivadas-origen]]
+prueba('Agosto acumulado 16.4%% (17.1%% el 11 oct · 17.0%% el 6 nov · 16.8%% el 22 nov)',
+       abs(ago['grcAcumulado'] - 16.4) < 0.1,
        '%.1f%%' % ago['grcAcumulado'])
 
 print()
@@ -317,7 +323,7 @@ PUB_ANTES_2026_11_22 = {
 # CELDA contra la captura del tablero que mando Jose Manuel el 22 nov 2026, y
 # el contraste completo vive en `verifica-contra-tablero.py`, que vuelve a
 # APLICAR despues de seis dias sin hacerse. [[feedback-metricas-derivadas-origen]]
-PUB = {
+PUB_ANTES_2026_11_29 = {
        'Enero': (4650439.89, 74083.11, 20848.01),
        'Febrero': (4697115.10, 65589.19, 34216.37),
        'Marzo': (4776173.30, 82546.00, 25734.97),
@@ -328,6 +334,49 @@ PUB = {
        'Agosto': (5017300.54, 48826.00, 49851.84),
        'Septiembre': (4986168.16, 65298.96, 53799.34),
        'Octubre': (4921518.85, 235976.53, 37084.10)}
+
+# ── REEXPRESION DEL 29-NOV-2026 (export institucional `GRF (2).xlsx`) ─────
+# SE MUEVEN LOS DIEZ meses cerrados, los diez. No habia pasado: las
+# reexpresiones anteriores tocaban dos, tres o seis. Y las bases bajan en
+# ocho de los diez —mayo -$79,188.03 es la mayor— mientras octubre y enero
+# suben. El movimiento NO es monotono ni en base ni en churn: marzo
+# (+$1,158.00), mayo (+$2,702.00), agosto (+$258.00) y septiembre
+# (+$3,952.00) SUBEN de churn mientras mayo pierde $18,873.77 de downgrade.
+# Leerlo como «todo se corrige a la baja» seria falso.
+#
+#   · Octubre  churn $235,976.53 -> $102,812.84 (-$133,163.69). SEPTIMA vez
+#     que un mes ya cerrado se corrige a la baja.
+#
+# El delta quedo EXPLICADO con `concilia-grc-zoho.py` ANTES de tocar esta
+# tabla, que es la condicion que el propio conciliador exige: CIERRA al
+# centavo contra el delta de perdida, -$390,129.27 = 336 lineas que estaban
+# marcadas como perdida y DESDE ENTONCES FACTURARON (-$496,189.52) + 45 que
+# pasaron a serlo (+$107,750.81) + 3 de monto + 2 clientes que desaparecieron
+# (-$1,198.00). [[regla-churn-mes-vencido]]
+#
+# CINCO CLIENTES DESAPARECIERON del export —ZD - Avagic ($1,029.00),
+# promovedades ($169.00) y tres sin perdida—. El conciliador lo llama «la otra
+# trampa» y con razon, pero las fuentes son un SNAPSHOT semanal: una fila que
+# falta hoy puede volver el viernes. Queda medido y fechado aqui, no escalado.
+# [[feedback-fuentes-semanales-snapshot]]
+#
+# LO QUE HACE FUERTE A ESTA TABLA: las diez filas coinciden con DOS origenes
+# independientes —la captura del tablero del 29 nov que mando Jose Manuel, y
+# la serie que `gen-grc-zoho.py` CALCULA fila por fila del archivo—. No es que
+# una se copiara de la otra: el contraste completo lo corre
+# `verifica-contra-tablero.py`, que con este corte vuelve a APLICAR y pasa en
+# sus tres secciones. [[feedback-metricas-derivadas-origen]]
+PUB = {
+       'Enero': (4651828.89, 74083.11, 20848.01),
+       'Febrero': (4688453.10, 65589.19, 34218.75),
+       'Marzo': (4713560.29, 83704.00, 26714.47),
+       'Abril': (4781912.71, 57056.06, 25917.59),
+       'Mayo': (4994422.06, 35288.00, 21753.49),
+       'Junio': (5037224.93, 86516.31, 77891.80),
+       'Julio': (4885211.57, 67262.15, 25870.50),
+       'Agosto': (4962547.39, 49084.00, 43033.82),
+       'Septiembre': (4948554.79, 69250.96, 53799.34),
+       'Octubre': (4925167.46, 102812.84, 40323.35)}
 for m in SER:
     p = PUB.get(m['mes'])
     if not p:
