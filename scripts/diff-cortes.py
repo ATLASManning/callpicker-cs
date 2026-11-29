@@ -88,6 +88,13 @@ def mes_de(v):
 
 
 def lee(fuente):
+    """Devuelve (cabecera, filas, indices_de_columna_sin_un_solo_dato).
+
+    El tercer valor hace falta para `recorta_cola_vacia`: una columna sin
+    encabezado NO se puede mirar desde `filas`, porque `idx` mete todas las
+    sin nombre bajo la misma clave `''` y se pisan entre si. Se mide aqui, en
+    la misma pasada, sobre la fila cruda.
+    """
     wb = openpyxl.load_workbook(fuente, data_only=True, read_only=True)
     ws = wb[wb.sheetnames[0]]
     it = ws.iter_rows(values_only=True)
@@ -95,22 +102,92 @@ def lee(fuente):
         cab = [str(c).strip() if c is not None else '' for c in next(it)]
     except StopIteration:
         wb.close()
-        return [], []
+        return [], [], set()
     idx = {c: i for i, c in enumerate(cab)}
+    con_dato = set()
     filas = []
     for r in it:
         if all(c is None or str(c).strip() == '' for c in r):
             continue
+        for i in range(min(len(cab), len(r))):
+            if r[i] is not None and str(r[i]).strip() != '':
+                con_dato.add(i)
         filas.append({c: (r[i] if i < len(r) else None) for c, i in idx.items()})
     wb.close()
-    return cab, filas
+    return cab, filas, set(range(len(cab))) - con_dato
+
+
+def recorta_cola_vacia(cab, vacias):
+    """Quita del FINAL las columnas que no tienen ni encabezado ni un dato.
+
+    Excel arrastra columnas fantasma al final de una hoja: sin nombre y sin una
+    sola celda llena. Cuando el export deja de traerlas, la cabecera cambia y
+    el chequeo de columnas se planta — con razon, porque no sabe que son
+    fantasma. Pero plantarse ahi es plantarse por nada: **ningun modulo puede
+    leer una columna que no tiene nombre**, todos piden por `Nombre del Plan`,
+    `Minutos Incluidos` y demas.
+
+    Tres condiciones, y las tres hacen falta:
+      - sin encabezado — si tiene nombre, algo puede pedirla;
+      - sin un solo dato en todo el archivo — si trae algo, se pierde;
+      - al FINAL — una columna fantasma EN MEDIO corre a todas las de su
+        derecha, y eso si cambia la forma de la hoja.
+
+    Lo que se recorta se imprime. Un recorte silencioso convertiria este
+    guardia en un interruptor.
+    """
+    n = len(cab)
+    while n > 0 and cab[n - 1] == '' and (n - 1) in vacias:
+        n -= 1
+    return cab[:n], len(cab) - n
+
+
+def autoprueba_recorte():
+    """Lo que el recorte NO debe tragarse. Sin esto es un interruptor.
+
+    Un relajamiento solo esta probado por los casos que tiene que seguir
+    bloqueando, no por el que vino a permitir.
+    """
+    CASOS = [
+        # (rotulo, cabecera, indices sin dato, cuantas debe recortar)
+        (u'el caso real: 8 fantasma al final',
+         ['CID', 'Monto'] + [''] * 8, set(range(2, 10)), 8),
+        (u'una sin nombre pero CON dato NO se recorta',
+         ['CID', 'Monto', ''], {1}, 0),
+        (u'una sin nombre EN MEDIO no se recorta (correria las de su derecha)',
+         ['CID', '', 'Monto'], {1}, 0),
+        (u'una columna CON nombre y vacia tampoco: algo puede pedirla',
+         ['CID', 'Monto', 'Sesiones'], {2}, 0),
+        (u'mezcla: recorta solo la cola, no la de en medio',
+         ['CID', '', 'Monto', '', ''], {1, 3, 4}, 2),
+        (u'una hoja sin columnas no revienta', [], set(), 0),
+    ]
+    fallos = 0
+    print(u'  AUTOPRUEBA DEL RECORTE — lo que debe seguir bloqueando:')
+    for rotulo, cab, vacias, esperado in CASOS:
+        _, quitadas = recorta_cola_vacia(list(cab), vacias)
+        ok = quitadas == esperado
+        fallos += 0 if ok else 1
+        print(u'    %s %s  (recorta %d, se esperaba %d)'
+              % (u'ok  ' if ok else u'***', rotulo, quitadas, esperado))
+    # Y la prueba que de verdad importa: que un cambio REAL de columnas siga
+    # siendo distinto despues de recortar las dos cabeceras.
+    a, _ = recorta_cola_vacia(['CID', 'Monto del plan', ''], {2})
+    b, _ = recorta_cola_vacia(['CID', 'Monto', ''], {2})
+    ok = a != b
+    fallos += 0 if ok else 1
+    print(u'    %s un nombre de columna que cambia SIGUE siendo distinto tras recortar'
+          % (u'ok  ' if ok else u'***'))
+    print(u'  %s' % (u'autoprueba en verde.' if not fallos
+                     else u'*** %d caso(s) fallan: el recorte no sirve.' % fallos))
+    return 1 if fallos else 0
 
 
 def de_git(rev):
     r = subprocess.run(['git', 'show', '%s:%s' % (rev, REL)], cwd=RAIZ,
                        capture_output=True, timeout=180)
     if r.returncode != 0:
-        return None, None
+        return None, None, None
     return lee(io.BytesIO(r.stdout))
 
 
@@ -119,9 +196,11 @@ def clave(f):
 
 
 def main():
+    if '--autoprueba-recorte' in sys.argv:
+        return autoprueba_recorte()
     rev = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else 'HEAD'
-    cabN, nuevo = lee(os.path.join(RAIZ, REL))
-    cabV, viejo = de_git(rev)
+    cabN, nuevo, vaciasN = lee(os.path.join(RAIZ, REL))
+    cabV, viejo, vaciasV = de_git(rev)
     if viejo is None:
         print('  no se pudo leer %s en %s.' % (REL, rev))
         return 0
@@ -146,6 +225,15 @@ def main():
     print('  filas: %s  ->  %s   (%+d)' % (format(len(viejo), ','), format(len(nuevo), ','),
                                            len(nuevo) - len(viejo)))
     problemas = 0
+
+    # Las columnas fantasma de Excel se recortan ANTES de comparar, y se dice.
+    cabV, fueraV = recorta_cola_vacia(cabV, vaciasV)
+    cabN, fueraN = recorta_cola_vacia(cabN, vaciasN)
+    if fueraV or fueraN:
+        print('  (al final de la hoja habia columnas sin encabezado y sin un solo dato:')
+        print('   %d en %s y %d en el archivo nuevo. No se comparan porque ningun'
+              % (fueraV, rev, fueraN))
+        print('   modulo puede pedir una columna que no tiene nombre.)')
 
     if cabV != cabN:
         problemas += 1
