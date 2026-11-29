@@ -91,6 +91,18 @@ def juzga_meses(declarados, servidos):
     return True, u'los %d meses del archivo, con «%s» a la cabeza' % (len(declarados), nuevo)
 
 
+def juzga_origen(declarado, servido):
+    u"""(ok, motivo). Que la API sirva el corte que el archivo declara, no uno
+       anterior. Es la UNICA sena de /api/grc que distingue dos cortes
+       consecutivos: los meses y el mes vivo son identicos entre ellos."""
+    if not declarado:
+        return False, u'el archivo no declara origen'
+    if not servido:
+        return False, u'la API no declara origen'
+    return (declarado == servido,
+            u'la API dice «%s» y el archivo «%s»' % (servido, declarado))
+
+
 if args.autoprueba:
     assert esp['filas'] > 0, 'no leyo ninguna fila'
     assert esp['meses'], 'el archivo no declara ningun mes'
@@ -103,8 +115,20 @@ if args.autoprueba:
     assert not juzga_meses(d, d[1:])[0], 'deberia rechazar que falte un mes VIEJO'
     assert not juzga_meses([], d)[0], 'deberia rechazar que el archivo no declare meses'
     assert not juzga_meses(d, [])[0], 'deberia rechazar que la API no sirva nada'
-    print(u'\n  autoprueba: 5/5 — la regla acepta la serie buena y rechaza')
-    print(u'  que falte el mes nuevo, que falte uno viejo y los dos vacios.')
+    # Y la regla del corte, TAMBIEN al reves. Es la que faltaba el 29 nov 2026
+    # y por eso la sonda dio verde con el corte anterior en produccion.
+    assert juzga_origen('GRF (2).xlsx', 'GRF (2).xlsx')[0], (
+        'deberia aceptar el mismo corte')
+    assert not juzga_origen('GRF (2).xlsx', 'GRF.xlsx')[0], (
+        'deberia rechazar el corte ANTERIOR, que es el caso real que se colo')
+    assert not juzga_origen('GRF (2).xlsx', None)[0], (
+        'deberia rechazar que la API no declare origen')
+    assert not juzga_origen(None, 'GRF (2).xlsx')[0], (
+        'deberia rechazar que el archivo no declare origen')
+    print(u'\n  autoprueba: 9/9 — la regla de meses acepta la serie buena y')
+    print(u'  rechaza que falte el mes nuevo, que falte uno viejo y los dos')
+    print(u'  vacios; la del corte rechaza el corte ANTERIOR —el caso real que')
+    print(u'  se colo el 29 nov 2026— y los dos origenes ausentes.')
     sys.exit(0)
 
 E = {}
@@ -164,6 +188,31 @@ if isinstance(sv, list):
 mv = (v.get('meta') or {}).get('mesVivo') if isinstance(v, dict) else None
 exige(mv == esp['mesVivo'], u'el mes vivo de la API es «%s»' % esp['mesVivo'],
       u'la API dice «%s»' % mv)
+
+# ── QUE SEA EL CORTE DE HOY, NO SOLO «UN» CORTE ─────────────────────────────
+#
+# 29 nov 2026: esta sonda dio TODO VERDE mientras produccion servia el corte
+# ANTERIOR. No fallo nada porque no podia: la lista de meses, el mes vivo y el
+# cruce por CID son IDENTICOS entre dos cortes consecutivos —la serie es
+# acumulativa y el mes vivo tarda semanas en rotar—, asi que ninguna de esas
+# comprobaciones distingue el corte de hoy del de la semana pasada. Se vio por
+# casualidad, leyendo el `origen` que la sonda imprimia pero NO comparaba.
+#
+# El `origen` del meta SI distingue, y es la unica sena de este endpoint que
+# lo hace. Sin esto la sonda confirmaba el despliegue por omision, que es la
+# misma trampa del login de `sonda-grc-aaa-vivo.py`, dos horas antes y en otro
+# disfraz. [[feedback-verificar-antes-asegurar]]
+#
+# Si falla, lo mas probable es la ventana de propagacion de Vercel: se
+# reintenta antes de concluir, y por eso el detalle lo dice con palabras en
+# vez de gritar un descuadre que no se ha medido.
+og = (v.get('meta') or {}).get('origen') if isinstance(v, dict) else None
+ok_og, motivo_og = juzga_origen(esp['origen'], og)
+exige(ok_og, u'la API sirve el corte de HOY, no uno anterior',
+      motivo_og + (u'' if ok_og
+                   else u' — si el push es de hace un momento, es la ventana '
+                        u'de propagacion de Vercel: reintentar antes de '
+                        u'concluir fallo'))
 
 # EL ANTECEDENTE: la fuente cargando VACIA sin avisar. Si el mapa por cuenta
 # viene en cero para todas, no es un hallazgo — es el archivo que no llego.
