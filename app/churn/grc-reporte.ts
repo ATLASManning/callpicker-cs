@@ -482,20 +482,53 @@ export const GRC_RESUMEN_CERRADOS = {
      tres cifras vienen de `aaa-grc-data.ts` (corte AAA del 21 nov) y el
      tablero institucional del 22 nov imprime octubre en $273,060.63 y el
      acumulado cerrado en $1,215,274.49. Dos extracciones distintas, dos días
-     distintos, el mismo centavo. */
+     distintos, el mismo centavo.
+
+     29 nov 2026 — OCTAVA, y la más grande de las ocho: la pérdida contada de
+     los diez meses cerrados baja $154,256.75 (−12.7%), de $1,215,274.49 a
+     $1,061,017.74. El grueso es octubre, que corrige de $235,976.53 a
+     $102,812.84 de churn; es la SÉPTIMA vez que un mes ya cerrado se corrige
+     a la baja y la causa es la de siempre, cobranza entrando sobre líneas
+     marcadas como perdidas. [[regla-churn-mes-vencido]]
+
+     NO ES UN ESPEJO TECLEADO: las cuatro cifras las recalcula
+     `verifica-resumen-cerrados.py` desde `aaa-grc-data.ts` + `GRC_BASE_MRR`.
+     Y lo que les da peso es que el export del 29 nov reproduce las once filas
+     de churn y downgrade del tablero institucional AL CENTAVO —22 celdas, dos
+     extracciones distintas—, así que churn $690,646.62 y downgrade
+     $370,371.12 son exactamente el tablero menos noviembre.
+
+     LA BASE NO SE MUEVE Y ESO AQUÍ ES UNA CARENCIA, no una confirmación.
+     Siguen los mismos $49,027,248.86 porque `GRC_BASE_MRR` se calcula del
+     export INSTITUCIONAL y esta semana llegó el FILTRADO. El tablero del 29
+     nov imprime los once meses con base distinta —Ene–Oct suman
+     $48,588,883.19, o sea $438,365.67 MENOS que nuestro denominador—, así que
+     este 2.16% está calculado sobre una base vieja: con la del tablero daría
+     2.18%. Las dos redondean a 2.2% y por eso la tarjeta no miente, pero el
+     denominador está pendiente de recargar y queda DICHO, no corregido a ojo
+     —teclear aquí las bases del tablero volvería tautológica la sección 3 de
+     `verifica-contra-tablero.py`. [[feedback-metricas-derivadas-origen]] */
   hasta:     'Octubre',
   base:      49027248.86,
-  churn:       817641.31,
-  downgrade:   397633.18,
-  perdida:    1215274.49,
-  pct:               2.48,
+  churn:       690646.62,
+  downgrade:   370371.12,
+  perdida:    1061017.74,
+  pct:               2.16,
 }
 
 /**
  * El fraude / reestructura queda FUERA del Gross Revenue Churn: la pérdida
- * real del periodo enero–**octubre** es $1,655,555.93 —los tres churns más el
- * downgrade—, sin los $457,716.65 de fraude-reestructura de los mismos diez
+ * real del periodo enero–**octubre** es $1,495,270.80 —los tres churns más el
+ * downgrade—, sin los $446,316.11 de fraude-reestructura de los mismos diez
  * meses. Se reporta por separado.
+ *
+ * 29 nov 2026: baja desde $1,655,555.93 (−$160,285.13) y el fraude TAMBIÉN
+ * baja, −$11,400.54. Mismo periodo y misma composición: es octubre madurando
+ * —de $235,976.53 a $102,812.84 de churn— más tres cuentas que la fuente
+ * reclasificó de «Churn mensual» a «Downgrade» (Diprosa, Valdi abogados y
+ * Alpez, que cierra exacto: $4,200.00 → $750.00 + $3,450.00). El dinero de
+ * esas tres cambió de canasta, no desapareció, y se midió fila por fila antes
+ * de publicar. [[feedback-tablas-deben-cerrar]]
  *
  * 21 nov 2026: baja desde $1,692,860.67 (−$37,304.74) y el fraude NO se mueve.
  * Mismo periodo y misma composición: es octubre madurando, no un cambio de
