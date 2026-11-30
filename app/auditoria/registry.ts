@@ -52,6 +52,17 @@ export const AUDITORIA_REFS: AuditoriaRef[] = [
      del Municipio). Y el directorio de decisores que el asesor no encontraba
      lleva meses publicado en impas.mpiochih.gob.mx. */
   { id: 'impas-chihuahua',  nombre: 'IMPAS Municipio Chihuahua',       consecutivos: ['Z63'] },
+  /* Alta del 30 nov 2026. Contesta el 81% y no recupera la mitad de lo que
+     pierde: 1,000 de 2,071 perdidas identificables se quedaron sin devolución
+     en 7 días. Lo que el reporte entregado no podía ver está en la fuente de
+     chat: IML tiene DOS cuentas de Chatwoot y la que carga el volumen vino en
+     `operational_error`, así que el «−52%» que el documento presentaba como
+     debilidad mide la cuenta pequeña mientras el último dato fiable de la otra
+     son 75,237 mensajes. Ese cero es de la lectura, no del cliente
+     ([[callpicker-chat-fuente]]). Y el silencio de la relación es NUESTRO: 59
+     días sin contacto nuestro contra 15 tickets del cliente, uno de queja con
+     prioridad alta que vivió 36 días. */
+  { id: 'iml',             nombre: 'IML · Instituto Médico Langle',    consecutivos: ['F42'] },
   // ── Erick · la cartera que recibió el 15 oct 2026 ────────────────────
   //    (Era la cartera de Claudia Hernández. El rótulo decía su nombre
   //     hasta el 18 nov 2026, un mes después del relevo: `cuentas.asesor`
