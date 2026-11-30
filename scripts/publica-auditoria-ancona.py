@@ -80,6 +80,36 @@ EDICIONES = [
             u'del volumen y no mueve ninguna conclusi\u00f3n del reporte, '
             u'pero \u00abOtras 13 sucursales\u00bb es un cubo \u00abotros\u00bb '
             u'y un cubo que no cuadra deja de serlo.'), 1),
+
+    # La nota de la alerta va DENTRO del mismo `alert-card` que hace el
+    # daño: ahi es donde el lector tiene los $16,350 y los $18,516 en la
+    # misma frase. Una nota de esto en la cabecera no protege de nada.
+    (u'alerta ② · los $16,350 son BRUTOS',
+     u'En palabras del propio sistema: "es una cuenta '
+     u'renegociándose sola".</p>\n</div>',
+     u'En palabras del propio sistema: "es una cuenta '
+     u'renegociándose sola".</p>'
+     + nota(u'los $16,350 son la SUMA DE LAS CAÍDAS de marzo, abril, '
+            u'agosto y septiembre —una cifra bruta, y es la de nuestra '
+            u'propia alerta, no una medición de este reporte—. El '
+            u'Gross Revenue, que es la fuente institucional, mide el '
+            u'año completo: de $26,126 a $18,516, o sea <strong>$7,610 '
+            u'netos</strong>, porque en el mismo año la factura '
+            u'también SUBIÓ por el Asistente de Voz —cosa que '
+            u'el propio KAM dejó escrita el 1 de octubre—. Las dos '
+            u'cifras son ciertas y miden cosas distintas, pero puesta al '
+            u'lado de «sobre los $18,516 actuales» la bruta se lee '
+            u'como una caída del 88% cuando la real es del 29%. No citar '
+            u'los $16,350 como pérdida neta ante el cliente.')
+     + u'\n</div>', 1),
+
+    (u'FODA · el mismo downgrade, en amenazas',
+     u'representa hasta $16,350 de MRR que el cliente dejó de pagar '
+     u'sobre el total actual',
+     u'representa hasta $16,350 BRUTOS de MRR —la suma de las cuatro '
+     u'caídas; el GRC registra $7,610 netos en el año, de $26,126 '
+     u'a $18,516— que el cliente dejó de pagar sobre el total '
+     u'actual', 1),
 ]
 
 # La nota de cabecera: el REGISTRO de lo que cambio. Las correcciones
@@ -109,7 +139,10 @@ def main():
         u'recomendaciones de \u00a71 y \u00a79 ped\u00edan actuar \u00abantes '
         u'del 27 de noviembre de 2026\u00bb en un documento emitido el 30 de '
         u'noviembre: el plazo ya hab\u00eda vencido. La recomendaci\u00f3n no '
-        u'cambia, solo deja de citar una fecha pasada. Ninguna cifra de '
+        u'cambia, solo deja de citar una fecha pasada. (c) El bullet de '
+        u'amenazas del \u00a76 citaba los \u00ab$16,350 de MRR\u00bb sin decir '
+        u'que son brutos; ahora lo dice y da el neto del GRC ($7,610), igual '
+        u'que la nota de la alerta \u2461. Ninguna cifra de '
         u'llamadas se modific\u00f3.' % (len(EDICIONES), con_nota, sin_nota))
 
     todas = EDICIONES + [(u'cabecera \u00b7 el registro de los cambios',

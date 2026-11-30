@@ -404,7 +404,10 @@ else:
                 u'lector concluye que la cuenta se cayo un %.0f%%, y lo que '
                 u'cayo es el %.0f%%. La diferencia es que en el mismo ano '
                 u'SUBIO por el Asistente de Voz, cosa que el propio KAM dejo '
-                u'escrita el 1 oct. Va dicho en el expediente.'
+                u'escrita el 1 oct. Va dicho en el expediente Y dentro del '
+                u'documento publicado, en una nota DENTRO del mismo '
+                u'`alert-card` que junta las dos cifras: un aviso aqui no '
+                u'protege a quien abre el HTML.'
                 % (format(gross, ','), format(neto, ','),
                    format(int(fila['mrrIni']), ','),
                    format(int(fila['mrrFin']), ','), format(neto, ','),
