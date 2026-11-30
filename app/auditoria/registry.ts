@@ -142,6 +142,16 @@ export const AUDITORIA_REFS: AuditoriaRef[] = [
      entrantes NO es deterioro: la entrada volvió a Telmex y el cliente quiere
      portarla de vuelta. */
   { id: 'ehi-global',        nombre: 'EHI Global (Grupo Antyr)',          consecutivos: ['D8']  },
+  /* ── Alta del 30 nov 2026 ─────────────────────────────────────────────────
+     El reporte de llamadas está bien medido —77% de las entrantes no llega a
+     una persona— pero lo que cambia la conversación no estaba en él: el GRC
+     trae la cuenta en «Churn confirmado» con `mrrFin` $0, y el documento
+     entregado dejaba eso como un vacío por confirmar («Factura mensual $0»).
+     NO es una baja: `verificacion` dice «sigue_viva» y `cuentas.estado` es
+     `en_riesgo`, no `hibernacion`. Es la tercera cuenta con esa contradicción
+     abierta —van Sellomatic (D27) y Hospital Santa Rosa (C4)— y va declarada
+     dentro del documento publicado ([[polak-grupo-no-es-churn]]). */
+  { id: 'centro-estudios-posgrado', nombre: 'Centro de Estudios de Posgrado', consecutivos: ['F63'] },
   // ── Erick · altas posteriores al relevo ────────────────────────────────────
   //    (Dos expedientes del bloque «Dan» de arriba también son suyos según
   //     `cuentas.asesor`: VAEO Business Club (C51) y NERUC Sede Central

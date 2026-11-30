@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoría de llamadas · Centro de Estudios de Posgrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics desk, sobrio, evidencia antes que opinión
+   IDEA: expediente de auditoría operativa — hallazgo como titular, cifra y gráfica
+   PICTURE: embudo de las 434 entrantes + gráficas por mes, semana, día y hora
+   COLOUR and TYPE: blanco y negro + campo menta; estatus con semáforo funcional; Space Grotesk + Inter
+   LAYOUT: portada con cifra/embudo, bandas por eje de tiempo, FODA en rejilla, plan en tabla */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f10);--ink:light-dark(#111214,#eef0f2);--mute:light-dark(#5b616b,#a2a8b1);--line:light-dark(#e3e5e8,#2a2d31);--mint:light-dark(#b8f5d0,#123b2a);--mintink:light-dark(#0b3d26,#b8f5d0);--card:light-dark(#f6f7f8,#16181a);
+--ok:#12925f;--ivr:#e39b2d;--lost:#d23f36;--vm:#8a9099;--out:light-dark(#111214,#eef0f2);--outko:light-dark(#c9cdd3,#3a3e44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,50px)}h2{font-size:clamp(24px,3vw,34px);margin-bottom:6px}h3{font-size:19px;margin-bottom:6px}
+p{margin:.4em 0;max-width:72ch}.mute{color:var(--mute)}small,.small{font-size:13.5px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
+.hero .l{padding:clamp(28px,4vw,56px) max(5vw,16px)}.hero .r{background:var(--mint);color:var(--mintink);padding:clamp(28px,4vw,56px) max(4vw,16px);display:flex;flex-direction:column;justify-content:center}
+.meta{font-size:13.5px;color:var(--mute);margin-bottom:14px}
+.big{font:700 clamp(64px,10vw,120px)/0.9 "Space Grotesk",sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.kpis div{background:var(--bg);padding:14px}.kpis b{display:block;font:700 26px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mute)}
+.funnel{margin-top:18px}.frow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.bar{height:22px;background:color-mix(in srgb,var(--mintink) 12%,transparent);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}
+.frow em{font-style:normal;text-align:right;font-weight:600;white-space:nowrap}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap;background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}nav a:hover{border-color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.f{border-top:3px solid var(--ink);padding-top:12px}.f .n{font:700 34px/1 "Space Grotesk",sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.V{background:#d9f5e6;color:#0b5a37}.H{background:#fdeccc;color:#7a4a00}.X{background:#eceef1;color:#444b55}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.fig{position:relative;min-height:300px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.s{min-height:240px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.note{font-size:13.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px;margin-top:10px}
+.alt{background:var(--card)}
+.heat{display:grid;grid-template-columns:2.2em repeat(24,minmax(0,1fr));gap:2px;margin-top:12px;font-size:11.5px}
+.heat div{aspect-ratio:1/1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:10.5px}
+.heat .lab{aspect-ratio:auto;justify-content:flex-start;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:12px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.r,th.r{text-align:right;white-space:nowrap}
+.foda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
+.foda>div{background:var(--bg);padding:18px}.foda ul{margin:8px 0 0;padding-left:18px}.foda li{margin:6px 0}
+.foda .fo{background:var(--mint);color:var(--mintink)}
+.q{border:1px solid var(--line);padding:14px 16px;margin:10px 0;border-radius:4px}
+footer{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:60px}
+@media(max-width:800px){.hero,.grid2,.find,.foda{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.heat{font-size:9px}.heat div{font-size:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero">
+ <div class="l">
+  <div class="meta">Auditoría de llamadas · CID 176567 · F63 · Asesor: Dan · Corte al 30 nov 2026</div>
+  <h1>De cada 10 llamadas que le entran a Centro de Estudios de Posgrado, casi 8 no las atiende nadie. Y 7 de esas 10 son de números que su propio equipo ya había marcado.</h1>
+  <p class="mute" style="margin-top:14px">Detalle de llamadas del 2 ene al 17 nov 2026: 434 entrantes y 8,533 salientes en sus tres números (CDMX, Puebla, Cancún). Noviembre se trata como mes en tránsito; el análisis cerrado cubre enero–octubre.</p>
+  <div class="kpis">
+   <div><b>22.8%</b><span>entrantes atendidas (99 de 434)</span></div>
+   <div><b>36%</b><span>de las no atendidas recibió devolución, mediana ~1 día</span></div>
+   <div><b>−98%</b><span>salientes: 3,345 en enero → 52 en octubre</span></div>
+   <div><b>25%</b><span>uso pico del plan (ene); &lt;5% desde mayo</span></div>
+  </div>
+ </div>
+ <div class="r">
+  <div class="big">77%</div>
+  <p style="font-weight:600;margin-top:6px">de las 434 entrantes no llegó a una persona</p>
+  <div class="funnel" id="funnel"></div>
+  <p class="small" style="margin-top:10px">«Abandonada en menú» se cuenta como no atendida: dura 0 minutos y solo 5% de esos números logró hablar después con alguien. <span class="tag H">HIPÓTESIS a validar con Soporte</span></p>
+ </div>
+</header>
+<nav class="scroll"><a href="#hallazgos">Hallazgos</a><a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#hora">Hora</a><a href="#equipo">Equipo y números</a><a href="#foda">FODA</a><a href="#plan">Plan de acción</a><a href="#datos">Calidad del dato</a></nav>
+
+<section class="band" id="hallazgos"><div class="wrap"><!--NOTA:INICIO--><p class="note" style="border-left:3px solid #d97706;background:color-mix(in srgb,#d97706 7%,transparent);padding:10px 12px"><strong>Nota de conciliación (SAC, 30 nov 2026):</strong> este documento se publicó con 4 añadidos sobre el entregado y <strong>sin cambiar una sola cifra de llamadas</strong>: 2 notas donde una tabla no cierra, y 2 apartados nuevos en «Calidad del dato» —el estado de facturación según el Gross Revenue, que el entregado dejaba como vacío, y las 5 alertas que la cuenta tiene abiertas desde octubre—. Todas las cifras del reporte se reconstruyeron de su propia rejilla antes de publicarlo.</p><!--NOTA:FIN-->
+ <h2>Ocho hallazgos que el cliente no está viendo</h2>
+ <p class="mute">Cada hallazgo indica su nivel de evidencia: <span class="tag V">VERIFICADO</span> sale directo del archivo; <span class="tag H">HIPÓTESIS</span> requiere confirmarse con el cliente o Soporte; <span class="tag X">VACÍO</span> no hay dato.</p>
+ <div class="find">
+  <div class="f"><div class="n">55%</div><h3>El menú (IVR) es la fuga principal en horario hábil <span class="tag V">VERIFICADO</span></h3><p>De lunes a viernes, 9–18 h, entraron 283 llamadas: 157 se quedaron en el menú, 95 se atendieron y 31 se perdieron. En horario hábil el problema no es falta de gente contestando, es que la llamada nunca llega a una extensión.</p></div>
+  <div class="f"><div class="n">151</div><h3>35% de las entrantes llega fuera de horario y 74% de esas se pierde sin buzón <span class="tag V">VERIFICADO</span></h3><p>Fuera de L–V 9–18 h entraron 151 llamadas: 112 «Perdida» sin destino y solo 24 cayeron al buzón «Fuera de Horario». La franja 18–21 h concentra 78 perdidas. 90 de las 109 perdidas «sin destino registrado» ocurren antes de las 9 o desde las 18 h: no es un misterio, es la regla de horario. <span class="tag H">HIPÓTESIS: horario mal configurado en Puebla/CDMX</span></p></div>
+  <div class="f"><div class="n">78%</div><h3>Quien les llama es, casi siempre, un prospecto que el equipo ya contactó <span class="tag V">VERIFICADO</span></h3><p>206 de los 263 números que marcaron habían recibido antes una llamada saliente de la cuenta. Son devoluciones de llamada de prospectos; de esas 301 llamadas solo 85 (28%) fueron atendidas. Cada una es una inscripción potencial que se enfría.</p></div>
+  <div class="f"><div class="n">10%</div><h3>Puebla es el número más roto <span class="tag V">VERIFICADO</span></h3><p>191 entrantes, 19 atendidas. 82 se quedaron en el menú y 81 se perdieron. 116 de esas llamadas vienen de números a los que nadie de la cuenta había marcado: es demanda nueva (orgánica o de publicidad) que no se captura. Un solo número llamó 23 veces entre el 17 y el 24 de marzo y nunca fue atendido ni devuelto.</p></div>
+  <div class="f"><div class="n">36%</div><h3>La devolución de llamadas existe, pero tarde y para pocos <span class="tag V">VERIFICADO</span></h3><p>De 335 entrantes no atendidas, 121 recibieron después una llamada saliente al mismo número; solo 60 dentro de las primeras 24 h. Mediana: 21 h tras abandono en menú, 37 h tras «Perdida», 59 h tras buzón.</p></div>
+  <div class="f"><div class="n">766</div><h3>Salientes sin número presentado: 0% de conexión <span class="tag V">VERIFICADO</span></h3><p>766 llamadas salieron sin DID asignado y ninguna conectó (las otras conectan 46%). Se concentran en Mayra (372) y Carolina (339) en enero–abril, y 6 de las 8 llamadas de noviembre van igual. <span class="tag H">HIPÓTESIS: extensión sin identificador de salida o ruta saliente fallida</span></p></div>
+  <div class="f"><div class="n">7 → 2</div><h3>La operación se apagó: de 7 usuarios marcando a 2 <span class="tag V">VERIFICADO</span></h3><p>Enero: 3,345 salientes con 7 usuarios. Octubre: 52 con 4. Noviembre (en tránsito): 8 con 2. Mayra (3,598 salientes) dejó de marcar el 22 jul; Carolina el 5 oct. Patrón de campañas por ventana de admisión (ene–abr y un repunte la semana del 17 ago). <span class="tag H">HIPÓTESIS: ciclo de inscripciones</span></p></div>
+  <div class="f"><div class="n">5 de 7</div><h3>Las pocas evaluaciones que hay son negativas <span class="tag V">VERIFICADO</span></h3><p>Solo 7 llamadas atendidas tienen encuesta: 5 negativas (4 en la extensión de Daniela Ramírez, may–jul) y 2 positivas. La muestra es mínima y no permite concluir calidad de atención, pero ninguna señal es buena. Además, 72 de 99 atendidas terminan con «Ejecutivo colgó, sin evaluación».</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="mes"><div class="wrap">
+ <h2>Por mes: el volumen cayó, la tasa de atención nunca mejoró</h2>
+ <div class="grid2">
+  <div><h3>Entrantes por estatus</h3><div class="fig" id="cM"></div><div class="leg" id="legIn"></div>
+   <p class="note">Marzo fue el mes de mayor demanda (180 entrantes) y el peor atendido: 20 contestadas (11%). La demanda llegó cuando menos capacidad de respuesta había. Noviembre sin entrantes al corte (mes en tránsito).</p></div>
+  <div><h3>Salientes: conectó vs. no conectó</h3><div class="fig" id="cMo"></div><div class="leg" id="legOut"></div>
+   <p class="note">La tasa de conexión subió de 37% (ene) a 73% (oct) porque el volumen cayó a llamadas puntuales, no por mejora de proceso. <span class="tag H">HIPÓTESIS</span></p></div>
+ </div>
+ <h3 style="margin-top:28px">Minutos del archivo contra los 7,500 min del plan (5 ext × 1,500)</h3>
+ <div class="fig s" id="cMin"></div>
+ <p class="note">Minutos tal como vienen por llamada en el archivo; la facturación puede redondear distinto. Nunca superó 25% del plan; de mayo a octubre estuvo entre 1% y 5%. <span class="tag X">VACÍO: falta conciliar contra el Informe de Cortes</span></p>
+</div></section>
+
+<section class="band" id="semana"><div class="wrap">
+ <h2>Por semana: dos picos de campaña y un repunte en agosto</h2>
+ <div class="grid2">
+  <div><h3>Entrantes por semana</h3><div class="fig" id="cW"></div>
+   <p class="note">Semanas del 16 y 23 de marzo: 135 entrantes, 10 atendidas. Ese pico es la prueba más clara de que la demanda existe y la línea no la sostiene.</p></div>
+  <div><h3>Salientes por semana</h3><div class="fig" id="cWo"></div>
+   <p class="note">Pico de 1,479 salientes la semana del 26 de enero. Desde la semana del 18 de mayo, salvo la del 17 de agosto (131), la cuenta marca menos de 50 por semana.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="dia"><div class="wrap">
+ <h2>Por día de la semana: el sábado entra demanda que nadie cubre</h2>
+ <div class="grid2">
+  <div><h3>Entrantes por día</h3><div class="fig s" id="cD"></div>
+   <p class="note">Sábado: 43 entrantes, 4 atendidas. Domingo: 13, ninguna. Entre semana el patrón es parejo (69–85 llamadas por día), con martes como el día peor atendido (11 de 73).</p></div>
+  <div><h3>Salientes por día</h3><div class="fig s" id="cDo"></div>
+   <p class="note">El equipo marca de lunes a sábado; el sábado conecta menos (36% vs. 41–46% entre semana).</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="hora"><div class="wrap">
+ <h2>Por hora: el hueco está a partir de las 18:00</h2>
+ <div class="grid2">
+  <div><h3>Entrantes por hora</h3><div class="fig" id="cH"></div>
+   <p class="note">Entre 18 y 21 h entraron 94 llamadas y ninguna fue atendida. La hora más cargada de abandono en menú es 14–16 h (69). Horas tal como vienen en el archivo; no trae zona horaria.</p></div>
+  <div><h3>Salientes por hora</h3><div class="fig" id="cHo"></div>
+   <p class="note">El equipo sí marca hasta las 20–21 h (809 salientes de las 18 h en adelante), pero nadie recibe a esa hora: el prospecto devuelve la llamada y cae en el vacío.</p></div>
+ </div>
+ <h3 style="margin-top:26px">Mapa de calor: entrantes no atendidas por día y hora</h3>
+ <div class="heat" id="heat"></div>
+ <p class="note">El sábado 14 h (13 no atendidas) y martes 18 h (14) son los dos puntos más calientes.</p>
+</div></section>
+
+<section class="band alt" id="equipo"><div class="wrap">
+ <h2>Equipo y números: quién marca desde dónde importa</h2>
+ <p>El prospecto devuelve la llamada al número que vio. 180 de 198 entrantes de CDMX y 73 de las de Puebla vienen de números marcados antes desde ese mismo DID. Mayra marcó 2,453 veces desde Puebla y Carolina 1,239 desde Cancún: las devoluciones de su trabajo caen en líneas con 10% y 42% de atención.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Número</th><th class="r">Entrantes</th><th class="r">Atendidas</th><th class="r">% atención</th><th class="r">Abandono menú</th><th class="r">Perdidas</th><th class="r">Salientes</th></tr></thead>
+  <tbody>
+   <tr><td>CDMX +52 55 9720 7294</td><td class="r">198</td><td class="r">61</td><td class="r">31%</td><td class="r">70</td><td class="r">57</td><td class="r">3,616</td></tr>
+   <tr><td>Puebla +52 222 379 0611</td><td class="r">191</td><td class="r">19</td><td class="r"><b>10%</b></td><td class="r">82</td><td class="r">81</td><td class="r">2,734</td></tr>
+   <tr><td>Cancún +52 998 432 4978</td><td class="r">45</td><td class="r">19</td><td class="r">42%</td><td class="r">16</td><td class="r">5</td><td class="r">1,417</td></tr>
+   <tr><td>Sin DID</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">766 (0% conecta)</td></tr>
+  </tbody></table></div>
+ <h3 style="margin-top:26px">Usuarios que marcan (salientes)</h3><!--NOTA:INICIO--><p class="note" style="border-left:3px solid #d97706;background:color-mix(in srgb,#d97706 7%,transparent);padding:10px 12px"><strong>Nota de conciliación (SAC, 30 nov 2026):</strong> esta tabla suma 8,531 de las 8,533 llamadas salientes y 764 de las 766 «sin DID». El hueco es el MISMO en las dos columnas, lo que dice que son 2 llamadas sin usuario Y sin DID, no un error de captura. Se deja visible en lugar de cuadrarla a mano.</p><!--NOTA:FIN-->
+ <div class="scroll"><table class="stack" id="tU"><thead><tr><th>Usuario</th><th class="r">Salientes</th><th class="r">% conecta</th><th class="r">Minutos</th><th>DID principal</th><th class="r">Sin DID</th><th>Activo</th></tr></thead><tbody></tbody></table></div>
+ <!--NOTA:INICIO--><p class="note" style="border-left:3px solid #d97706;background:color-mix(in srgb,#d97706 7%,transparent);padding:10px 12px"><strong>Nota de conciliación (SAC, 30 nov 2026):</strong> este párrafo dice «solo» y su reparto no cubre el total: 51 + 45 = 96 llamadas atendidas contra las 99 del archivo. Quedan 3 sin dueño. Son pocas y no mueven ninguna conclusión, pero «solo dos personas» es una afirmación de cobertura completa: o hubo una tercera extensión atendiendo, o 3 llamadas entraron fuera del relevo que se describe. No se reparten entre los dos nombres.</p><!--NOTA:FIN--><p class="note">Las entrantes solo se reparten a dos personas: Rafael Méndez hasta el 10 de marzo (51 atendidas, 23 perdidas) y, desde el 11 de marzo, Daniela Ramírez Muñoz (45 atendidas, 8 perdidas). El pico de marzo (16–24) llegó justo después de ese relevo. El equipo que más marca no recibe llamadas. <span class="tag H">HIPÓTESIS: el grupo de timbrado no incluye a quien hace la campaña</span></p>
+</div></section>
+
+<section class="band" id="foda"><div class="wrap">
+ <h2>FODA de la operación telefónica</h2>
+ <div class="foda">
+  <div class="fo"><h3>Fortalezas</h3><ul>
+   <li>Cliente desde junio 2021, pagos al corriente.</li>
+   <li>Cuando hubo campaña, la plataforma aguantó volumen real: 8,533 salientes y picos de 1,479 por semana.</li>
+   <li>Tres números locales (CDMX, Puebla, Cancún) ya posicionados ante sus prospectos.</li>
+   <li>Cancún demuestra que sí se puede atender: 42% con poca carga.</li></ul></div>
+  <div><h3>Debilidades</h3><ul>
+   <li>Atención entrante de 22.8%; 55% de abandono en el menú en horario hábil.</li>
+   <li>Sin cobertura después de las 18 h ni en fin de semana: 112 perdidas sin buzón.</li>
+   <li>Devolución lenta y parcial: 36% devueltas, solo 18% en 24 h.</li>
+   <li>766 salientes sin número presentado, todas fallidas.</li>
+   <li>Quien recibe (2 personas) no es quien hace la campaña.</li></ul></div>
+  <div class="fo"><h3>Oportunidades</h3><ul>
+   <li>Las entrantes son prospectos calientes: rescatarlas impacta inscripciones, no solo «servicio».</li>
+   <li>Rediseñar el IVR para que la devolución entre directo al asesor que marcó.</li>
+   <li>IA de Voz o buzón con aviso fuera de horario; Callpicker Chat para una universidad a distancia que hoy no tiene canal escrito.</li>
+   <li>Planear capacidad por ventana de admisión (ene–abr, ago) en vez de pagar 5 extensiones parejo todo el año.</li>
+   <li>Calltracking por sede para medir qué campaña genera las 116 llamadas nuevas de Puebla.</li></ul></div>
+  <div><h3>Amenazas</h3><ul>
+   <li>Uso de 1–5% del plan desde mayo: es la cuenta que pide bajar de plan o cancela al revisar presupuesto.</li>
+   <li>El equipo que marca se redujo de 7 a 2 usuarios; noviembre lleva 8 llamadas.</li>
+   <li>Señal histórica de «Dormida» en Zoho (nov 2023) y cero contactos registrados en la ficha.</li>
+   <li>Si el cliente atribuye las inscripciones perdidas a «la línea», el problema operativo se vuelve un problema de confianza en Callpicker. <span class="tag H">HIPÓTESIS</span></li></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="plan"><div class="wrap">
+ <h2>Plan de acción con dueño y criterio</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Tiempo</th><th>Acción</th><th>Responsable</th><th>Criterio de cumplido</th></tr></thead>
+  <tbody>
+   <tr><td><b>Inmediato</b> (esta semana)</td><td>Llamar al +52 55 2191 7058 (teléfono corporativo localizado), identificar al responsable de admisiones/operación y agendar 30 min para presentar estos hallazgos.</td><td>Dan (asesor)</td><td>Sesión con fecha, hora, nombre y puesto registrada como seguimiento en la ficha; este reporte anexado.</td></tr>
+   <tr><td><b>Inmediato</b></td><td>Revisar con Soporte: regla de horario en Puebla y CDMX (perdidas sin buzón 18–21 h), ruta de salida de las extensiones que marcan «Sin DID», y el árbol del menú.</td><td>Dan + Soporte Callpicker</td><td>Ticket con causa raíz documentada para los tres puntos.</td></tr>
+   <tr><td><b>Mediano</b> (30 días)</td><td>Reconfigurar: devoluciones directas al grupo que hace la campaña, menú de máximo 2 opciones, buzón o IA de Voz fuera de horario y sábado.</td><td>Cliente + Soporte; seguimiento SAC</td><td>Atención entrante ≥60% en horario hábil y 0 perdidas sin buzón fuera de horario en el mes siguiente.</td></tr>
+   <tr><td><b>Mediano</b></td><td>Protocolo de devolución: toda no atendida se devuelve en ≤2 h hábiles desde el panel.</td><td>Cliente (coordinación de admisiones)</td><td>≥80% de no atendidas devueltas en el mismo día.</td></tr>
+   <tr><td><b>Estratégico</b> (próxima ventana de admisión)</td><td>Propuesta de plan por temporada: confirmar extensiones en uso, sustituir sobrante por Callpicker Chat y Calltracking por sede; calendario de campañas con capacidad de recepción definida.</td><td>Dan + SAC (José Manuel)</td><td>Plan ajustado firmado sin bajar MRR; consumo ≥80% del plan nuevo; Radar 12/12 respondido.</td></tr>
+  </tbody></table></div>
+ <h3 style="margin-top:26px">Qué preguntar en la llamada</h3>
+ <div class="q">«Revisé los números de su línea de este año y salieron tres cosas que vale la pena ver con calma: llamadas de prospectos que no están llegando a nadie, un horario sin cobertura y llamadas de su equipo que salen sin número. ¿Le aparto media hora esta semana o la siguiente?»</div>
+ <div class="q">«Cuando un prospecto les regresa la llamada, ¿a quién debería llegarle? ¿Al asesor que lo llamó o a quien esté disponible?»</div>
+ <div class="q">«¿Cuándo abren sus próximas inscripciones y cuántas personas van a estar marcando y recibiendo?»</div>
+ <div class="q">«¿De dónde vienen las llamadas al número de Puebla? ¿Lo tienen en anuncios o en su sitio?»</div>
+ <div class="q">«Además de usted, ¿quién debe estar en la sesión, y con quién se autoriza un ajuste al servicio?»</div>
+</div></section>
+
+<section class="band" id="datos"><div class="wrap">
+ <h2>Calidad del dato y lo que falta</h2>
+ <ul>
+  <li><b>Diferencia de conteo:</b> el panel reporta «143 sin contestar, 33%». Esa cifra solo cuenta «Perdida». Sumando abandono en menú y buzón, las no atendidas son 335 (77%). <span class="tag V">VERIFICADO</span></li>
+  <li><b>«No hay día ni hora que explique el problema»:</b> el archivo sí muestra concentración: 18–21 h y sábado. <span class="tag V">VERIFICADO</span></li>
+  <li><b>Minutos de octubre:</b> el archivo suma 138 min; el panel muestra 241 en el último corte. <span class="tag X">VACÍO: conciliar con Informe de Cortes</span></li>
+  <li><b>Facturación — resuelto el 30 nov 2026:</b> la ficha muestra $7,417/mes y Zoho $12,898 en 2 subcuentas, pero la fuente institucional es el Gross Revenue, y su corte vigente (GRF (2).xlsx) trae esta cuenta así: MRR inicial $8,875, <strong>MRR final $0</strong>, movimiento <strong>«Churn confirmado»</strong>, 11 facturas en 12 meses. El «Factura mensual $0» de la ficha no era un dato faltante: era el dato. La verificación de cartera dice «sigue_viva», así que la cuenta <strong>no está dada de baja</strong> y este reporte no la da —pero cualquier propuesta de «plan ajustado sin bajar MRR» tiene que partir de ahí, no de $7,417. <span class="tag V">VERIFICADO contra el GRC</span></li>
+  <li><b>Alertas abiertas que este reporte no nombra:</b> la cuenta tiene <strong>5 alertas abiertas desde el 6 de octubre de 2026</strong> (medido el 30 nov): «nunca contactada» (crítica, cero contactos por un canal real), «sin radar» (0 de 12 preguntas), «sin contactos», «sin datos auditables» (la ficha no tiene giro ni servicio contratado) y «uso bajo» (nunca pasó del 6% de su plan en 5 meses). Varias dicen lo mismo que este reporte descubre por su cuenta: conviene saber que llevan casi dos meses escritas, para no presentárselas al cliente como un hallazgo de esta semana. <span class="tag V">VERIFICADO</span></li>
+  <li><b>Fuentes con dato:</b> 5 de 8 (facturación, consumo, llamadas, tickets, ficha). Faltan relación, contactos y riesgos capturados por el asesor. Un hueco no es un cero.</li>
+  <li><b>Giro:</b> «Universidad a distancia» viene de fuentes públicas, no de la ficha. Falta tamaño de empresa y servicio contratado capturados por el KAM.</li>
+ </ul>
+ <footer style="margin-top:28px">Fuente: Detalle_llamadas_176567_CENTRO_DE_ESTUDIOS_DE_POSGRADO_2026.xlsx (hojas Entrantes, Salientes, Resumen) y ficha de cuenta en el tablero SAC. Elaborado por Satisfacción al Cliente (SAC) · Callpicker · 30 nov 2026.</footer>
+</div></section>
+
+<script>
+{
+const D={"months": ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "inM": {"Contestada": [24, 20, 20, 14, 7, 3, 1, 8, 1, 1, 0], "Abandonada en menú": [42, 21, 76, 16, 2, 1, 2, 5, 3, 0, 0], "Perdida": [28, 20, 73, 11, 3, 1, 0, 3, 4, 0, 0], "Buzón Callpicker": [5, 4, 11, 1, 0, 1, 1, 1, 0, 0, 0]}, "outM": {"ok": [1234, 682, 874, 400, 129, 67, 25, 95, 59, 38, 2], "ko": [2111, 952, 1056, 445, 128, 74, 20, 73, 49, 14, 6]}, "minM": [1878, 1189, 1550, 1018, 366, 184, 85, 266, 152, 138, 8], "weeks": ["2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30", "2026-04-06", "2026-04-13", "2026-04-20", "2026-04-27", "2026-05-04", "2026-05-11", "2026-05-18", "2026-05-25", "2026-06-01", "2026-06-08", "2026-06-15", "2026-06-22", "2026-06-29", "2026-07-06", "2026-07-13", "2026-07-20", "2026-07-27", "2026-08-03", "2026-08-10", "2026-08-17", "2026-08-24", "2026-08-31", "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16"], "inW": {"Contestada": [2, 5, 2, 9, 6, 2, 4, 6, 8, 9, 1, 6, 4, 0, 5, 4, 4, 1, 0, 5, 0, 2, 2, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0], "Abandonada en menú": [6, 6, 5, 13, 12, 5, 9, 3, 4, 9, 9, 33, 24, 1, 6, 2, 6, 2, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 5, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0], "Perdida": [6, 11, 2, 7, 2, 5, 6, 2, 7, 4, 9, 37, 22, 4, 2, 0, 6, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Buzón Callpicker": [0, 2, 0, 3, 0, 0, 4, 0, 0, 0, 2, 2, 7, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "outW": {"ok": [40, 169, 88, 449, 488, 197, 219, 140, 126, 296, 178, 181, 171, 118, 102, 54, 134, 41, 41, 55, 12, 20, 8, 22, 19, 13, 7, 0, 7, 15, 2, 3, 11, 71, 6, 25, 18, 17, 0, 2, 25, 4, 0, 9, 2, 0, 0], "ko": [75, 229, 120, 696, 991, 344, 263, 179, 166, 338, 265, 208, 189, 144, 134, 49, 164, 11, 37, 57, 12, 21, 11, 23, 25, 10, 8, 6, 5, 6, 2, 3, 5, 60, 3, 17, 18, 13, 1, 0, 5, 2, 5, 2, 0, 5, 1]}, "inH": {"Contestada": [0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 6, 21, 14, 15, 9, 10, 11, 6, 0, 0, 0, 0, 0, 0], "Abandonada en menú": [0, 0, 0, 0, 0, 0, 0, 1, 0, 13, 10, 20, 19, 16, 22, 26, 21, 20, 0, 0, 0, 0, 0, 0], "Perdida": [0, 1, 0, 0, 2, 0, 1, 4, 3, 4, 6, 2, 6, 8, 14, 3, 2, 8, 31, 24, 8, 15, 0, 1], "Buzón Callpicker": [0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 4, 0, 0, 0, 7, 7, 2, 0, 0, 0]}, "outH": {"ok": [0, 0, 0, 0, 0, 0, 0, 0, 6, 121, 258, 361, 401, 450, 354, 411, 427, 444, 190, 95, 71, 15, 0, 1], "ko": [0, 0, 0, 0, 0, 0, 0, 0, 5, 175, 319, 512, 606, 529, 513, 563, 629, 640, 197, 109, 116, 15, 0, 0]}, "inD": {"Contestada": [25, 11, 21, 14, 24, 4, 0], "Abandonada en menú": [25, 31, 36, 35, 30, 11, 0], "Perdida": [19, 26, 24, 24, 14, 24, 12], "Buzón Callpicker": [4, 5, 4, 5, 1, 4, 1]}, "outD": {"ok": [517, 751, 742, 661, 671, 258, 5], "ko": [620, 937, 1057, 919, 923, 464, 8]}, "heat": [[0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 1, 6, 8, 5, 3, 2, 2, 3, 10, 1, 2, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 5, 3, 2, 6, 8, 2, 5, 14, 5, 2, 5, 0, 1], [0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 7, 6, 2, 5, 4, 5, 8, 7, 3, 4, 4, 4, 0, 0], [0, 0, 0, 0, 0, 0, 1, 1, 2, 4, 3, 1, 7, 3, 8, 6, 4, 5, 8, 6, 2, 3, 0, 0], [0, 1, 0, 0, 0, 0, 0, 1, 0, 4, 1, 3, 2, 2, 4, 5, 6, 8, 5, 3, 0, 0, 0, 0], [0, 0, 0, 0, 2, 0, 0, 2, 1, 1, 0, 6, 3, 3, 13, 1, 0, 0, 4, 1, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 0, 2, 1, 0, 1, 1, 1, 1, 2, 0, 0, 0, 0]], "heatAll": [[0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 6, 8, 10, 13, 6, 5, 2, 3, 3, 10, 1, 2, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 7, 3, 6, 7, 10, 3, 5, 14, 5, 2, 5, 0, 1], [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 9, 8, 7, 7, 5, 6, 14, 8, 3, 4, 4, 4, 0, 0], [0, 0, 0, 0, 0, 0, 1, 1, 2, 5, 3, 5, 9, 6, 11, 6, 4, 6, 8, 6, 2, 3, 0, 0], [0, 1, 0, 0, 0, 0, 0, 1, 0, 6, 1, 8, 4, 2, 7, 10, 10, 11, 5, 3, 0, 0, 0, 0], [0, 0, 0, 0, 2, 0, 0, 2, 1, 2, 0, 7, 4, 4, 13, 1, 0, 0, 4, 1, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 0, 2, 1, 0, 1, 1, 1, 1, 2, 0, 0, 0, 0]], "users": [{"u": "Mayra", "n": 3598, "ok": 1578, "mins": 2167, "first": "20/01", "last": "22/07", "nodid": 372, "main": "Puebla"}, {"u": "Carolina", "n": 1946, "ok": 667, "mins": 1220, "first": "20/01", "last": "05/10", "nodid": 339, "main": "Cancún"}, {"u": "Jose Francisco Soriano Aguilar", "n": 1818, "ok": 720, "mins": 1454, "first": "02/01", "last": "17/11", "nodid": 41, "main": "CDMX"}, {"u": "Perla Valdivia", "n": 588, "ok": 316, "mins": 805, "first": "02/01", "last": "26/10", "nodid": 1, "main": "CDMX"}, {"u": "Arlette Leticia Melany Fernández Rodríguez", "n": 332, "ok": 170, "mins": 585, "first": "11/03", "last": "13/05", "nodid": 9, "main": "CDMX"}, {"u": "Nadia Nayeli Pineda Clemente", "n": 123, "ok": 73, "mins": 165, "first": "02/01", "last": "12/02", "nodid": 2, "main": "Puebla"}, {"u": "Eric Gonzalez Orozco", "n": 105, "ok": 70, "mins": 265, "first": "05/01", "last": "03/11", "nodid": 0, "main": "Puebla"}, {"u": "Daniela Ramírez Muñoz", "n": 20, "ok": 11, "mins": 33, "first": "11/03", "last": "20/04", "nodid": 0, "main": "CDMX"}, {"u": "Rafael Mendez", "n": 1, "ok": 0, "mins": 0, "first": "13/01", "last": "13/01", "nodid": 0, "main": "CDMX"}]};
+const C={ok:'var(--ok)',ivr:'var(--ivr)',lost:'var(--lost)',vm:'var(--vm)',out:'var(--out)',outko:'var(--outko)'};
+const IN=[['Contestada','Atendida',C.ok],['Abandonada en menú','Abandonada en menú',C.ivr],['Perdida','Perdida',C.lost],['Buzón Callpicker','Buzón',C.vm]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('es-MX');
+const MN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov'];
+const WD=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+document.getElementById('legIn').innerHTML=IN.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('');
+document.getElementById('legOut').innerHTML=`<span><i style="background:${C.out}"></i>Conectó</span><span><i style="background:${C.outko}"></i>No conectó</span>`;
+const fun=[['Entrantes',434,'var(--mintink)'],['Atendidas',99,C.ok],['Abandonada en menú',168,C.ivr],['Perdida',143,C.lost],['Buzón',24,C.vm]];
+document.getElementById('funnel').innerHTML=fun.map(f=>`<div class="frow"><span>${f[0]}</span><div class="bar"><i style="width:${f[1]/434*100}%;background:${f[2]}"></i></div><em>${fmt(f[1])}</em></div>`).join('');
+function stack(id,labels,series,o={}){
+ const el=document.getElementById(id);const s=document.createElementNS('http://www.w3.org/2000/svg','svg');el.appendChild(s);
+ const draw=()=>{const W=el.clientWidth,H=el.clientHeight,narrow=W<520;const m={l:38,r:8,t:18,b:o.rot&&!narrow?44:26};
+  const n=labels.length,tot=labels.map((_,i)=>series.reduce((a,x)=>a+x.v[i],0));let mx=o.max||Math.max(...tot)*1.12||1;
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/n,g=Math.max(1,bw*.18);const y=v=>m.t+ih-v/mx*ih;let h='';
+  if(o.shade)for(const[a,b,t]of o.shade){h+=`<rect x="${m.l+a*bw}" y="${m.t}" width="${(b-a)*bw}" height="${ih}" fill="currentColor" opacity=".06"/>`;if(!narrow&&t)h+=`<text x="${m.l+a*bw+4}" y="${m.t+12}" font-size="11" fill="var(--mute)">${t}</text>`}
+  const tb=o.max||Math.max(...tot);const tk=[0,.25,.5,.75,1].map(f=>Math.round(tb*f));
+  for(const t of [...new Set(tk)]){h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${o.pct?t+'%':fmt(t)}</text>`}
+  labels.forEach((L,i)=>{let acc=0;for(const sr of series){const v=sr.v[i];if(v>0){h+=`<rect x="${m.l+i*bw+g/2}" y="${y(acc+v)}" width="${bw-g}" height="${y(acc)-y(acc+v)}" fill="${sr.c}"><title>${esc(L)} · ${esc(sr.n)}: ${fmt(v)}</title></rect>`}acc+=v}
+   if(o.top&&!narrow&&tot[i]>0)h+=`<text x="${m.l+i*bw+bw/2}" y="${y(tot[i])-4}" font-size="10.5" text-anchor="middle" fill="var(--mute)">${o.top(i)}</text>`;
+   const every=o.every?(narrow?o.every*2:o.every):(narrow&&n>12?2:1);
+   if(i%every===0){const x=m.l+i*bw+bw/2,yy=H-m.b+14;h+=o.rot&&!narrow?`<text transform="translate(${x},${yy}) rotate(-45)" font-size="10.5" text-anchor="end" fill="var(--mute)">${esc(L)}</text>`:`<text x="${x}" y="${yy}" font-size="11" text-anchor="middle" fill="var(--mute)">${esc(L)}</text>`}});
+  if(o.ref){h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(o.ref[0])}" y2="${y(o.ref[0])}" stroke="var(--lost)" stroke-dasharray="4 4"/><text x="${W-m.r}" y="${y(o.ref[0])-5}" font-size="11" text-anchor="end" fill="var(--lost)">${o.ref[1]}</text>`}
+  s.innerHTML=h};
+ const ro=new ResizeObserver(draw);ro.observe(el)}
+const inS=src=>IN.map(([k,n,c])=>({n,c,v:src[k]}));
+const outS=src=>[{n:'Conectó',c:C.out,v:src.ok},{n:'No conectó',c:C.outko,v:src.ko}];
+const pctOk=src=>i=>{const t=IN.reduce((a,s)=>a+src[s[0]][i],0);return t?Math.round(src['Contestada'][i]/t*100)+'%':''};
+const pctOut=src=>i=>{const t=src.ok[i]+src.ko[i];return t?Math.round(src.ok[i]/t*100)+'%':''};
+stack('cM',MN,inS(D.inM),{top:pctOk(D.inM),shade:[[10,11,'tránsito']]});
+stack('cMo',MN,outS(D.outM),{top:pctOut(D.outM),shade:[[10,11,'tránsito']]});
+stack('cMin',MN,[{n:'Minutos',c:'var(--mintink)',v:D.minM.map(v=>+(v/7500*100).toFixed(1))}],{max:30,pct:1,top:i=>fmt(D.minM[i])+' min',ref:[25,'25%'],shade:[[10,11,'tránsito']]});
+const WL=D.weeks.map(w=>{const[y,m,d]=w.split('-');return d+'/'+m});
+stack('cW',WL,inS(D.inW),{rot:1,every:3});
+stack('cWo',WL,outS(D.outW),{rot:1,every:3});
+stack('cD',WD,inS(D.inD),{top:pctOk(D.inD),shade:[[5,7,'fin de semana']]});
+stack('cDo',WD,outS(D.outD),{top:pctOut(D.outD),shade:[[5,7,'fin de semana']]});
+const HL=[...Array(24).keys()].map(h=>String(h));
+stack('cH',HL,inS(D.inH),{every:2,shade:[[0,9,''],[18,24,'sin cobertura']]});
+stack('cHo',HL,outS(D.outH),{every:2,shade:[[0,9,''],[18,24,'después de 18 h']]});
+const hm=document.getElementById('heat');let hh='<div class="lab"></div>'+HL.map(h=>`<div class="lab" style="justify-content:center">${+h%3===0?h:''}</div>`).join('');
+const mx=Math.max(...D.heat.flat());
+D.heat.forEach((r,i)=>{hh+=`<div class="lab">${WD[i]}</div>`+r.map((v,h)=>`<div title="${WD[i]} ${h}:00 · ${v} no atendidas de ${D.heatAll[i][h]}" style="background:${v?`color-mix(in srgb,var(--lost) ${15+v/mx*85}%,transparent)`:'var(--card)'};color:${v/mx>.5?'#fff':'var(--ink)'}">${v||''}</div>`).join('')});
+hm.innerHTML=hh;
+document.querySelector('#tU tbody').innerHTML=D.users.map(u=>`<tr><td>${esc(u.u)}</td><td class="r">${fmt(u.n)}</td><td class="r">${Math.round(u.ok/u.n*100)}%</td><td class="r">${fmt(u.mins)}</td><td>${esc(u.main)}</td><td class="r">${fmt(u.nodid)}</td><td>${esc(u.first)} – ${esc(u.last)}</td></tr>`).join('');
+}
+</script>
+<!--PUBLICADO:SAC:2026-11-30--></body>
+</html>

@@ -1,235 +1,262 @@
 import type { AuditoriaCase } from './types'
 
+/* ANCONA AUTOPARTES · v2.0 — 30 nov 2026
+   ───────────────────────────────────────────────────────────────────────
+   La v1.0 (ago 2026) se escribió sobre un CDR de UN mes y concluyó
+   «incidente de 15 días». Con 11 meses el mismo hecho mide otra cosa: la
+   falla duró SIETE meses. No se corrige una cifra, cambia el hallazgo.
+
+   EL ORDEN DE `hallazgos` NO ES ESTILO. `lib/atlas-context.ts` se lleva los
+   CUATRO primeros recortados a 180 caracteres y `lib/seguimiento-auditoria.ts`
+   los TRES primeros enteros a la actividad que el asesor lee antes de
+   marcar. Por eso el puesto 3 es la advertencia de qué NO decirle al
+   cliente: una advertencia en el puesto 10 no protege de nada.
+   Lo vigila `node scripts/revisa-dossier-auditoria.mjs ancona-autopartes`.
+
+   Las cifras de llamadas salen del documento adjunto, conciliado con
+   `scripts/concilia-auditoria-ancona.py` (11 roturas probadas). El MRR sale
+   del GRC, no de `cuentas.facturacion`, que trae $15,070 y está viejo. */
+
 export const ANCONA_AUTOPARTES: AuditoriaCase = {
   id:     'ancona-autopartes',
   asesor: 'Fátima',
 
   nombre:               'Ancona Autopartes',
   sector:               'Autopartes · Refaccionaria (gama alta y media) · Península de Yucatán',
-  fecha_periodo:        '5 jul – 4 ago 2026',
-  fecha_auditoria:      'Ago 2026',
-  tipo_cliente:         'VIP · CID 24924 · Cadena 14 sucursales · MRR $15,543',
-  descripcion_contexto: 'Reporte de Análisis Forense de Llamadas · 12,335 registros (12,104 entrantes + 231 salientes) · Incidente crítico identificado 20 jul 2026',
-  estado:               'en_recuperacion',
+  fecha_periodo:        '1 ene – 30 nov 2026 (11 meses)',
+  fecha_auditoria:      'Nov 2026',
+  tipo_cliente:         'AAA · CID 24924 · 25 oficinas · 22 números · MRR $18,516 (GRC)',
+  descripcion_contexto: 'Auditoría integral de llamadas · 153,014 entrantes y 5,371 salientes · la falla de ruteo duró 7 meses, no 15 días · 3 alertas GRC críticas abiertas y vencidas',
+  estado:               'en_riesgo',
   clasificacion:        'CONFIDENCIAL',
-  version:              '1.0',
+  version:              '2.0',
 
   /* ── KPIs ─────────────────────────────────────────────────────── */
   kpis: [
-    { label: 'Llamadas entrantes (1 mes)',        value: '12,104',      color: '#6366f1' },
-    { label: 'Tasa de pérdida (pre-corrección)',  value: '62.8%',       color: '#ef4444' },
-    { label: 'Tasa de pérdida (post-corrección)', value: '3.9%',        color: '#22c55e' },
-    { label: 'MRR',                               value: '$15,543/mes', color: '#f59e0b' },
+    { label: 'Entrantes (11 meses)',          value: '153,014',      color: '#6366f1' },
+    { label: 'Pérdida ene–19 jul (7 meses)',  value: '52.8%',        color: '#ef4444' },
+    { label: 'Pérdida desde el 20 jul',       value: '5.1%',         color: '#22c55e' },
+    { label: 'MRR institucional (GRC)',       value: '$18,516/mes',  color: '#f59e0b' },
   ],
 
   /* ── Resumen ejecutivo ────────────────────────────────────────── */
-  resumen_ejecutivo: 'Ancona Autopartes (CID 24924), cadena de refaccionarias de gama alta y media con 14 sucursales en la península de Yucatán, es cliente de Callpicker desde septiembre de 2019 (6 años). El análisis de 12,335 llamadas del periodo 5 jul–4 ago 2026 identificó un evento discreto y verificable: un cambio de configuración de ruteo el 20 de julio que transformó la operación de golpe.\n\nAntes del 20 de julio (15 días), la tasa de pérdida promedio fue de 62.8%, impulsada casi en su totalidad por la sucursal CAM Talleres (73.5% de pérdida, 8,074 llamadas) donde 3,522 llamadas no tenían ningún destino de enrutamiento asignado. Después del 20 de julio, con el destino "Jorge QROO" activo, la pérdida promedio cayó a 3.9%. Esta es la evidencia técnica más sólida: no es una hipótesis, es un patrón visible en el 100% de los registros.\n\nHallazgo crítico: el incidente de 15 días con >4,000 llamadas perdidas no generó ningún ticket ni alerta en Callpicker — se identificó únicamente al procesar este CDR. Ancona tiene Health Score de 65/100 y 0 de 6 módulos digitales adoptados, lo que explica estructuralmente la ausencia de detección proactiva. La operación es reactiva, no preventiva.',
+  resumen_ejecutivo: 'Ancona Autopartes (CID 24924, F4), cadena de refaccionarias de la península de Yucatán, cliente desde septiembre de 2019. Con el histórico completo de 11 meses —153,014 llamadas entrantes y 5,371 salientes en 22 números— el hallazgo central deja de ser un incidente puntual y pasa a ser una falla estructural: de enero a julio de 2026 se perdió entre 42% y 57% de las llamadas entrantes CADA MES, unas 58,678 en total, por falta de destino de enrutamiento en CAM Talleres y CAM YUCAM, que concentran el 83% del tráfico. El 20 de julio se corrigió el ruteo y la pérdida cayó a 5.1% y se mantuvo ahí.\n\nEsto corrige la auditoría de agosto de 2026 (v1.0 de este expediente), que midió un solo mes y concluyó «incidente de 15 días». No es que aquella estuviera mal calculada: midió lo que tenía. Con once meses, el mismo hecho mide 7 meses, y esa diferencia es la conversación con el cliente.\n\nLo que la auditoría de llamadas NO ve y la ficha sí: tres alertas GRC críticas abiertas —consumo de minutos cayendo 72% en tres cortes, facturación a la baja dos meses seguidos, y casi la mitad de las llamadas sin contestar— con un plazo común, el 27 de noviembre de 2026, que ya venció. El último contacto registrado fue el 1 de octubre, y la cuenta no tiene NINGUNA reunión en siete años de relación.\n\nAviso de método: las trece gráficas del documento adjunto son imágenes, no datos; sus cifras no se pueden recalcular. Lo conciliado es la prosa y las tablas, y ahí la tabla de sucursales no cierra por 1,000 llamadas sobre 153,014 — va dicho dentro del propio documento.',
 
-  resultado_positivo: 'La corrección del 20 de julio tuvo éxito inmediato y la entrega de octubre lo confirma sobre todo el tráfico, no sólo sobre el informe forense: la pérdida mensual cae de 42.4% en julio a 3.8% en agosto y 5.0% en septiembre, y la atención POR UNA PERSONA salta del 33–48% al 93.6% y 93.7%. Es el arreglo mejor documentado de toda la cartera auditada. (Aviso de método: el resto de este expediente se escribió sobre un informe forense de 12,335 registros; la entrega de octubre trae 128,812 entrantes del mismo CID, y conviene releerlo contra ella.) Pérdida reducida de 62.8% a 3.9% en las sucursales beneficiadas. Operación post-corrección sana. Sin embargo, 5 sucursales pequeñas de mayor riesgo (Progreso, CD Carmen, Lakin, Playa1, Valladolid) siguen con pérdida de 20%–41% y no se beneficiaron de la corrección. Oportunidad clara de retención + expansión mediante IA de Voz como red de contención en sucursales de menor volumen.',
+  resultado_positivo: 'La corrección del 20 de julio funcionó y se sostiene: once meses de datos la confirman sobre todo el tráfico, no sobre una muestra. CAM Talleres pasó de 61% a 2% de pérdida y CAM YUCAM de 52% a 3%; la operación actual va entre 3.8% y 6.9% mensual, que es una cifra sana. El sábado, que la ficha automática señala como «su peor día, 51.9% sin contestar», pasó de 59.0% antes de la corrección a 4.2% después, y las 16 h de 61.5% a 2.7%: la cifra de la ficha es cierta para el histórico y engañosa para hoy. Es el arreglo mejor documentado de la cartera auditada, y es la palanca de credibilidad con la que conviene empezar la conversación antes de entrar al hallazgo histórico.',
 
   hallazgos: [
-    'Incidente de ruteo sin detección: 15 días, ~3,294 llamadas perdidas en CAM Talleres por falta de destino de enrutamiento. No generó ticket ni alerta.',
-    'Punto único de falla nuevo: 98% del tráfico de CAM Talleres (después de la corrección) depende de un solo destino ("Jorge QROO") sin evidencia de ruta alterna. Naturaleza (extensión individual vs. grupo de timbrado) desconocida.',
-    'Corrección puntual, no integral: la mejora del 20 de julio benefició CAM Talleres y CAM YUCAM pero no a Progreso (40.9% pérdida), CD Carmen (35.7%), Lakin (32.7%), Playa1 (26.5%) ni Valladolid (20.0%).',
-    'Cero recuperación de contacto perdido: de 2,282 números únicos que sufrieron al menos una llamada perdida, solo 94 (4.1%) recibieron una devolución de llamada. 95.9% nunca fue contactado de vuelta.',
-    'Concentración de tráfico extrema: 81% del volumen total (9,818 de 12,104 llamadas) proviene de solo 2 sucursales (CAM Talleres 66.7%, CAM YUCAM 14.4%). Las 12 restantes se reparten el 19%.',
-    'Motivo de llamada altamente estructurado: 79.9% de las llamadas etiquetadas (muestra de 712 de 12,104) corresponden a "Cotización o Existencia". Es decir: 80% de la interacción es consulta de precio/disponibilidad, técnicamente automatizable.',
-    'Cero adopción registrada: 6 años como cliente sin ningún módulo digital activo (Chat, IA de Voz, IA de Chat, Integración API, Pago Automático, Panel Administrador). Health Score 65/100 con 0/6 módulos.',
-    'Patrón horario de pérdida: a pesar de la corrección, la apertura del día (7:00–8:00) sigue con 7–9.5% de pérdida — superior al promedio post-corrección de 3.9%. Sucursales pequeñas concentran proporcional mayor pérdida en estos horarios.',
-    'Sin visibilidad propia del desempeño: el incidente de julio fue descubierto únicamente por análisis externo (este CDR), no por proceso interno de Ancona ni por alerta de Callpicker.',
+    'La falla de ruteo duró 7 meses, no 15 días: de enero a julio se perdió entre 42% y 57% de las entrantes cada mes —58,678 llamadas— por falta de destino en CAM Talleres y CAM YUCAM.',
+    'Tres alertas GRC críticas siguen abiertas y su plazo, el 27 nov 2026, ya venció. Registrar un contacto real por un canal que llegue al cliente es lo que cierra dos de las tres.',
+    'No citar los $16,350 de downgrade como pérdida neta: son cuatro caídas brutas. El GRC registra $7,610 netos, de $26,126 a $18,516, porque el Asistente de Voz subió la factura.',
+    'De las 60,835 llamadas perdidas, el 94.9% nunca recibió devolución. Es medición directa de un campo nativo del sistema, no una estimación: 3,079 devoluciones exitosas de 60,835.',
+    'La corrección de julio fue puntual, no integral: Lakin sigue en 47% de pérdida, Enlace a cuenta refacciones en 42%, Nichupté 41%, Cancún 35%, Progreso 34%, Playa1 y Valladolid en 33%. Son siete sucursales que no se beneficiaron.',
+    'Solo el 5% de las llamadas contestadas deja una evaluación medible (3.3% positiva, 1.6% negativa). De 76,984 contestadas, 56,894 terminan con «ejecutivo colgó sin evaluación» y 16,254 con «cliente colgó». Ancona sabe si contesta, no cómo atiende.',
+    'Una agente, Josefina Del Rosario Uc Chan, concentra 24.6% de evaluaciones negativas (298 de 1,211) contra 9.5% del siguiente más alto y menos de 7% del resto. No prueba desempeño —puede ser el tipo de llamada que recibe— pero la desviación es demasiado grande para no mirarla.',
+    'El consumo de la bolsa de 8,000 minutos cayó de 42% a 12% en tres cortes (-72%) mientras el MRR se mantiene: el último corte son 922 minutos de 8,000. O bajó la demanda real, o parte del tráfico se fue a un canal que no estamos midiendo.',
+    'Siete años de relación sin una sola reunión registrada, y 60 días desde el último contacto (1 oct 2026, por WhatsApp). La cuenta tiene 5 seguimientos en total. Es la brecha de relación, no de producto.',
+    'De 14 bandejas de Callpicker Chat contratadas, 7 no registran un solo mensaje, con 510 agentes en contrato. Es la misma brecha de adopción que había en voz antes de julio: contratado y sin usar.',
+    'La ficha se contradice sobre adopción: un encabezado dice «1/6 módulos activos» y el detalle lista 3 en nivel «Alto» (Voz VyC, IA de Voz, Panel Administrador). Nuestra propia tabla `cuentas` trae `tiene_ia_voz` en falso mientras el KAM escribió el 1 oct que al cliente le subió la factura «por lo de su AV». Hay que aclararlo antes de vender nada.',
+    'Límites de este expediente: las 13 gráficas del documento son imágenes y sus cifras no se pueden recalcular; la tabla de sucursales suma 152,014 entrantes contra las 153,014 del desglose y 77,034 contestadas contra 76,984. Son el 0.65% del volumen, no mueven ninguna conclusión, y van dichos dentro del documento.',
   ],
 
   /* ── Cronología ───────────────────────────────────────────────── */
   cronologia: [
-    { fecha: 'Sep 2019',     responsable: 'Fátima',            evento: 'Inicio de la relación. Ancona contrata servicio de 14 sucursales, plan base.',                   tipo: 'ok' },
-    { fecha: 'Jul 2019–ago 2026', responsable: 'Sistema',      evento: 'Operación estable durante 6+ años. Sin registros de actividad KAM.',                         tipo: 'neutral' },
-    { fecha: '5–19 jul 2026', responsable: 'Sistema/Ancona',  evento: 'Tasa de pérdida 62.8%. CAM Talleres pierde 73.5% de las llamadas (3,522 sin destino). Sin ticket ni alerta de Callpicker.',                                tipo: 'problema' },
-    { fecha: '20 jul 2026',  responsable: 'Ancona/Técnico',   evento: 'Cambio de configuración de ruteo: nuevo destino "Jorge QROO" activo. Pérdida cae a 3.9% en sucursales beneficiadas. Correctivo implementado sin comunicación a Callpicker.',    tipo: 'pivote' },
-    { fecha: '20 jul–4 ago 2026', responsable: 'Sistema',     evento: 'Operación post-corrección: 3.9% pérdida promedio. Pero 5 sucursales pequeñas siguen con 20%–41% sin beneficio de la corrección.',                       tipo: 'neutral' },
-    { fecha: '14 ago 2026',  responsable: 'Equipo Experiencia al Cliente',   evento: 'Análisis forense completo. Identificación de incidente, riesgo de punto único de falla, oportunidad de expansión por IA de Voz.',  tipo: 'neutral' },
+    { fecha: 'Sep 2019',          responsable: 'Fátima',                evento: 'Inicio de la relación. Siete años de cliente, pagos al corriente, sin una sola reunión registrada.', tipo: 'ok' },
+    { fecha: 'Ene–19 jul 2026',   responsable: 'Sistema',               evento: 'Falla de ruteo sostenida: 42%–57% de pérdida mensual, unas 58,678 llamadas. Sin ticket, sin alerta y sin que ningún mecanismo de Ancona o de Callpicker la detectara.', tipo: 'problema' },
+    { fecha: '20 jul 2026',       responsable: 'Ancona/Técnico',        evento: 'Se corrige el ruteo con los destinos «Jorge QROO» y «Jorge YUCAM». La pérdida cae a 5.1% y se sostiene. El cliente no lo comunicó a Callpicker.', tipo: 'pivote' },
+    { fecha: '14 ago 2026',       responsable: 'Experiencia al Cliente', evento: 'Primera auditoría forense (v1.0 de este expediente), sobre un CDR de un mes. Concluye «incidente de 15 días» — era lo que ese corte permitía ver.', tipo: 'neutral' },
+    { fecha: '1 oct 2026',        responsable: 'Fátima',                evento: 'Último contacto que llegó al cliente. Por WhatsApp: dice estar tranquilo, reconoce el incremento de facturación «por lo de su AV» y no tiene proyectos en puerta.', tipo: 'neutral' },
+    { fecha: '6 oct 2026',        responsable: 'Sistema (GRC)',         evento: 'Abre la alerta de consumo cayendo. Sube a crítica. Hoy mide 42% → 25% → 12% en tres cortes.', tipo: 'problema' },
+    { fecha: '14 oct 2026',       responsable: 'Sistema (GRC)',         evento: 'Abre la alerta de llamadas sin contestar: 59,429 de 128,812 (46.1%) entre el 1 ene y el 14 sep. Es el mismo hecho que esta auditoría mide, visto desde la ficha.', tipo: 'problema' },
+    { fecha: '16 nov 2026',       responsable: 'Sistema (GRC)',         evento: 'Abre la alerta de facturación a la baja: downgrade en marzo, abril, agosto y septiembre, dos de ellos consecutivos.', tipo: 'problema' },
+    { fecha: '27 nov 2026',       responsable: '—',                     evento: 'Vence el plazo que compartían las tres alertas críticas. Nadie registró el contacto. Las tres siguen abiertas.', tipo: 'problema' },
+    { fecha: '30 nov 2026',       responsable: 'Experiencia al Cliente', evento: 'Auditoría integral con 11 meses (v2.0). La falla se redimensiona de 15 días a 7 meses y se cruza con el GRC y las alertas de la ficha.', tipo: 'neutral' },
   ],
 
   /* ── Perfil del cliente ──────────────────────────────────────– */
   perfil_campos: [
-    { label: 'Razón social',         value: 'Ancona Autopartes S.A. de C.V.' },
-    { label: 'Giro',                  value: 'Comercio al por mayor y menor de refacciones automotrices — gama alta y media' },
-    { label: 'Alcance geográfico',    value: 'Península de Yucatán: 14 sucursales en Quintana Roo (7), Yucatán (4), Campeche (3)' },
-    { label: 'Plan contratado',       value: '14 Sucursales/Extensiones · Recepción de llamadas · MRR $15,543' },
-    { label: 'CID Zoho Desk',         value: '24924' },
-    { label: 'Antigüedad',            value: 'Cliente desde septiembre de 2019 (6 años)' },
+    { label: 'Razón social',          value: 'Ancona Autopartes S.A. de C.V.' },
+    { label: 'Giro',                  value: 'Refaccionarias — refacciones de gama alta y media' },
+    { label: 'Alcance geográfico',    value: 'Península de Yucatán: Quintana Roo, Yucatán y Campeche. 25 oficinas propias según ficha; 22 números en el CDR' },
+    { label: 'MRR institucional',     value: '$18,516/mes (GRC, corte nov 2026). La ficha `cuentas` trae $15,070 y está desactualizada' },
+    { label: 'Movimiento en el GRC',  value: 'Downgrade · de $26,126 a $18,516 en el año · pérdida neta $7,610 · clasificación AAA' },
+    { label: 'CID Zoho Desk',         value: '24924 · consecutivo F4' },
+    { label: 'Antigüedad',            value: 'Cliente desde el 16 de septiembre de 2019 (7 años)' },
     { label: 'KAM Callpicker',        value: 'Fátima' },
-    { label: 'Health Score',          value: '65/100 · Información (✗) Pagos (✓) Adopción (0/6 módulos) Seguimiento (cero registros KAM)' },
-    { label: 'Sucursales principales', value: 'CAM Talleres (66.7% tráfico), CAM YUCAM (14.4%), Progreso, CD Carmen, Lakin, Playa1, Valladolid (20%–41% pérdida residual)' },
-    { label: 'Historial de pagos',    value: 'Regular — sin incidencias documentadas' },
-    { label: 'Tickets de soporte',    value: 'Mínimo: incidente de julio descubierto por análisis externo, no por ticket interno' },
+    { label: 'Health Score',          value: '76/100 — actividad 82, adopción 96, pago 90, relacional 4. El relacional es el que arrastra' },
+    { label: 'Contacto principal',    value: 'Juan Antonio Montemayor Tapia, Coordinador de Telecomunicaciones. Segundo contacto: Iván Enrique Cardeña Camelo, Jefe de CAM' },
+    { label: 'Concentración',         value: 'CAM Talleres 63.1% y CAM YUCAM 19.7% del tráfico; las otras 20 líneas se reparten el 17%' },
+    { label: 'Alertas abiertas',      value: '4 al 30 nov 2026: tres críticas (consumo, facturación, llamadas sin contestar) y una media (silencio de 30 días)' },
+    { label: 'Tickets',               value: '45 históricos, solo 2 por falla de servicio' },
+    { label: 'Reuniones',             value: 'Ninguna en siete años' },
   ],
 
-  necesidad_negocio: 'Centro de recepción de demanda (inbound) en cadena multilocal: 12,104 llamadas/mes en 14 puntos de venta. El negocio depende críticamente del teléfono como canal de originación de venta — 80% de las llamadas etiquetadas son consultas de precio/existencia de refacción, paso previo a la decisión de compra. La necesidad real es: (1) garantizar que no se pierdan llamadas de clientes/talleres en ningún punto de la cadena, (2) recuperar las llamadas hoy perdidas sin devolución, (3) automatizar el flujo de cotización/existencia que hoy depende 100% de agentes humanos.',
+  necesidad_negocio: 'Recepción centralizada de altísimo volumen: 153,014 llamadas entrantes en once meses contra 5,371 salientes. El teléfono es el 96.6% de toda su actividad y la puerta de entrada de la venta —en la única ventana con motivo etiquetado, el 80% eran consultas de cotización o existencia—. Pero la necesidad que este corte demuestra con más fuerza no es de automatización, es de VISIBILIDAD: una falla que le cortó a la mitad la capacidad de atender estuvo siete meses sin que nadie, de ninguno de los dos lados, la viera. Cualquier propuesta de automatizar que no venga con monitoreo deja el próximo incidente igual de ciego.',
 
   potencial_corto: [
-    'Confirmar naturaleza de "Jorge QROO" (extensión individual vs. grupo de timbrado) y mitigar riesgo de punto único de falla — 98% del tráfico concentrado sin respaldo evidente.',
-    'Auditar configuración de ruteo en Progreso, CD Carmen, Lakin, Playa1, Valladolid — replicar la corrección que ya funcionó en CAM Talleres.',
-    'Establecer alerta de umbral >15% pérdida diaria por sucursal — el próximo incidente debe detectarse en horas, no en 15 días.',
+    'Registrar un contacto real con el cliente YA: es lo que cierra dos de las tres alertas críticas, y su plazo venció el 27 de noviembre.',
+    'Auditar el ruteo de las siete sucursales que no se beneficiaron de la corrección de julio: Lakin, Nichupté, Valladolid, Playa1, Progreso, Cancún y Tizimín, entre 30% y 47% de pérdida.',
+    'Preguntar qué cambió en su operación para que el consumo de minutos cayera 72% en tres cortes. Es la única de las tres alertas cuya causa no se puede deducir de los datos de llamadas.',
+    'Aclarar la contradicción de adopción antes de proponer nada: la ficha dice 1/6 módulos y el detalle lista 3 en «Alto», y nuestra tabla `cuentas` trae IA de Voz en falso mientras el cliente dice que le subió la factura por ella.',
   ],
   potencial_largo: [
-    'IA de Voz (Asistente Virtual) como red de contención en sucursales de menor volumen — respuesta automática a cotización/existencia (80% del motivo), liberando agentes para venta y atención especializada.',
-    'Integración API con catálogo de Ancona — resolución de punta a punta de la consulta de existencia/precio (automatización completa del 80% de las interacciones).',
-    'Panel Administrador con visibilidad propia de Ancona — autonomía del cliente para detectar anomalías sin depender de auditorías externas; reactivación de seguimiento KAM formal (6 años sin registros).',
-    'Chat como canal complementario para consultas de existencia/precio desde clientes de taller/mecánico que prefieran texto a voz.',
+    'Activar IA de Voz donde la pérdida residual lo justifica. No es una venta nueva: ya está contratada en nivel «Alto», y Lakin sigue perdiendo 47% de sus llamadas. La conversación es por qué no está rindiendo, no por qué comprarla.',
+    'Protocolo de devolución de llamada: 94.9% de 60,835 perdidas nunca se recontactaron. Es la brecha de proceso más grande y mejor cuantificada del reporte.',
+    'Activar las 7 bandejas de Callpicker Chat sin un solo mensaje, sobre 510 agentes ya contratados.',
+    'Integración API con el catálogo, para resolver de punta a punta la consulta de cotización/existencia por voz y chat.',
+    'Revisión mensual conjunta del Panel Administrador con el KAM: que el próximo problema de esta magnitud se detecte en semanas y no en siete meses.',
   ],
 
   tacticas: [
     {
-      nombre:      'Apertura con evidencia visual del incidente',
-      descripcion: 'Presentar la Gráfica 1 (tendencia diaria del 5 jul–4 ago) — el quiebre vertical del 20 de julio es innegable y no necesita explicación. Es el argumento más fuerte del reporte.',
-      impacto:     'Alto — construye credibilidad inmediata; el cliente ve que Callpicker conoce su operación mejor que ellos mismos.',
+      nombre:      'Empezar por lo que está bien, no por el hallazgo',
+      descripcion: 'Abrir con la operación actual: 3.8%–6.9% de pérdida mensual desde agosto es una cifra sana, y la corrección de julio funcionó. Solo después introducir que la falla había durado siete meses.',
+      impacto:     'Alto — entrar directo con «perdieron 58,678 llamadas» pone al cliente a defenderse. La credibilidad se construye reconociendo primero lo que resolvieron.',
     },
     {
-      nombre:      'Pregunta provocadora de retención',
-      descripcion: '"¿Qué hubiera pasado si esas ~3,500 llamadas perdidas en CAM Talleres hubieran tenido un asistente de voz respondiendo mientras se resolvía el problema de ruteo?" Dejar que el cliente dimensione el costo, sin prometer cifra exacta.',
-      impacto:     'Alto — el cliente cuantifica el valor del producto de forma propia; genera demanda de solución, no rechazo a propuesta no solicitada.',
+      nombre:      'El consumo caído como apertura neutral',
+      descripcion: '«Noté que su consumo de minutos bajó mucho, ¿cambió algo de su lado?» Abre la puerta a hablar de ruteo y de canal sin que suene a reclamo, y es además una de las tres alertas críticas.',
+      impacto:     'Alto — convierte una señal de riesgo comercial en una pregunta de servicio, y la respuesta decide si hay que ajustar plan o recuperar tráfico.',
     },
     {
-      nombre:      'IA de Voz como piloto en sucursales pequeñas',
-      descripcion: 'Anclar el cierre en Lakin, Progreso, CD Carmen — bajo volumen (178–220 llamadas/mes), bajo riesgo, bajo costo relativo, alto valor demostrativo. Éxito rápido con bajo budget antes de expansión a toda la cadena.',
-      impacto:     'Medio-Alto — piloto de bajo riesgo, aprobación probable, base para expansión posterior a CAM Talleres + CAM YUCAM.',
+      nombre:      'Activación, no venta',
+      descripcion: 'IA de Voz y Panel Administrador ya están contratados en nivel «Alto». El ángulo no es «deberían comprar esto», sino «ya lo tienen y aquí está la evidencia de que no está rindiendo donde más se necesita».',
+      impacto:     'Alto — una conversación de servicio genera menos resistencia que una de venta, y aquí los datos la sostienen sin forzar nada.',
     },
     {
-      nombre:      'Activación de seguimiento KAM',
-      descripcion: 'Reactivar contacto regular con registro en CRM. 6 años de relación sin actividad documentada es brecha de proceso, no reflejo del cliente. Proponer check-in mensual sobre desempeño de llamadas y adopción de nuevos módulos.',
-      impacto:     'Bajo inmediato, alto a mediano plazo — construye base de confianza y captura de oportunidades de expansión.',
+      nombre:      'Anclar el piloto en las sucursales pequeñas',
+      descripcion: 'Lakin, Nichupté, Progreso: bajo volumen, baja inversión relativa, fácil de aprobar como ajuste antes de escalar a toda la cadena.',
+      impacto:     'Medio-Alto — éxito rápido y barato, y es exactamente donde la pérdida residual está.',
+    },
+    {
+      nombre:      'El dato cultural, para reabrir la relación',
+      descripcion: 'En el LinkedIn corporativo se menciona a «Don Jorge Ancona», el fundador, como figura activa; medios del sector lo describen como impulsor del crecimiento de la empresa en el sureste. Es una vía de entrada en una cuenta con cero reuniones en siete años.',
+      impacto:     'Medio — no vende nada por sí solo, pero da un motivo de conversación que no es un reclamo ni una propuesta.',
     },
   ],
 
-  senal_alarma: 'INCIDENTE CONFIRMADO DE PÉRDIDA DE LLAMADAS. Periodo: 5–19 jul 2026. Magnitud: ~4,028 llamadas perdidas en 15 días, sin que Ancona ni Callpicker lo detectaran antes de este análisis. La corrección fue implementada por Ancona sin comunicación (20 jul), pero riesgo residual persiste en 5 sucursales pequeñas con 20%–41% de pérdida. Punto único de falla nuevo ("Jorge QROO") en sucursal de mayor volumen requiere mitigación inmediata. Madurez operativa actual: reactiva, no preventiva — cliente no tiene visibilidad propia de su desempeño.',
+  senal_alarma: 'TRES ALERTAS GRC CRÍTICAS ABIERTAS Y VENCIDAS. Consumo de minutos -72% en tres cortes (abierta el 6 oct), facturación a la baja dos meses seguidos (16 nov) y 46.1% de llamadas sin contestar en la ventana ene–sep (14 oct). Las tres compartían plazo el 27 de noviembre de 2026 y ninguna se cerró. Hay además una cuarta de severidad media por 60 días de silencio. El GRC clasifica la cuenta como Downgrade: de $26,126 a $18,516 en el año. Siete años sin una reunión registrada. La falla técnica está resuelta; lo que está abierto es la relación.',
 
   /* ── Problema Raíz ───────────────────────────────────────────── */
-  problema_raiz: 'Falta de visibilidad y monitoreo proactivo. El cliente (Ancona) tiene cero módulos de panel/reportes adoptados tras 6 años. Callpicker tiene alertas disponibles pero no configuradas para esta cuenta. Resultado: incidente de 15 días pasó desapercibido hasta este análisis.',
-  problema_raiz_detalle: 'La estructura operativa de Ancona es reactiva, no preventiva. Sin adopción de módulos de visibilidad (Panel Admin, IA de Voz), no hay detección automática de anomalías. El incidente de julio fue un cambio brusco de ruteo que debería haber generado alerta en horas; en su lugar, se descubrió mediante análisis externo 15 días después. El riesgo residual persiste en 5 sucursales donde la pérdida oscila entre 20%–41%, sin evidencia de corrección pendiente.',
+  problema_raiz: 'Nadie estaba mirando. Una falla que le cortó a la mitad la capacidad de atender duró siete meses sin que la viera ni Ancona ni Callpicker; se encontró dos veces por auditoría forense del CDR, nunca por monitoreo.',
+  problema_raiz_detalle: 'El problema de fondo no es de ruteo —eso ya se corrigió— sino de visibilidad, y tiene dos caras. Del lado del cliente: el Panel Administrador figura en nivel «Alto» de adopción y aun así nadie reaccionó a siete meses de 50% de pérdida, lo que apunta a un problema de hábito y no de producto; la solución es capacitación, alertas push o un reporte automático, no vender el módulo otra vez. Del lado de Callpicker: la alerta automática del GRC marcó el hecho como crítico el 14 de octubre, casi tres meses DESPUÉS de que el problema se hubiera corregido por otras razones. Mientras ninguna de las dos caras cambie, el próximo incidente —en cualquier sucursal y de cualquier tipo— corre el mismo riesgo de pasar desapercibido, y las siete sucursales que siguen entre 30% y 47% de pérdida son la prueba de que todavía hay algo que nadie está mirando.',
 
   flujo_real: [
-    { fase: 'Pre-incidente (5–19 jul)', area: 'Operaciones', accion: 'Ruteo de CAM Talleres sin destino de enrutamiento asignado', resultado: '73.5% pérdida, 3,522 llamadas perdidas' },
-    { fase: 'Incidente detectado', area: 'Técnica', accion: 'Cambio de ruteo: nuevo destino "Jorge QROO" activado', resultado: 'Pérdida cae a 3.9%, pero riesgo de punto único de falla' },
-    { fase: 'Post-corrección (20 jul–4 ago)', area: 'Operaciones', accion: 'Operación con destino activo, pero 5 sucursales sin corrección', resultado: '20%–41% pérdida residual en Progreso, CD Carmen, Lakin, Playa1, Valladolid' },
+    { fase: 'Ene–19 jul 2026',    area: 'Ruteo',          accion: 'CAM Talleres y CAM YUCAM sin destino de enrutamiento asignado', resultado: '42%–57% de pérdida mensual sostenida, unas 58,678 llamadas' },
+    { fase: '20 jul 2026',        area: 'Técnica (Ancona)', accion: 'Se activan los destinos «Jorge QROO» y «Jorge YUCAM»',         resultado: 'La pérdida cae a 5.1% y se sostiene. Sin aviso a Callpicker' },
+    { fase: '20 jul–30 nov 2026', area: 'Operación',      accion: 'Operación corregida en las dos grandes, no en las pequeñas',   resultado: '3.8%–6.9% mensual global, pero siete sucursales entre 30% y 47%' },
+    { fase: 'Llamada perdida',    area: 'Proceso',        accion: 'No existe protocolo de devolución',                            resultado: '94.9% de 60,835 perdidas nunca se recontactaron' },
+    { fase: 'Llamada contestada', area: 'Calidad',        accion: 'La encuesta posterior casi nunca se completa',                 resultado: '95% de las contestadas sin ninguna señal de satisfacción' },
   ],
   comparativo: [
-    { metrica: 'Tasa de pérdida pre-corrección', real: '62.8%', ideal: '<5%' },
-    { metrica: 'Tasa de pérdida post-corrección', real: '3.9%', ideal: '<2%' },
-    { metrica: 'Concentración de tráfico', real: '81% en 2 sucursales', ideal: 'Distribuido <30% por sucursal' },
-    { metrica: 'Recuperación de contacto perdido', real: '4.1% (94 de 2,282)', ideal: '>90%' },
-    { metrica: 'Módulos digitales adoptados', real: '0 de 6', ideal: '≥3 (Panel, IA Voz, IA Chat)' },
+    { metrica: 'Pérdida mensual ene–19 jul',      real: '52.8% (58,678 llamadas)', ideal: '<5%' },
+    { metrica: 'Pérdida desde el 20 jul',         real: '5.1%',                    ideal: '<3%' },
+    { metrica: 'Sucursales con pérdida residual', real: '7, entre 30% y 47%',      ideal: 'Ninguna por encima del 10%' },
+    { metrica: 'Devolución de llamada perdida',   real: '5.1% (3,079 de 60,835)',  ideal: '>50%' },
+    { metrica: 'Contestadas con evaluación',      real: '5%',                      ideal: '>30%' },
+    { metrica: 'Consumo de la bolsa de minutos',  real: '12% (922 de 8,000)',      ideal: '>70% o ajustar el plan' },
+    { metrica: 'Reuniones registradas en 7 años', real: '0',                       ideal: 'Trimestral' },
   ],
 
   plan_inmediato: [
-    { accion: 'Confirmar naturaleza de "Jorge QROO" (extensión vs. grupo de timbrado) y mitigar riesgo de punto único de falla', responsable: 'Fátima + Técnica', criterio: 'Confirmación documentada y plan de respaldo implementado' },
-    { accion: 'Auditar configuración de ruteo en 5 sucursales con pérdida residual (Progreso, CD Carmen, Lakin, Playa1, Valladolid)', responsable: 'Técnica', criterio: 'Auditoría completada, correcciones aplicadas' },
-    { accion: 'Establecer alerta de umbral >15% pérdida diaria por sucursal', responsable: 'Configuración', criterio: 'Alerta activa, al menos 2 incidentes detectados en <24h' },
+    { accion: 'Registrar un contacto real por un canal que llegue al cliente. El plazo de las tres alertas críticas venció el 27 de noviembre y ninguna se cerró', responsable: 'Fátima', criterio: 'Seguimiento registrado en la ficha con fecha, canal y resultado; al menos dos de las tres alertas cerradas en el siguiente pase' },
+    { accion: 'Auditar con Soporte el ruteo de Lakin, Nichupté, Valladolid, Playa1, Progreso, Cancún y Tizimín', responsable: 'Fátima + Soporte', criterio: 'Ticket con causa raíz documentada para las siete sucursales' },
+    { accion: 'Preguntarle al cliente qué cambió para que el consumo cayera 72% en tres cortes', responsable: 'Fátima', criterio: 'Respuesta registrada que distinga entre menos demanda, cambio de canal o secuela del ruteo' },
+    { accion: 'Aclarar con Producto la contradicción de adopción: 1/6 módulos en el encabezado contra 3 en nivel «Alto» en el detalle, y `tiene_ia_voz` en falso en nuestra tabla `cuentas`', responsable: 'Fátima + Producto', criterio: 'Una sola versión de qué módulos están activos, antes de proponer cualquier módulo' },
   ],
   plan_mediano: [
-    { accion: 'Presentar caso de negocio de IA de Voz para sucursales de menor volumen (piloto en Lakin, Progreso, CD Carmen)', responsable: 'Ventas', criterio: 'Propuesta aceptada, SOW firmado' },
-    { accion: 'Activar recuperación de contacto perdido (sistema automático o manual de devolución de llamadas)', responsable: 'Operaciones', criterio: 'Tasa de recuperación >50%' },
-    { accion: 'Reactivar seguimiento KAM formal — check-in mensual documentado', responsable: 'Fátima', criterio: 'Mínimo 3 check-ins completados con actas' },
+    { accion: 'Piloto de IA de Voz dirigido a las sucursales de pérdida residual', responsable: 'Fátima + Implementación', criterio: 'Pérdida por debajo del 10% en las siete sucursales en el mes siguiente' },
+    { accion: 'Activar protocolo de devolución de llamada perdida', responsable: 'Cliente (operación)', criterio: 'Devolución registrada en ≥50% de las perdidas del mes' },
+    { accion: 'Revisar el patrón de evaluación negativa de Josefina Del Rosario Uc Chan con su líder, como capacitación y no como sanción', responsable: 'Cliente (operación)', criterio: 'Tasa por debajo del 10%, al nivel del resto del equipo' },
+    { accion: 'Activar las 7 bandejas de Callpicker Chat sin uso, sobre los 510 agentes ya contratados', responsable: 'Fátima + Implementación', criterio: 'Las 14 bandejas con actividad medible en un corte' },
   ],
   plan_estrategico: [
-    { accion: 'Expansión de IA de Voz a toda la cadena (14 sucursales) como red de contención y canal de atención', responsable: 'Ventas + Implementación', criterio: 'Solución en producción en todas las sucursales' },
-    { accion: 'Integración API con catálogo de Ancona para resolución automática de consultas de precio/existencia (80% del volumen)', responsable: 'Integraciones', criterio: 'API integrada, automatización de cotizaciones en marcha' },
-    { accion: 'Implementación de Panel Administrador con reportería propia de Ancona', responsable: 'Implementación', criterio: 'Cliente con acceso autónomo a dashboards, alertas configuradas' },
+    { accion: 'Revisión mensual conjunta del Panel Administrador con el KAM', responsable: 'Fátima', criterio: 'Tres revisiones consecutivas con minuta; el próximo desvío detectado en semanas' },
+    { accion: 'Integración API del catálogo a los canales de voz y chat ya activos', responsable: 'Integraciones', criterio: 'Consulta de cotización/existencia resuelta sin intervención humana' },
+    { accion: 'Reactivar la relación comercial con al menos una reunión formal, apoyándose en el dato cultural de «Don Jorge Ancona»', responsable: 'Fátima', criterio: 'Primera reunión registrada en siete años, con minuta' },
+    { accion: 'Decidir el plan de minutos: o el consumo vuelve, o se reasigna presupuesto de la bolsa a módulos que resuelvan lo que sí le duele', responsable: 'Fátima + Dirección', criterio: 'Plan ajustado con el cliente de acuerdo, sin pérdida de MRR no decidida' },
   ],
   areas_oportunidad: [
-    { area: 'IA de Voz (Asistente Virtual)', impacto: 'Muy Alto — puede responder 80% de las consultas de cotización/existencia automáticamente, liberando agentes', responsable: 'Ventas' },
-    { area: 'Integración API con catálogo', impacto: 'Alto — cierra el 80% de la consulta sin intervención humana', responsable: 'Integraciones' },
-    { area: 'Panel Administrador con visibilidad', impacto: 'Alto — permite a Ancona detectar incidentes en horas, no días', responsable: 'Implementación' },
-    { area: 'Chat como canal complementario', impacto: 'Medio — alternativa para clientes que prefieren texto a voz', responsable: 'Producto' },
+    { area: 'Activación de IA de Voz donde hay pérdida residual', impacto: 'Alto — ya está contratada; cierra la brecha entre la adopción reportada y lo que mide el CDR', responsable: 'Fátima' },
+    { area: 'Protocolo de devolución de llamada',                 impacto: 'Muy Alto — 94.9% de 60,835 perdidas sin recontactar es la brecha mejor cuantificada del reporte', responsable: 'Cliente + SAC' },
+    { area: 'Las 7 bandejas de Chat sin un solo mensaje',         impacto: 'Alto — inversión ya hecha (510 agentes) y subutilizada en más de la mitad', responsable: 'Implementación' },
+    { area: 'Monitoreo y hábito de revisión del Panel',           impacto: 'Alto — es lo único que evita que el próximo incidente dure otros siete meses', responsable: 'Fátima' },
+    { area: 'Reasignación del presupuesto de minutos',            impacto: 'Medio-Alto — paga 8,000 minutos y usa 922; hay con qué financiar sin pedir gasto nuevo', responsable: 'Fátima + Dirección' },
   ],
 
   perfiles: [
-    { nombre: 'Fátima (KAM Callpicker)', rol: 'Gestor de cuenta y relación comercial', color: '#6366f1', campos: [ { label: 'Responsable de', value: 'Seguimiento de cuenta, identificación de oportunidades, cierre de nuevos módulos' } ] },
-    { nombre: 'Gerente Operativo Ancona', rol: 'Propietario de la operación telefónica y toma de decisiones técnicas', color: '#f59e0b', campos: [ { label: 'Responsable de', value: 'Aprobación de cambios de ruteo, adopción de soluciones, inversión en módulos digitales' } ] },
-    { nombre: 'Técnico responsable (CAM Talleres)', rol: 'Ejecución de configuraciones, soporte de incidentes', color: '#22c55e', campos: [ { label: 'Responsable de', value: 'Cambio de ruteo del 20 jul (correctivo sin comunicación previa)' } ] },
+    { nombre: 'Juan Antonio Montemayor Tapia', rol: 'Coordinador de Telecomunicaciones — contacto principal', color: '#6366f1', campos: [
+      { label: 'Último contacto', value: '1 de octubre de 2026, por WhatsApp. Dijo que todo estaba en orden y que el incremento de facturación «por lo de su AV» era esperado' },
+      { label: 'Responsable de',  value: 'La configuración telefónica y la interlocución técnica con Callpicker' },
+    ] },
+    { nombre: 'Iván Enrique Cardeña Camelo', rol: 'Jefe de CAM — segundo contacto registrado', color: '#f59e0b', campos: [
+      { label: 'Por qué importa', value: 'CAM Talleres y CAM YUCAM son el 83% del tráfico y fueron las dos sucursales de la falla' },
+    ] },
+    { nombre: 'Fátima (KAM Callpicker)', rol: 'Gestora de la cuenta', color: '#22c55e', campos: [
+      { label: 'Situación',     value: '5 seguimientos registrados, 0 reuniones en siete años, 60 días desde el último contacto' },
+      { label: 'Lo que le toca', value: 'Cerrar las tres alertas críticas vencidas registrando contacto real, y abrir la conversación de ruteo residual' },
+    ] },
+    { nombre: '«Don Jorge Ancona» (fundador)', rol: 'Figura activa en la narrativa de la empresa — dato de entrada, no contacto', color: '#8a9099', campos: [
+      { label: 'De dónde sale', value: 'LinkedIn corporativo y medios del sector, recogido en las observaciones KAM de la ficha. No está confirmado como interlocutor' },
+    ] },
   ],
 
   foda: {
     fortalezas: [
-      'Cliente de 6 años con relación estable y pagos al día',
-      'MRR significativo ($15,543) — inversión justificada en soluciones personalizadas',
-      'Operación concentrada (81% en 2 sucursales) facilita pilotos controlados',
-      'Motivo de llamada altamente estructurado (80% cotización) — ideal para automatización con IA',
+      'Capacidad de reacción técnica demostrada: la corrección del 20 de julio resolvió la falla en las dos sucursales principales y se sostiene cuatro meses después',
+      'Volumen de demanda alto y estable en la operación actual, del orden de 350 llamadas al día',
+      'Siete años de relación con pagos al corriente y solo 2 de 45 tickets por falla de servicio',
+      'Health Score 76/100 con diagnóstico completo (6/6 criterios medidos)',
+      'Tres módulos digitales ya contratados en nivel «Alto»: la conversación de valor no empieza desde cero',
     ],
     oportunidades: [
-      'IA de Voz como red de contención inmediata en sucursales de bajo volumen (piloto de bajo riesgo)',
-      'Integración API para automatización de 80% de las consultas de precio/existencia',
-      'Panel Administrador para que Ancona recupere visibilidad de su propia operación',
-      'Expansión a toda la cadena post-piloto exitoso en Lakin/Progreso',
+      'El consumo caído (-72%) abre la conversación de reasignar presupuesto sin pedir gasto adicional',
+      'Siete sucursales entre 30% y 47% de pérdida: candidatas claras y fáciles de justificar para un piloto',
+      '94.9% de llamadas perdidas sin devolución — oportunidad concreta y cuantificada de recuperación de contacto',
+      '7 de 14 bandejas de Chat sin un solo mensaje, con 510 agentes ya contratados',
+      'El dato cultural de «Don Jorge Ancona» da una vía de entrada en una cuenta sin reuniones',
     ],
     debilidades: [
-      'Cero adopción de módulos digitales tras 6 años — dependencia total de agentes humanos',
-      'Operación reactiva, no preventiva — no hay alertas ni monitoreo automático configurados',
-      'Incidente de 15 días pasó desapercibido por ambos lados (cliente y Callpicker)',
-      'Riesgo de punto único de falla nuevo en CAM Talleres (destino "Jorge QROO" sin respaldo)',
+      'La falla tardó siete meses en resolverse sin que ningún mecanismo —de Ancona o de Callpicker— la detectara',
+      'Solo el 5% de las contestadas deja evaluación medible: la brecha de visibilidad de calidad es tan grande como lo era la de pérdida',
+      'Una agente concentra 24.6% de evaluaciones negativas sin que conste ninguna intervención',
+      'Siete años sin una sola reunión y 60 días desde el último contacto; el score relacional está en 4 de 100',
+      'Actividad saliente marginal: 5,371 llamadas en once meses, sin relación con la crisis entrante y sin usarse para recuperar lo perdido',
     ],
     amenazas: [
-      'Punto único de falla: si "Jorge QROO" falla, CAM Talleres (66.7% del tráfico) perdería el 98% de llamadas',
-      'Pérdida de contacto sin recuperación: 95.9% de números con llamada perdida nunca son recontactados',
-      'Concentración extrema: cambio en CAM Talleres o CAM YUCAM afecta la operación completa',
-      'Competencia o cambio de proveedor en telecomunicaciones podría reducir dependencia de Callpicker si las soluciones digitales no se implementan',
+      'Tres alertas GRC críticas abiertas y vencidas: consumo cayendo, facturación a la baja y casi la mitad de las llamadas sin contestar',
+      'Downgrade en cuatro meses del año, dos consecutivos. El GRC registra $7,610 de pérdida neta sobre un MRR de $18,516: una cuenta renegociándose sola',
+      'Si el esquema nuevo de ruteo («Jorge QROO» / «Jorge YUCAM») falla o se satura, el patrón histórico dice que la pérdida puede volver a 50%–60% sin que haya una alerta temprana fiable',
+      'Siete años sin una reunión dejan la cuenta expuesta a que un competidor con mejor seguimiento capture la relación antes de que Callpicker la reactive',
     ],
   },
 
-  conclusion: 'Ancona Autopartes es cliente de alto valor ($15,543 MRR, 6 años de relación) con operación estructuralmente vulnerable: 81% del tráfico en 2 sucursales, cero módulos digitales, incidentes no detectados, recuperación de contacto casi nula. El incidente de julio es una oportunidad para reactivar la relación y proponer IA de Voz como red de contención. Piloto en sucursales de bajo riesgo (Lakin, Progreso) debe cerrase en 90 días antes de expansión a toda la cadena.',
+  conclusion: 'La falla técnica está resuelta y bien resuelta: la corrección de julio aguanta cuatro meses de datos. Lo que sigue abierto es otra cosa. Primero, que la falla durara siete meses sin que nadie de ninguno de los dos lados la viera, y que siete sucursales sigan entre 30% y 47% de pérdida, dice que el monitoreo no existe — ni del lado del cliente, que tiene el Panel en «Alto» y no reaccionó, ni del nuestro, cuya alerta llegó tres meses después del arreglo. Segundo, y más urgente para esta semana: tres alertas críticas vencieron el 27 de noviembre sin que nadie registrara un contacto, en una cuenta con siete años de relación y cero reuniones. La conversación correcta no es de venta sino de servicio, y empieza reconociendo lo que el cliente resolvió bien.',
   pierde: [
-    'Tráfico de 3,522 llamadas en 15 días (CAM Talleres, pre-corrección)',
-    'Contacto con 2,282 clientes/talleres por llamadas perdidas (95.9% sin devolución)',
-    'Eficiencia operativa: 80% de consultas de precio/existencia requieren agente humano (automatizable)',
+    '58,678 llamadas entrantes en los siete meses de la falla, y 60,835 en los once meses del periodo',
+    'El contacto con el 94.9% de quienes llamaron y no fueron atendidos: 57,756 llamadas que nunca se devolvieron',
+    'Visibilidad de su propia calidad: 95% de las llamadas que sí contesta no deja ninguna señal de satisfacción',
+    'Presupuesto: paga una bolsa de 8,000 minutos y usó 922 en el último corte',
   ],
   gana: [
-    'Reducción de pérdida de 62.8% a 3.9% (post-corrección) + mitigación de sucursales residuales',
-    'IA de Voz para respuesta automática a cotización/existencia (liberación de agentes)',
-    'Recuperación de contacto perdido mediante llamadas automáticas o chat',
-    'Panel Administrador con visibilidad propia — detección de incidentes en horas, no días',
+    'Pérdida de 52.8% a 5.1% en la operación corregida, sostenida cuatro meses',
+    'Las siete sucursales residuales bajando al nivel de las dos grandes, con IA de Voz que ya está contratada',
+    'Recuperación de contacto con protocolo de devolución, sobre la brecha mejor cuantificada del reporte',
+    'Detección en semanas y no en siete meses, con revisión mensual del Panel junto al KAM',
   ],
-  recomendacion_central: 'Cerrar IA de Voz en piloto de 90 días en Lakin + Progreso + CD Carmen como red de contención de pérdida y canal de cotización automática. Paralelo: auditar ruteo en 5 sucursales residuales. Meta: demostrar ROI en bajo riesgo antes de expansión a CAM Talleres + YUCAM (81% del volumen). Reactivar KAM mensual para asegurar adopción.',
+  recomendacion_central: 'Esta semana: registrar un contacto real que cierre las alertas vencidas, y abrir con lo que el cliente resolvió bien antes de contarle que la falla duró siete meses. Después: auditar las siete sucursales residuales y activar IA de Voz donde ya está contratada y no está rindiendo. No es una venta, es una activación — y cualquier propuesta tiene que venir con monitoreo, porque el hallazgo de fondo no es el ruteo, es que nadie estaba mirando.',
 
-  /* ── Contenido completo del reporte de auditoría ───────────────*/
-  contenido_auditoria: `CALLPICKER · EXPERIENCIA AL CLIENTE
-Reporte de Análisis de
-Llamadas Entrantes y Salientes
-ANCONA AUTOPARTES
-Enfoque: diagnóstico forense de llamadas y caso de negocio — Asistente Virtual (IA de Voz)
-Periodo analizado: 5 de julio – 4 de agosto de 2026
-CID Zoho: 24924 · Asesor SAC: Fátima · MRR: $15,543 MXN
-Elaborado por Equipo Experiencia al Cliente
-14 de agosto de 2026
-
-1. RESUMEN EJECUTIVO
-
-Se analizaron 12,104 llamadas entrantes y 231 llamadas salientes de Ancona Autopartes correspondientes al periodo 5 de julio – 4 de agosto de 2026, distribuidas en 14 sucursales/extensiones de la península de Yucatán (Quintana Roo, Yucatán y Campeche). El hallazgo dominante del periodo no es un patrón de comportamiento gradual, sino un evento discreto y verificable: un cambio de configuración de ruteo el 20 de julio que transformó la operación de golpe.
-
-Antes del 20 de julio (15 días), la tasa de pérdida promedio fue de 62.8%, impulsada casi en su totalidad por la sucursal CAM Talleres (73.5% de pérdida, 8,074 llamadas del total analizado), donde 3,522 llamadas no tenían ningún destino de enrutamiento asignado (campo Destination vacío). Después del 20 de julio, con el destino "Jorge QROO" activo, la pérdida promedio cayó a 3.9%. Esta es la evidencia técnica más sólida de todo el análisis: no es una hipótesis, es un patrón visible en el 100% de los registros.
-
-Aun con la corrección, persiste pérdida relevante en sucursales de menor volumen: PROGRESO (40.9%), CD Carmen (35.7%), Lakin (32.7%), Playa1 (26.5%) y VALLADOLID (20.0%) no se beneficiaron de la misma corrección y siguen operando con una fracción significativa de llamadas no atendidas. Adicionalmente, de los 2,282 números distintos que sufrieron al menos una llamada perdida en el mes, sólo 94 (4.1%) recibieron una llamada de vuelta desde Ancona — no existe un proceso de recuperación de contacto perdido.
-
-La ficha CS confirma un contexto de fondo: Ancona es cliente desde 2019 (6 años), con Health Score parcial de 65/100, y 0 de 6 módulos digitales adoptados — incluyendo IA de Voz e IA de Chat — y cero registros de seguimiento KAM. El incidente de julio no fue detectado por Callpicker ni reportado como ticket; se identificó únicamente al procesar este CDR.
-
-RIESGOS PRIORITARIOS:
-- Punto único de falla nuevo: el 98% del tráfico de CAM Talleres ahora depende de un solo destino ("Jorge QROO"). Si esa extensión/persona falla, no hay evidencia de una ruta alterna.
-- Cero monitoreo proactivo: el incidente duró al menos 15 días sin alerta ni ticket — se descubrió por este análisis, no por seguimiento operativo.
-- Recuperación de contacto casi nula: 95.9% de los números con llamada perdida no reciben devolución de llamada.
-- Adopción de producto en cero: 6 años de relación sin ningún módulo digital activo, en una cuenta con MRR de $15,543 y alto volumen de tráfico.
-
-RECOMENDACIONES PRIORITARIAS:
-1. Confirmar con el cliente si "Jorge QROO" es un grupo de timbrado (ring group) o una extensión única, y mitigar el riesgo de punto único de falla.
-2. Replicar la revisión de configuración de ruteo en las sucursales con pérdida residual alta (PROGRESO, CD Carmen, Lakin, Playa1).
-3. Establecer una alerta de umbral de llamadas perdidas para detectar incidentes similares en horas, no en semanas.
-4. Presentar el caso de negocio de IA de Voz (Asistente Virtual) como red de seguridad en sucursales de menor volumen y como canal de recuperación de las llamadas perdidas.
-5. Reactivar seguimiento KAM formal — la cuenta no tiene ningún registro de actividad comercial en 6 años.
-
-[Contenido completo del reporte disponible en: D:\\Proyectos\\Reportes\\Ancona_Autopartes_Reporte_Llamadas_1.docx]`,
-
+  /* ── Documentos adjuntos ─────────────────────────────────────── */
   documentos: [
     {
-      nombre: 'Ancona Autopartes - Reporte de Análisis de Llamadas',
+      nombre: 'Auditoría integral de llamadas 2026 (11 meses) — ACTUAL',
+      ruta: '/auditorias/Auditoria-Ancona-Autopartes-2026.html',
+      descripcion: '153,014 llamadas entrantes y 5,371 salientes del 1 ene al 30 nov 2026. Redimensiona la falla de ruteo de 15 días a 7 meses y cruza con las alertas GRC de la ficha. Publicado con sus notas de conciliación visibles: dos correcciones de texto y una tabla que no cierra por 1,000 llamadas.',
+    },
+    {
+      nombre: 'Reporte forense de llamadas, ago 2026 (v1.0 — superado)',
       ruta: '/auditorias/Ancona_Autopartes_Reporte_Llamadas_1.docx',
-      descripcion: 'Análisis forense de 12,335 registros de llamadas (5 jul - 4 ago 2026). Identificación de incidente de ruteo y oportunidades de expansión con IA de Voz.',
+      descripcion: 'La primera auditoría, sobre un CDR de un mes (5 jul – 4 ago 2026). Se conserva porque es lo que se le presentó al cliente en agosto: concluía «incidente de 15 días», que es lo que ese corte permitía ver. El documento de arriba lo corrige con once meses.',
     },
   ],
 }
