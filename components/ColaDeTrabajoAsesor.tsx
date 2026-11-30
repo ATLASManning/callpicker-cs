@@ -120,7 +120,7 @@ export default function ColaDeTrabajoAsesor({
               </div>
               <Link href={`/alertas?asesor=${encodeURIComponent(asesor)}`}
                 className={BTN} style={{ background: acento }}>
-                <BellRing size={12} /> Abrir mi cola de trabajo
+                <BellRing size={12} /> Abrir mis alertas de trabajo
               </Link>
             </div>
 

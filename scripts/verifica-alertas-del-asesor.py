@@ -108,8 +108,13 @@ def revisa(etq, ruta, deben, no_deben=()):
 
 # ── 1. La tarjeta del asesor ──────────────────────────────────────────────
 revisa('TARJETA DEL ASESOR', '/asesores',
-       ['Mis alertas', 'Abrir mi cola de trabajo', 'cuenta', 'situacion='],
-       ['Application error'])
+       # El rotulo del boton se cambio el 30 nov 2026 («Abrir mi cola de
+       # trabajo» -> «Abrir mis alertas de trabajo»). Va en los dos lados: lo
+       # que TIENE que estar, y lo que ya NO. Sin la segunda linea, un dia que
+       # el boton viejo reapareciera —un revert, una rama vieja— esto seguiria
+       # verde. [[feedback-probar-al-reves]]
+       ['Mis alertas', 'Abrir mis alertas de trabajo', 'cuenta', 'situacion='],
+       ['Application error', 'Abrir mi cola de trabajo'])
 
 # ── 2. La ficha, con su veredicto y su guion ──────────────────────────────
 for etq, c in casos:
