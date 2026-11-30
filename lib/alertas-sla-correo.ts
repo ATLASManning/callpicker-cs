@@ -115,7 +115,7 @@ export function cuerpoDeAviso(
       <p style="margin:14px 0 0">
         <a href="${base}/alertas"
            style="display:inline-block;background:${AZUL};color:#FFFFFF;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">
-          Abrir la cola de trabajo
+          Abrir mis alertas de trabajo
         </a>
       </p>
       <p style="color:${TENUE};font-size:10.5px;line-height:1.6;margin:14px 0 0">

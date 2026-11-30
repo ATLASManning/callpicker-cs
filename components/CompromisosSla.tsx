@@ -337,7 +337,11 @@ export function BannerSla({ superficie = 'clara', asesor }:
         <Link href="/alertas" style={{ textDecoration: 'none' }}>
           <span style={C(nivel === 'rojo_intenso' ? (tono.sobreRelleno ?? '#FFFFFF') : tono.texto,
                          { fontSize: 11.5, fontWeight: 600 })}>
-            Ver la cola de trabajo <ArrowRight size={12} style={{ display: 'inline' }} />
+            {/* «las», no «mis»: `BannerSla` se renderiza SIN asesor cuando
+                quien mira es dirección, y el enlace va a `/alertas` a secas,
+                sin filtro de cartera. Un posesivo aquí le diría «mis» a quien
+                está viendo las de todos. [[feedback-contexto-ia-sin-huecos]] */}
+            Ver las alertas de trabajo <ArrowRight size={12} style={{ display: 'inline' }} />
           </span>
         </Link>
       </div>
