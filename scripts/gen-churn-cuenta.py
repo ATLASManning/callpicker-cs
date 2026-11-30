@@ -65,7 +65,27 @@ PUBLICADO = os.path.join(RAIZ, 'public', 'auditorias',
 
 # El periodo CERRADO llega hasta octubre. Los meses del dataset van 1..11 y el
 # evento guarda su mes en `ev[0]`, así que el corte es `<= 10`.
-MES_CERRADO = 10
+#
+# 30 nov 2026: DEJA DE SER LA FUENTE y pasa a ser el CONTRASTE. El informe
+# nuevo declara `closed` él mismo, y un 10 tecleado aquí se queda viejo en
+# silencio el día que el periodo cerrado avance a noviembre — y «viejo en
+# silencio» aquí significa meter un mes en tránsito dentro de las tarjetas de
+# periodo cerrado, que es justo lo que este módulo existe para no hacer.
+# Manda el informe; si no lo declara, se usa éste y se dice con palabras.
+# [[regla-churn-mes-vencido]]
+MES_CERRADO_ULTIMO = 10
+
+# ── LOS TIPOS DE EVENTO QUE ESTE GUIÓN SABE LEER ───────────────────────────
+# 'C' cancelación · 'D' downgrade · 'O' otra pérdida que el GRC no cuenta
+# (apareció el 29 nov 2026: UNA fila, Neruc Sede Central, importe 0.00 y
+# $13,362.00 de fraude).
+#
+# Se enumeran para poder RECHAZAR lo que no esté aquí. Un tipo nuevo que el
+# reparto no conozca no revienta nada: simplemente no entra en `ch` ni en
+# `dg`, y la tarjeta publica una pérdida más pequeña sin que nada falle.
+# [[feedback-tablas-deben-cerrar]]
+EVENTOS = {'C': u'cancelación', 'D': u'downgrade',
+           'O': u'otra pérdida fuera del GRC'}
 
 
 def norm(s):
@@ -114,11 +134,20 @@ def js_a_json(txt):
 RX_TAG = re.compile(r'<[^>]+>')
 
 
-def extrae_literal(html, nombre):
-    u"""Saca `const <nombre> = …;` del informe y lo devuelve ya en JSON."""
+def extrae_literal(html, nombre, obligatorio=True):
+    u"""Saca `const <nombre> = …;` del informe y lo devuelve ya en JSON.
+
+       Con `obligatorio=False` devuelve None si el bloque no está, para los
+       que el informe puede dejar de traer. Lo que NUNCA se hace es rellenar
+       la ausencia con lo del corte anterior: una tabla de decisiones de la
+       semana pasada al lado de las cifras de hoy se lee como vigente.
+       [[feedback-contexto-ia-sin-huecos]]
+    """
     m = re.search(r'^\s*const %s\s*=\s*([\[{].*?[\]}])\s*;\s*$' % nombre,
                   html, re.M | re.S)
     if not m:
+        if not obligatorio:
+            return None
         raise SystemExit(u'  *** no se encontro el bloque `%s` del informe'
                          % nombre)
     crudo = m.group(1)
@@ -175,6 +204,32 @@ def main():
     CLASES = D['classes']
     CELL = D['cell']
 
+    # ── EL PERIODO CERRADO LO DECLARA EL INFORME ───────────────────────────
+    if D.get('closed') is not None:
+        MES_CERRADO = int(D['closed'])
+        if MES_CERRADO != MES_CERRADO_ULTIMO:
+            print(u'  *** EL PERIODO CERRADO SE MOVIO: %d -> %d meses (hasta %s).'
+                  % (MES_CERRADO_ULTIMO, MES_CERRADO, MESES[MES_CERRADO - 1]))
+            print(u'      Actualizar MES_CERRADO_ULTIMO en este guion.')
+    else:
+        MES_CERRADO = MES_CERRADO_ULTIMO
+        print(u'  AVISO: el informe no declara `closed`; se usa el ultimo '
+              u'conocido (%d meses). Si el periodo avanzo, esto lo ignora.'
+              % MES_CERRADO)
+    if not 0 < MES_CERRADO < len(MESES):
+        raise SystemExit(u'  *** periodo cerrado imposible: %d de %d meses'
+                         % (MES_CERRADO, len(MESES)))
+
+    # ── NINGUN TIPO DE EVENTO DESCONOCIDO ──────────────────────────────────
+    vistos = set(e[1] for r in D['acc'] for e in (r.get('ev') or []))
+    nuevos = vistos - set(EVENTOS)
+    if nuevos:
+        raise SystemExit(
+            u'  *** el informe trae tipos de evento que este guion no reparte: '
+            u'%s. Sin tocarlo, esas filas quedarian FUERA de `ch` y `dg` y la '
+            u'perdida publicada saldria mas pequena sin que nada falle.'
+            % u', '.join(sorted(nuevos)))
+
     # ── cartera CS, del GRC ────────────────────────────────────────────────
     G = json.load(io.open(os.path.join(RAIZ, 'data', 'grc-zoho.json'),
                           encoding='utf-8'))
@@ -187,18 +242,39 @@ def main():
     # ── cuentas ────────────────────────────────────────────────────────────
     cuentas = []
     n_cart = 0
+    n_evento = 0
     for r in D['acc']:
-        ev = [[int(e[0]), e[1], round(float(e[2]), 2)] for e in (r.get('ev') or [])]
+        crudo = r.get('ev') or []
+        n_evento += len(crudo)
+        ev = [[int(e[0]), e[1], round(float(e[2]), 2)] for e in crudo]
         l_oct = round(sum(e[2] for e in ev if e[0] <= MES_CERRADO), 2)
         l_nov = round(sum(e[2] for e in ev if e[0] > MES_CERRADO), 2)
+        # ── LOS TOTALES SE RECONSTRUYEN DE LOS EVENTOS ─────────────────────
+        # El informe del 29 nov 2026 dejo de traer `ch`, `dg`, `fr` y `mrr`
+        # por cuenta: solo manda `ev`. Se reconstruyen, y la reconstruccion
+        # se PROBO contra el informe anterior —que si los traia— en sus 1,373
+        # cuentas y las cuatro columnas, con delta 0.00 en todas. Si el
+        # informe vuelve a traerlos, mandan ellos y esto no estorba.
+        # [[feedback-verificar-antes-asegurar]]
+        ch = r.get('ch')
+        dg = r.get('dg')
+        fr = r.get('fr')
+        if ch is None:
+            ch = sum(float(e[2]) for e in crudo if e[1] == 'C')
+        if dg is None:
+            dg = sum(float(e[2]) for e in crudo if e[1] == 'D')
+        if fr is None:
+            fr = sum(float(e[4]) for e in crudo if len(e) > 4)
         c = {
             'n':    r['n'],
             'cl':   r.get('cl') or r.get('c') or u'—',
             'ten':  int(r.get('ten') or 0),
-            'mrr':  round(float(r.get('mrr') or 0), 2),
-            'ch':   round(float(r.get('ch') or 0), 2),
-            'dg':   round(float(r.get('dg') or 0), 2),
-            'fr':   round(float(r.get('fr') or 0), 2),
+            # `mrr1` es como se llama desde el corte del 29 nov 2026.
+            'mrr':  round(float(r.get('mrr') if r.get('mrr') is not None
+                                else (r.get('mrr1') or 0)), 2),
+            'ch':   round(float(ch), 2),
+            'dg':   round(float(dg), 2),
+            'fr':   round(float(fr), 2),
             'lOct': l_oct,
             'lNov': l_nov,
             'ev':   ev,
@@ -217,7 +293,25 @@ def main():
     print(u'  cuentas del informe: %d · en cartera CS: %d' % (len(cuentas), n_cart))
 
     # ── agregados del periodo CERRADO ──────────────────────────────────────
-    mrr_ini = D['mrrIni']
+    # LA BASE POR MES. El informe del 29 nov 2026 dejo de traer `mrrIni` suelto
+    # y la reparte dentro de `cell[clase].ini`. Sumarla por clase da los mismos
+    # once valores: se comprobo contra `GRC_BASE_MRR` —calculada el 29 nov del
+    # export institucional, que es OTRO archivo— y coincide AL CENTAVO en los
+    # once meses. Dos origenes independientes.
+    # [[feedback-metricas-derivadas-origen]]
+    if D.get('mrrIni'):
+        mrr_ini = D['mrrIni']
+    else:
+        falta = [c for c in CLASES if 'ini' not in (CELL.get(c) or {})]
+        if falta:
+            raise SystemExit(
+                u'  *** el informe no trae `mrrIni` ni `cell[clase].ini` (falta '
+                u'en %s). Sin base no hay denominador y NO se inventa.'
+                % u', '.join(falta))
+        mrr_ini = [round(sum(CELL[c]['ini'][i] for c in CLASES), 2)
+                   for i in range(len(MESES))]
+        print(u'  base por mes: reconstruida de cell[clase].ini (el informe '
+              u'ya no trae `mrrIni`)')
     ch_oct = sum(sum(CELL[c]['ch'][:MES_CERRADO]) for c in CLASES)
     dg_oct = sum(sum(CELL[c]['dg'][:MES_CERRADO]) for c in CLASES)
     fr_oct = sum(sum(CELL[c]['fr'][:MES_CERRADO]) for c in CLASES)
@@ -270,20 +364,42 @@ def main():
                     n_rotulos += 1
                     it[k] = nuevo
 
-    deci = extrae_literal(html, 'rowsD')
+    # ── LA TABLA DE DECISION, QUE PUEDE NO VENIR ───────────────────────────
+    # El informe del 29 nov 2026 dejo de traerla: «implicación» y «prioridad»
+    # aparecen CERO veces en el archivo. Hay dos salidas y una es mentira:
+    # conservar la del corte anterior dejaria decisiones de la semana pasada
+    # al lado de las cifras de hoy, y en pantalla eso se lee como vigente.
+    # Se declara la ausencia CON PALABRAS y la pantalla lo dice.
+    # [[feedback-contexto-ia-sin-huecos]]
+    deci = extrae_literal(html, 'rowsD', obligatorio=False)
     COLS_D = ['hallazgo', 'evidencia', 'implicacion', 'accion', 'area',
               'prioridad', 'indicador']
     decision = []
-    for fila in deci:
-        if len(fila) != len(COLS_D):
-            raise SystemExit(u'  *** la tabla de decision trae %d columnas y '
-                             u'el guion espera %d' % (len(fila), len(COLS_D)))
-        decision.append(dict(zip(COLS_D, fila)))
+    sin_decision = None
+    if deci is None:
+        sin_decision = (u'Este corte del informe no trae tabla de decisión. '
+                        u'No se conserva la del corte anterior: serían '
+                        u'decisiones de otra semana al lado de estas cifras.')
+        print(u'  AVISO: el informe NO trae tabla de decision. Se publica la '
+              u'ausencia con palabras, no se rellena con la anterior.')
+    else:
+        for fila in deci:
+            if len(fila) != len(COLS_D):
+                raise SystemExit(u'  *** la tabla de decision trae %d columnas y '
+                                 u'el guion espera %d' % (len(fila), len(COLS_D)))
+            decision.append(dict(zip(COLS_D, fila)))
 
-    FASE = {'prev': u'Prevención de cancelaciones',
-            'cont': u'Contención de downgrades',
-            'rec': u'Recuperación de cuentas',
-            'dat': u'Calidad de datos'}
+    # Las familias del plan las declara el propio informe desde el corte del
+    # 29 nov 2026 (`const FR`). Tecleadas aqui se quedarian viejas en cuanto
+    # el informe renombre una fase.
+    FR = extrae_literal(html, 'FR', obligatorio=False)
+    if FR:
+        FASE = dict((k, v[1]) for k, v in FR.items())
+    else:
+        FASE = {'prev': u'Prevención de cancelaciones',
+                'cont': u'Contención de downgrades',
+                'rec': u'Recuperación de cuentas',
+                'dat': u'Calidad de datos'}
     plan = []
     for ph in extrae_literal(html, 'PLAN'):
         acts = []
@@ -291,8 +407,21 @@ def main():
             if a[0] not in FASE:
                 raise SystemExit(u'  *** familia de accion desconocida: %s'
                                  % a[0])
-            acts.append({'familia': FASE[a[0]], 'titulo': a[2],
-                         'detalle': a[3]})
+            # El informe anterior traia [familia, etiqueta, titulo, detalle];
+            # el del 29 nov 2026 quito la etiqueta corta —ahora vive en `FR`—
+            # y trae [familia, titulo, detalle]. Se aceptan las DOS formas y
+            # se RECHAZA cualquier otra: con indices negativos una tupla de
+            # cinco colaria publicando los campos corridos.
+            if len(a) == 4:
+                titulo, detalle = a[2], a[3]
+            elif len(a) == 3:
+                titulo, detalle = a[1], a[2]
+            else:
+                raise SystemExit(
+                    u'  *** una accion del plan trae %d campos y el guion sabe '
+                    u'leer 3 o 4: %s' % (len(a), a[:2]))
+            acts.append({'familia': FASE[a[0]], 'titulo': titulo,
+                         'detalle': detalle})
         plan.append({'plazo': ph['p'], 'lema': ph['s'], 'acciones': acts})
 
     print(u'  prosa del informe: %d lecturas · %d hallazgos en %d grupos · '
@@ -301,27 +430,67 @@ def main():
           % (len(lectura), n_hall, len(hall), len(decision), len(plan),
              n_rotulos))
 
+    # ── LOS RÓTULOS SE DERIVAN, NO SE TECLEAN ──────────────────────────────
+    # Decían «1,644 movimientos de pérdida» y «Ene–Oct 2026» a mano. El 29 nov
+    # 2026 el informe cambió de forma y su `rows` pasó de significar
+    # «movimientos de pérdida» (1,644) a «filas del export institucional»
+    # (40,579): copiarlo habría publicado «40,579 movimientos de pérdida»,
+    # que es falso por un factor de 32. Los movimientos de verdad son los
+    # EVENTOS, y sumarlos reproduce el 1,644 que el informe anterior
+    # declaraba. [[feedback-metricas-derivadas-origen]]
+    MES_LARGO = {'Ene': u'enero', 'Feb': u'febrero', 'Mar': u'marzo',
+                 'Abr': u'abril', 'May': u'mayo', 'Jun': u'junio',
+                 'Jul': u'julio', 'Ago': u'agosto', 'Sep': u'septiembre',
+                 'Oct': u'octubre', 'Nov': u'noviembre', 'Dic': u'diciembre'}
+    DIAS = {u'enero': 31, u'febrero': 28, u'marzo': 31, u'abril': 30,
+            u'mayo': 31, u'junio': 30, u'julio': 31, u'agosto': 31,
+            u'septiembre': 30, u'octubre': 31, u'noviembre': 30,
+            u'diciembre': 31}
+    m_ini = MES_LARGO[MESES[0]]
+    m_fin = MES_LARGO[MESES[MES_CERRADO - 1]]
+    m_vivo = MES_LARGO[MESES[MES_CERRADO]] if MES_CERRADO < len(MESES) else None
+    titulo = (u'Gross Revenue Churn por clasificación de cuenta · %s–%s 2026'
+              % (MESES[0], MESES[MES_CERRADO - 1]))
+
     meta = {
-        'fuente': u'GRC_Segmentado.xlsx (1,644 movimientos de pérdida) + tabla '
-                  u'«Gross Revenue Churn – 2026 confirmado»',
-        'informe': u'Gross Revenue Churn por clasificación de cuenta · Ene–Oct 2026',
-        'corte': u'31 de octubre de 2026',
+        'fuente': u'%s movimientos de pérdida sobre %s cuentas, del informe '
+                  u'«Gross Revenue Churn – 2026 confirmado»'
+                  % (format(n_evento, ','), format(len(cuentas), ',')),
+        'informe': titulo,
+        'corte': u'%d de %s de 2026' % (DIAS[m_fin], m_fin),
         # El informe completo, servido detrás de la sesión. Lo escribe este
         # mismo guión, así que el enlace abre SIEMPRE el archivo que se midió.
         'enlace': ENLACE,
-        'periodoCerrado': u'enero – octubre 2026',
-        'mesEnTransito': u'Noviembre 2026',
+        'periodoCerrado': u'%s – %s 2026' % (m_ini, m_fin),
+        'mesEnTransito': (u'%s%s 2026' % (m_vivo[0].upper(), m_vivo[1:]))
+                         if m_vivo else None,
         'meses': MESES,
         'mesesCerrados': MES_CERRADO,
         'clases': CLASES,
         'mrrIni': mrr_ini,
         'cell': CELL,
         'recon': D['recon'],
-        'tenure': D['tenure'],
+        # `l` = la pérdida del tramo. El informe la publicaba; el corte del
+        # 29 nov 2026 ya sólo trae `ch` y `dg`, y la pantalla la lee en seis
+        # sitios. Se reconstruye AQUÍ, una vez, y no en cada punto del JSX:
+        # seis derivaciones sueltas son seis sitios donde se puede escribir
+        # otra cosa. Se comprobó contra el corte anterior, que sí traía `l`,
+        # tramo por tramo y al centavo (0-6: 203,187.29 + 8,944.27 =
+        # 212,131.56, el mismo que publicaba el hallazgo 8).
+        # [[feedback-fuente-unica-cuentas]]
+        'tenure': [dict(t, l=round(t['ch'] + t['dg'], 2)) if 'l' not in t else t
+                   for t in D['tenure']],
         'tasas': tasas,
-        'movimientos': D['rows'],
-        'cuentasFuente': D['clients'],
+        'movimientos': n_evento,
+        'cuentasFuente': D.get('clients') or len(D['acc']),
         'cuentasCartera': n_cart,
+        # Lo que el informe declara de SU propio origen, sin interpretarlo:
+        # `rows` son las filas del export institucional y `rowsG` las del
+        # export del GRC. Van aquí con su nombre para no perderlas, NO como
+        # «movimientos». Un campo ausente va a None y se ve.
+        'origenFilas': {'institucional': D.get('rows'), 'grc': D.get('rowsG'),
+                        'llaves': D.get('keys')},
+        'sinDecision': sin_decision,
         'cerrado': {
             'cancelaciones': round(ch_oct, 2),
             'downgrades': round(dg_oct, 2),

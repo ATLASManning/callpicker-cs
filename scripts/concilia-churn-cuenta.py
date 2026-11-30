@@ -85,7 +85,8 @@ ok(len(CUENTAS) == META['cuentasFuente'],
 rej_oct = sum(sum(CELL[c]['ch'][:NC]) + sum(CELL[c]['dg'][:NC]) for c in CLASES)
 acc_oct = sum(c['lOct'] for c in CUENTAS)
 ok(cerca(rej_oct, acc_oct, 1.0),
-   u'ene-oct · la rejilla cuadra con las 1,373 cuentas',
+   u'ene-oct · la rejilla cuadra con las %s cuentas'
+   % format(len(CUENTAS), ',' ),
    u'%s vs %s' % (pesos(rej_oct), pesos(acc_oct)))
 ok(cerca(rej_oct, CER['bruta'], 0.01),
    u'ene-oct · y las dos cuadran con el total publicado',
@@ -150,24 +151,52 @@ ok(suma > comp > pond,
 
 # ─── 4 · CONCILIACIÓN ARCHIVO vs TABLA, LA DEL PROPIO INFORME ──────────────
 seccion(4, u'ARCHIVO vs TABLA «GRC 2026 confirmado» · mes a mes')
+# El informe nombra los dos lados `_file`/`_tab` hasta el corte del 22 nov y
+# `_g`/`_f` desde el del 29 nov. Se aceptan los DOS pares y se RECHAZA no
+# reconocer ninguno: con un `.get(...)` por omisión los once meses conciliarían
+# consigo mismos y esta prueba pasaría sin comparar nada.
+# [[feedback-verificar-antes-asegurar]]
+PARES = ((u'ch_file', u'ch_tab', u'dg_file', u'dg_tab'),
+         (u'ch_g', u'ch_f', u'dg_g', u'dg_f'))
+r0 = META['recon'][0] if META['recon'] else {}
+par = next((p for p in PARES if all(k in r0 for k in p)), None)
+if par is None:
+    raise SystemExit(
+        u'  *** `recon` trae las claves %s y el conciliador sabe leer %s. '
+        u'No se compara a medias.'
+        % (sorted(r0), u' o '.join(u'/'.join(p) for p in PARES)))
+k_ca, k_cb, k_da, k_db = par
 malos = []
-for r in META['recon']:
-    if not cerca(r['ch_file'], r['ch_tab'], 0.01) or not cerca(r['dg_file'], r['dg_tab'], 0.01):
-        malos.append(r['m'])
-ok(not malos, u'los %d meses concilian al centavo' % len(META['recon']),
-   u', '.join(malos))
+for i, r in enumerate(META['recon']):
+    if not cerca(r[k_ca], r[k_cb], 0.01) or not cerca(r[k_da], r[k_db], 0.01):
+        malos.append(r.get('m') or META['meses'][i])
+ok(not malos, u'los %d meses concilian al centavo (%s vs %s)'
+   % (len(META['recon']), k_ca, k_cb), u', '.join(malos))
 
 # ─── 5 · ANTIGÜEDAD ────────────────────────────────────────────────────────
 seccion(5, u'PÉRDIDA POR ANTIGÜEDAD · los tramos cierran')
 ten = META['tenure']
-t_l = sum(b['l'] for b in ten)
+# El informe traia `l` por tramo hasta el corte del 22 nov; el del 29 nov sólo
+# manda `ch` y `dg`. Se deriva cuando falta, PERO entonces la prueba de que el
+# tramo cierra se vuelve `ch+dg == ch+dg` y pasaría por construcción. Eso no
+# se publica como un OK: se dice que no se puede hacer.
+# [[feedback-cero-sin-medicion]]
+TEN_TRAE_L = all('l' in b for b in ten)
+lt = lambda b: (b['l'] if TEN_TRAE_L else b['ch'] + b['dg'])
+t_l = sum(lt(b) for b in ten)
 ok(cerca(t_l, CER['bruta'], 1.0),
    u'los tramos de antiguedad suman el periodo cerrado',
    u'%s vs %s' % (pesos(t_l), pesos(CER['bruta'])))
-ok(all(cerca(b['ch'] + b['dg'], b['l'], 0.5) for b in ten),
-   u'cada tramo cierra (cancelacion + downgrade = perdida)')
-viejas = sum(b['l'] for b in ten if b['b'] not in (u'0-6', u'7-12', u'13-24'))
-print(u'      tramos: %s' % u' · '.join(u'%s %s' % (b['b'], pesos(b['l'])) for b in ten))
+if TEN_TRAE_L:
+    ok(all(cerca(b['ch'] + b['dg'], b['l'], 0.5) for b in ten),
+       u'cada tramo cierra (cancelacion + downgrade = perdida)')
+else:
+    print(u'  --    cada tramo cierra                                      '
+          u'NO MEDIBLE  este corte del informe no trae la perdida por tramo:')
+    print(u'        se deriva de cancelacion + downgrade, asi que comprobar '
+          u'que cierre seria comparar la cifra consigo misma.')
+viejas = sum(lt(b) for b in ten if b['b'] not in (u'0-6', u'7-12', u'13-24'))
+print(u'      tramos: %s' % u' · '.join(u'%s %s' % (b['b'], pesos(lt(b))) for b in ten))
 print(u'      25 meses o mas: %s, el %.1f%% de la perdida del periodo'
       % (pesos(viejas), viejas / CER['bruta'] * 100))
 avisos.append(u'LA ANTIGUEDAD NO PROTEGE: %s —el %.1f%% de la perdida del periodo '
@@ -183,9 +212,25 @@ acum_nuestro = float(m_ac.group(1)) if m_ac else None
 print(u'      nuestro corte publica «Acumulado 2026 hasta Octubre»: %s%%'
       % acum_nuestro)
 print(u'      este informe mide la suma aritmetica ene-oct en: %.2f%%' % suma)
-ok(acum_nuestro is not None and abs(acum_nuestro - suma) <= 0.1,
-   u'es LA MISMA CIFRA, no una parecida',
+# LOS DOS MODULOS TIENEN QUE DECIR LO MISMO DEL MISMO PERIODO. Si no
+# coinciden NO se afloja la tolerancia ni se cambia el numero: se dice cual
+# de los dos se quedo atras y que lo cierra. Un desajuste entre dos pantallas
+# nuestras es visible para cualquiera que abra las dos.
+# [[feedback-auditorias-verificar]]
+mismo = acum_nuestro is not None and abs(acum_nuestro - suma) <= 0.1
+ok(mismo, u'es LA MISMA CIFRA, no una parecida',
    u'%.2f%% vs %.2f%%' % (acum_nuestro or 0, suma))
+if not mismo:
+    avisos.append(
+        u'DOS PANTALLAS NUESTRAS DICEN COSAS DISTINTAS DEL MISMO PERIODO: '
+        u'\u00abChurn a Nivel Cuenta\u00bb mide la suma aritmetica ene-oct en %.2f%% con '
+        u'el informe del 29 nov, y \u00abAnalisis DATA\u00bb sigue publicando %.2f%% '
+        u'porque su corte es anterior y NO se regenera con este archivo \u2014sale '
+        u'de su propio export\u2014. No es un error de calculo de ninguna de las '
+        u'dos: es un corte viejo al lado de uno nuevo. Lo cierra cargar un '
+        u'corte nuevo de Analisis DATA; hasta entonces, la diferencia de '
+        u'%.2f puntos esta MEDIDA y dicha, no escondida.'
+        % (suma, acum_nuestro or 0, abs((acum_nuestro or 0) - suma)))
 if acum_nuestro is not None and abs(acum_nuestro - suma) <= 0.1:
     avisos.append(u'EL «24.7%% ACUMULADO» QUE PUBLICA NUESTRA PROPIA TARJETA ES UNA '
                   u'SUMA DE TASAS MENSUALES, NO CARTERA PERDIDA. Este informe lo '
@@ -197,12 +242,27 @@ if acum_nuestro is not None and abs(acum_nuestro - suma) <= 0.1:
 
 # El 15.81% de noviembre del informe y el 15.5% del correo S30: dos fuentes
 # independientes midiendo el mismo mes vivo.
-m_nov = re.search(r'noviembre\s+(\d+\.\d+)%|(\d+\.\d+)%\s+de noviembre', ra, re.I)
-print(u'      noviembre: este informe %.2f%% · el correo S30 publica 15.5%% · '
-      u'nuestro GRC midio 16.01%%' % TRA['tasa'])
-ok(abs(TRA['tasa'] - 15.5) <= 1.0,
-   u'las tres lecturas del mes vivo caben en un punto',
-   u'%.2f%% / 15.5%% / 16.01%%' % TRA['tasa'])
+# EL MES VIVO, CONTRA EL DATO VIVO. Esto comparaba contra un «16.01%»
+# tecleado —lo que nuestro GRC media el 22 nov— y contra el 15.5% de un
+# correo S30 de aquella semana. Noviembre madura: el 29 nov nuestro propio
+# GRC bajo a 8.6% y el ancla tecleada habria gritado un descuadre de siete
+# puntos que no existe. Se lee de `data/grc-zoho.json`, que es la misma
+# cadena de datos, y las dos lecturas tienen que coincidir.
+# [[regla-churn-mes-vencido]]
+import json as _json
+_g = _json.load(io.open(os.path.join(RAIZ, 'data', 'grc-zoho.json'),
+                        encoding='utf-8'))
+_vivo = (_g.get('meta') or {}).get('mesVivo')
+_fila = next((m for m in (_g.get('serie') or []) if m['mes'] == _vivo), None)
+if _fila is None:
+    print(u'      --    el mes vivo contra el GRC                          '
+          u'NO MEDIBLE  data/grc-zoho.json no publica «%s».' % _vivo)
+else:
+    print(u'      %s: este informe %.2f%% · nuestro GRC %.2f%%'
+          % (_vivo, TRA['tasa'], _fila['grcMensual']))
+    ok(abs(TRA['tasa'] - _fila['grcMensual']) <= 0.1,
+       u'el mes vivo coincide con el GRC que publica Facturacion',
+       u'%.2f%% vs %.2f%%' % (TRA['tasa'], _fila['grcMensual']))
 
 # ─── 7 · LA CARTERA CS DENTRO DEL INFORME ──────────────────────────────────
 seccion(7, u'CUÁNTO DE ESTO ES CARTERA NUESTRA')
@@ -279,7 +339,7 @@ if fuera:
 
 por_clase_cuentas = sum(1 for c in CUENTAS if c['cl'] in clases_cuenta)
 ok(por_clase_cuentas == len(CUENTAS),
-   u'y tambien las 1,373 del informe completo',
+   u'y tambien las %s del informe completo' % format(len(CUENTAS), ','),
    u'%d de %d' % (por_clase_cuentas, len(CUENTAS)))
 
 # ─── 7b · EL ENLACE AL INFORME COMPLETO ────────────────────────────────────
@@ -317,8 +377,19 @@ n_hall = sum(len(g['items']) for g in META['hallazgos'])
 ok(len(META['hallazgos']) == 4 and n_hall == 8,
    u'los 8 hallazgos en sus 4 grupos entraron',
    u'%d grupos / %d hallazgos' % (len(META['hallazgos']), n_hall))
-ok(len(META['decision']) == 9, u'las 9 filas de la tabla de decision entraron',
-   u'%d' % len(META['decision']))
+# El informe del 29 nov 2026 dejo de traer tabla de decision. Exigir sus 9
+# filas deja una alarma encendida para siempre; darla por buena con cero filas
+# esconde que una seccion de la pantalla se quedo vacia. Se mira lo que el
+# generador DECLARO: o hay filas, o hay una ausencia escrita con palabras.
+# [[feedback-contexto-ia-sin-huecos]]
+if META.get('sinDecision'):
+    ok(not META['decision'],
+       u'la ausencia de tabla de decision va DICHA, no en silencio',
+       META['sinDecision'][:72] + u'...')
+else:
+    ok(len(META['decision']) >= 1,
+       u'las %d filas de la tabla de decision entraron'
+       % len(META['decision']), u'%d' % len(META['decision']))
 ok(len(META['plan']) == 3 and all(len(f['acciones']) == 3 for f in META['plan']),
    u'el plan trae 3 fases de 3 acciones')
 ok(all(len(v) > 40 for v in META['lectura'].values()),
@@ -334,87 +405,129 @@ def sx(k, a, b):
     return sum(sc(c, k, a, b) for c in CLASES)
 
 
-# Hallazgo 1 · octubre
-ok(cerca(sx('ch', 9, 10) + sx('dg', 9, 10), 269923.63, 0.5),
-   u'H1 · octubre pierde $269,924', pesos(sx('ch', 9, 10) + sx('dg', 9, 10)))
-ok(cerca(sx('ch', 9, 10), 232839.53, 0.5),
-   u'H1 · de los que $232,840 son cancelacion')
-ok(sx('nch', 9, 10) == 169, u'H1 · las 169 bajas de octubre',
-   u'%.0f' % sx('nch', 9, 10))
-pond_9 = (sx('ch', 0, 9) + sx('dg', 0, 9)) / sum(META['mrrIni'][:9]) * 100
-ok(cerca(round(pond_9, 2), 2.14, 0.01),
-   u'H1 · el 2.14% ponderado de ene-sep', u'%.4f%%' % pond_9)
+# ── LOS OCHO HALLAZGOS DEL INFORME DEL 29 NOV 2026 ─────────────────────
+# RE-ANCLADOS. Hasta hoy estas cifras eran las del informe del 22 nov, y el
+# informe nuevo trae OTROS ocho hallazgos: dieciséis comprobaciones salían
+# «NO CIERRA» sin que nada estuviera mal. Una alarma permanentemente encendida
+# enseña a ignorar la pantalla.
+#
+# Lo que se comprueba NO es que el informe se parezca al anterior: es que cada
+# cifra de su PROSA se reconstruya de su PROPIA rejilla. Si el redactor escribe
+# un número que su tabla no sostiene, sale aquí.
+# [[feedback-auditorias-verificar]]
 
-# Hallazgo 2 · AAA
+# H1 · AAA pierde más dinero con la tasa más baja
 aaa = sc('AAA', 'ch', 0, NC) + sc('AAA', 'dg', 0, NC)
-ok(cerca(aaa, 470181.83, 0.5) and cerca(round(aaa / CER['bruta'] * 100, 1), 38.8),
-   u'H2 · AAA pierde $470,182 = 38.8% del periodo',
+ok(cerca(aaa, 411310.60, 0.6) and cerca(round(aaa / CER['bruta'] * 100, 1), 38.8),
+   u'H1 · AAA pierde $411,311 = 38.8% del periodo',
    u'%s / %.2f%%' % (pesos(aaa), aaa / CER['bruta'] * 100))
-ok(sc('AAA', 'nch', 0, NC) == 31
-   and cerca(round(sc('AAA', 'ch', 0, NC) / 31), 8156, 1),
-   u'H2 · 31 bajas AAA a $8,156 de MRR medio')
+grc_aaa = aaa / sum(CELL['AAA']['ini'][:NC]) * 100
+ok(cerca(round(grc_aaa, 2), 1.88, 0.01), u'H1 · con un GRC de 1.88%',
+   u'%.4f%%' % grc_aaa)
+ok(sc('AAA', 'nch', 0, NC) == 29 and sc('AAA', 'ndg', 0, NC) == 93,
+   u'H1 · 29 bajas y 93 downgrades en AAA',
+   u'%.0f bajas / %.0f downgrades' % (sc('AAA', 'nch', 0, NC),
+                                      sc('AAA', 'ndg', 0, NC)))
+mrr_baja_aaa = sc('AAA', 'ch', 0, NC) / sc('AAA', 'nch', 0, NC)
+ok(cerca(round(mrr_baja_aaa), 7680, 1), u'H1 · MRR medio por baja AAA de $7,680',
+   pesos(mrr_baja_aaa))
 
-# Hallazgo 3 · AA y B en octubre
-for cl, prom, oc, mult in ((u'AA', 13055, 41893, 3.2), (u'B', 9429, 27222, 2.9)):
-    p = (sc(cl, 'ch', 0, 9) + sc(cl, 'dg', 0, 9)) / 9.0
-    o = sc(cl, 'ch', 9, 10) + sc(cl, 'dg', 9, 10)
-    ok(cerca(round(p), prom, 1) and cerca(round(o), oc, 1)
-       and cerca(round(o / p, 1), mult, 0.01),
-       u'H3 · %s pasa de $%s a $%s (x%.1f)' % (cl, format(prom, ','),
-                                               format(oc, ','), mult))
+# H2 · junio y octubre, los meses de mayor pérdida
+jun = sx('ch', 5, 6) + sx('dg', 5, 6)
+oct_ = sx('ch', 9, 10) + sx('dg', 9, 10)
+ok(cerca(jun, 164408.11, 0.6) and cerca(oct_, 143136.19, 0.6),
+   u'H2 · junio $164,408 y octubre $143,136',
+   u'%s / %s' % (pesos(jun), pesos(oct_)))
+ok(cerca(sx('dg', 5, 6), 77891.80, 0.6) and cerca(sx('ch', 9, 10), 102812.84, 0.6),
+   u'H2 · junio lo empuja el downgrade y octubre la cancelacion',
+   u'dg jun %s · ch oct %s' % (pesos(sx('dg', 5, 6)), pesos(sx('ch', 9, 10))))
+ok(cerca(jun + oct_, 307544.30, 1.0)
+   and cerca(round((jun + oct_) / CER['bruta'] * 100, 1), 29.0),
+   u'H2 · los dos suman $307,544 = 29.0% del periodo', pesos(jun + oct_))
 
-# Hallazgo 4 · A
-a_ = sc('A', 'ch', 0, NC) + sc('A', 'dg', 0, NC)
-ok(cerca(a_, 357737.50, 0.5) and sc('A', 'nch', 0, NC) == 148,
-   u'H4 · A pierde $357,738 en 148 bajas', pesos(a_))
+# H3 · AAA duplica su GRC en septiembre-octubre
+aaa_8 = (sc('AAA', 'ch', 0, 8) + sc('AAA', 'dg', 0, 8)) / sum(CELL['AAA']['ini'][:8]) * 100
+aaa_so = (sc('AAA', 'ch', 8, 10) + sc('AAA', 'dg', 8, 10)) / sum(CELL['AAA']['ini'][8:10]) * 100
+ok(cerca(round(aaa_8, 2), 1.56, 0.01) and cerca(round(aaa_so, 2), 3.11, 0.01),
+   u'H3 · AAA pasa de 1.56% (ene-ago) a 3.11% (sep-oct)',
+   u'%.2f%% -> %.2f%%' % (aaa_8, aaa_so))
+d_so = sc('AAA', 'ch', 8, 10) + sc('AAA', 'dg', 8, 10)
+ok(cerca(d_so, 141873.0, 1.0) and cerca(round(d_so / aaa * 100, 1), 34.5),
+   u'H3 · $141,873 en dos meses = 34.5% de la perdida AAA', pesos(d_so))
 
-# Hallazgo 5 · el downgrade de AAA
+# H4 · C, el segmento de mayor tasa
+c_ = sc('C', 'ch', 0, NC) + sc('C', 'dg', 0, NC)
+grc_c = c_ / sum(CELL['C']['ini'][:NC]) * 100
+ok(cerca(c_, 97339.0, 1.0) and cerca(round(grc_c, 2), 3.16, 0.01),
+   u'H4 · C pierde $97,339 con un GRC de 3.16%',
+   u'%s / %.2f%%' % (pesos(c_), grc_c))
+n_bajas = sx('nch', 0, NC)
+ok(sc('C', 'nch', 0, NC) == 258
+   and cerca(round(sc('C', 'nch', 0, NC) / n_bajas * 100, 1), 48.6),
+   u'H4 · 258 bajas de C = 48.6% de todas',
+   u'%.0f de %.0f' % (sc('C', 'nch', 0, NC), n_bajas))
+ok(cerca(round(sc('C', 'ch', 0, NC) / sc('C', 'nch', 0, NC)), 349, 1),
+   u'H4 · y cada baja de C vale $349',
+   pesos(sc('C', 'ch', 0, NC) / sc('C', 'nch', 0, NC)))
+
+# H5 · casi la mitad de la perdida AAA es downgrade
 dg_aaa = sc('AAA', 'dg', 0, NC)
-ok(cerca(dg_aaa, 217335.88, 0.5)
-   and cerca(round(dg_aaa / CER['downgrades'] * 100, 1), 54.7)
-   and cerca(round(dg_aaa / aaa * 100, 1), 46.2),
-   u'H5 · $217,336 = 54.7% del downgrade y 46.2% de AAA')
-ok(sc('AAA', 'ndg', 0, NC) == 121, u'H5 · los 121 downgrades de AAA',
-   u'%.0f' % sc('AAA', 'ndg', 0, NC))
+ok(cerca(dg_aaa, 188577.0, 1.0)
+   and cerca(round(dg_aaa / CER['downgrades'] * 100, 1), 50.9)
+   and cerca(round(dg_aaa / aaa * 100, 1), 45.8),
+   u'H5 · AAA absorbe $188,577 = 50.9% del downgrade y 45.8% de su perdida',
+   pesos(dg_aaa))
+ok(cerca(CER['downgrades'], 370371.12, 0.6)
+   and cerca(round(CER['downgrades'] / CER['bruta'] * 100, 1), 34.9),
+   u'H5 · el downgrade total son $370,371 = 34.9% de la perdida',
+   pesos(CER['downgrades']))
 
-# Hallazgo 6 · fraude/reestructura
-ok(cerca(round(sc('AAA', 'fr', 0, NC) / CER['fraude'] * 100, 1), 98.5),
-   u'H6 · el 98.5% del fraude/reestructura es AAA',
+# H6 · lo registrado FUERA del GRC confirmado
+cm = sx('cm', 0, NC) if 'cm' in CELL[CLASES[0]] else None
+cf = sx('cf', 0, NC) if 'cf' in CELL[CLASES[0]] else None
+if cm is None or cf is None:
+    print(u'  --    H6 · churn mensual y financiero                        '
+          u'NO MEDIBLE  la rejilla de este corte no los trae por clase.')
+else:
+    ok(cerca(cm, 218263.0, 1.0) and cerca(cf, 45531.0, 1.0),
+       u'H6 · churn mensual $218,263 y financiero $45,531',
+       u'%s / %s' % (pesos(cm), pesos(cf)))
+    fuera_grc = CER['fraude'] + cm + cf
+    ok(cerca(fuera_grc, 710110.0, 2.0),
+       u'H6 · los tres suman $710,110 fuera del GRC confirmado',
+       pesos(fuera_grc))
+ok(cerca(round(sc('AAA', 'fr', 0, NC) / CER['fraude'] * 100, 1), 99.1),
+   u'H6 · el 99.1% del fraude/reestructura es AAA',
    u'%s de %s' % (pesos(sc('AAA', 'fr', 0, NC)), pesos(CER['fraude'])))
 grc_con_fr = (CER['bruta'] + CER['fraude']) / CER['base'] * 100
-ok(cerca(round(grc_con_fr, 2), 2.99, 0.01),
-   u'H6 · con el fraude dentro, el GRC seria 2.99%', u'%.4f%%' % grc_con_fr)
+ok(cerca(round(grc_con_fr, 2), 3.10, 0.01),
+   u'H6 · con el fraude dentro, el GRC seria 3.10%', u'%.4f%%' % grc_con_fr)
 
-# Hallazgo 7 · EL DOWNGRADE QUE ANTICIPA LA BAJA
-# Aquí el informe y su propio archivo NO dicen lo mismo, y conviene saber en
-# qué sí: el DINERO reconstruye al centavo y el CONTEO no.
+# H7 · EL DOWNGRADE QUE ANTICIPA LA BAJA
+# El corte anterior tenia aqui una discrepancia de CONTEO —el informe decia 49
+# cuentas y el archivo daba 39— con el dinero cuadrando al centavo. El informe
+# del 29 nov publica 39, que es lo que su propio archivo sostiene: la
+# discrepancia se CERRO, y conviene dejarlo escrito, porque un aviso que
+# desaparece sin explicacion se lee como que nadie lo miro.
 ventana = [c for c in CUENTAS
            if c['dgch'] and any(e[0] <= NC and e[1] == 'C' for e in c['ev'])]
 v_dinero = sum(c['lOct'] for c in ventana)
-ok(cerca(v_dinero, 164416.49, 0.5),
-   u'H7 · los $164,416 de la ventana downgrade->baja', pesos(v_dinero))
-ok(cerca(round(v_dinero / CER['bruta'] * 100, 1), 13.6),
-   u'H7 · que son el 13.6% de la perdida del periodo')
-print(u'      el informe dice «49 cuentas»; la poblacion medida es de %d, y es '
-      u'la que carga ESE dinero.' % len(ventana))
-if len(ventana) != 49:
-    avisos.append(
-        u'H7 · EL CONTEO DE LA VENTANA NO RECONSTRUYE: el informe publica «49 '
-        u'cuentas» y el archivo da %d cuentas que bajaron de plan y cancelaron '
-        u'DENTRO de ene-oct. El DINERO si reconstruye al centavo (%s = 13.6%%), '
-        u'asi que la discrepancia esta en el conteo, no en el importe, y la '
-        u'pantalla publica %d con esa aclaracion escrita. 3 cuentas de %d no se '
-        u'deciden sin el criterio del informe.'
-        % (len(ventana), pesos(v_dinero), len(ventana), len(ventana)))
+ok(cerca(v_dinero, 141801.0, 1.0),
+   u'H7 · los $141,801 de la ventana downgrade->baja', pesos(v_dinero))
+ok(cerca(round(v_dinero / CER['bruta'] * 100, 1), 13.4),
+   u'H7 · que son el 13.4% de la perdida del periodo')
+ok(len(ventana) == 39, u'H7 · y son 39 cuentas, como dice el informe',
+   u'%d' % len(ventana))
 
-# Hallazgo 8 · antigüedad
+# H8 · las cuentas nuevas
 TEN = dict((t['b'], t) for t in META['tenure'])
-p25 = TEN['25-48']['l'] + TEN['49+']['l']
-ok(cerca(p25, 654299.78, 0.5)
-   and cerca(round(p25 / CER['bruta'] * 100, 1), 54.0),
-   u'H8 · 25+ meses cargan $654,300 = 54.0%', pesos(p25))
-ok(cerca(round(TEN['49+']['l'] / CER['bruta'] * 100, 1), 32.4),
-   u'H8 · y los de 49+ meses, el 32.4%')
+_l = lambda b: (b['l'] if 'l' in b else b['ch'] + b['dg'])
+n6 = _l(TEN['0-6'])
+ok(cerca(n6, 212131.56, 0.6) and cerca(round(n6 / CER['bruta'] * 100, 1), 20.0),
+   u'H8 · 0-6 meses cargan $212,132 = 20.0% de la perdida', pesos(n6))
+ok(cerca(TEN['0-6']['ch'], 203187.29, 0.6),
+   u'H8 · y casi todo es cancelacion ($203,187)',
+   pesos(TEN['0-6']['ch']))
 
 # Lectura 5 · la concentración
 orden = sorted(CUENTAS, key=lambda c: -c['lOct'])
@@ -424,19 +537,28 @@ def acum(n):
     return sum(c['lOct'] for c in orden[:n]) / CER['bruta'] * 100
 
 
-ok(cerca(round(acum(10), 1), 13.8) and cerca(round(acum(25), 1), 25.7),
-   u'L5 · top 10 = 13.8% y top 25 = 25.7%',
+ok(cerca(round(acum(10), 1), 14.6) and cerca(round(acum(25), 1), 27.2),
+   u'L5 · top 10 = 14.6% y top 25 = 27.2%',
    u'%.1f%% / %.1f%%' % (acum(10), acum(25)))
 ok(all(c['cl'] == 'AAA' for c in orden[:10]),
    u'L5 · las 10 primeras son todas AAA')
 
-# Lectura 6 · pocas cuentas, mucho dinero
-n_bajas = sx('nch', 0, NC)
-ok(cerca(round(sc('AAA', 'nch', 0, NC) / n_bajas * 100, 1), 4.9)
-   and cerca(round(sc('C', 'nch', 0, NC) / n_bajas * 100, 1), 48.4),
-   u'L6 · AAA es 4.9% de las bajas y C el 48.4%')
-ok(cerca(round(sc('C', 'ch', 0, NC) / sc('C', 'nch', 0, NC)), 344, 1),
-   u'L6 · y cada baja de C vale $344')
+# Lectura 6 · el INDICE: cuanto pesa cada clase en la cartera contra cuanto
+# pesa en la perdida. El informe anterior repartia BAJAS aqui; ese reparto
+# vive ahora en el hallazgo 4 y se comprueba alli.
+INDICE = ((u'C', 6.3, 9.2, 1.45), (u'B', 8.2, 9.3, 1.14),
+          (u'A', 26.8, 29.7, 1.11), (u'AAA', 45.0, 38.8, 0.86))
+malos_i = []
+for cl, p_cart, p_perd, idx in INDICE:
+    cart = sum(CELL[cl]['ini'][:NC]) / CER['base'] * 100
+    perd = (sc(cl, 'ch', 0, NC) + sc(cl, 'dg', 0, NC)) / CER['bruta'] * 100
+    if not (cerca(round(cart, 1), p_cart, 0.06)
+            and cerca(round(perd, 1), p_perd, 0.06)
+            and cerca(round(perd / cart, 2), idx, 0.011)):
+        malos_i.append(u'%s (%.1f%% / %.1f%% / %.2f)' % (cl, cart, perd, perd / cart))
+ok(not malos_i,
+   u'L6 · el indice peso-en-cartera vs peso-en-perdida de las 4 clases',
+   u', '.join(malos_i) or u'C 1.45 · B 1.14 · A 1.11 · AAA 0.86')
 
 # ─── 9 · LO QUE EL INFORME NO PERMITE DECIDIR ──────────────────────────────
 seccion(9, u'LO QUE ESTE INFORME NO PERMITE DECIDIR')
@@ -452,7 +574,8 @@ INDECIDIBLES = [
      u'el 60% de esas cuentas llevaba 9 facturas emitidas en 2026: seguian '
      u'facturandose el mes anterior. Falta motivo y fecha de solicitud.'),
     (u'churn-neto',
-     u'El churn NETO. «Ingreso Ganado» es 0 en las 1,644 filas: no hay expansion '
+     u'El churn NETO. «Ingreso Ganado» es 0 en las %s filas de perdida: no hay '
+     u'expansion ' % format(META['movimientos'], ',') +
      u'ni reactivacion en el archivo, asi que todo lo de aqui es churn BRUTO.'),
     (u'motivo-producto-dueno',
      u'Por que se fue cada cuenta y que producto solto. No existen esas columnas.'),
@@ -464,15 +587,16 @@ INDECIDIBLES = [
      u'vive solo en la columna de fraude/reestructura. La etiqueta y la columna se '
      u'contradicen y el criterio de «reestructura» no esta documentado.'),
     (u'cruce-por-nombre',
-     u'Que nuestras 121 sean exactamente esas. El informe no trae CID ni ID de '
+     u'Que nuestras %d sean exactamente esas. El informe no trae CID ni ID de '
+     % META['cuentasCartera'] +
      u'cuenta —lo dice su propia revision de calidad— asi que el cruce es por '
      u'nombre normalizado. Indicativo, no identidad.'),
-    (u'ventana-49-vs-52',
-     u'Por que el hallazgo 7 cuenta 49 cuentas y el archivo da 52 con el MISMO '
-     u'dinero al centavo ($164,416.49). No hay criterio escrito que separe esas '
-     u'3, y ninguna definicion alternativa que se probo —baja en mes '
-     u'estrictamente posterior al downgrade, excluir las de doble baja— las '
-     u'quita: las 52 cumplen las dos. La pantalla publica 52 y lo dice.'),
+    # 30 nov 2026 — ESTE SE CERRO, y se deja escrito en vez de borrarlo: un
+    # indecidible que desaparece sin explicacion se lee como que nadie lo
+    # miro. El corte del 22 nov tenia el hallazgo 7 contando 49 cuentas con
+    # el archivo dando 52 y el MISMO dinero al centavo. El informe del 29 nov
+    # publica 39 cuentas y el archivo da 39: conteo y dinero coinciden, y la
+    # comprobacion de H7 lo exige ahora en vez de avisarlo.
 ]
 for k, t in INDECIDIBLES:
     print(u'      · [%s] %s' % (k, t))

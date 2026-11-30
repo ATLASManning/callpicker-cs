@@ -57,6 +57,23 @@ const AZUL_TX  = tonoSobreClaro(AZUL, 0.12)
    4.93:1 y la principal `#202E3B`, 7.67:1. Por debajo del tope, más. */
 const TINTE_MAX = 0.28
 
+/* ── La fila de la tabla de decisión, ESCRITA ────────────────────────────
+   El corte del 29 nov 2026 no trae esta tabla, y un `[]` dentro del `as
+   const` del dataset se infiere `readonly never[]`: el `.map` de abajo
+   dejaba de compilar. Se anota el parámetro en vez de castear el arreglo
+   —un cast tragaría un campo renombrado y pintaría `undefined`—; así, el
+   día que el informe vuelva a traer la tabla con otros nombres, revienta el
+   build en vez de la pantalla. [[feedback-verificar-antes-asegurar]] */
+interface FilaDecision {
+  hallazgo: string
+  evidencia: string
+  implicacion: string
+  accion: string
+  area: string
+  prioridad: string
+  indicador: string
+}
+
 const fmt  = (n: number) => '$' + n.toLocaleString('es-MX', { maximumFractionDigits: 0 })
 const fmtF = (n: number) => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const pct  = (n: number, d = 1) => n.toFixed(d) + '%'
@@ -1229,6 +1246,23 @@ function Hallazgos() {
           nota="Tal como la publica el informe: hallazgo, evidencia, implicación, acción, dueño e indicador de seguimiento.">
           Tabla de decisión
         </Titulo>
+        {/* LA AUSENCIA SE PINTA CON PALABRAS, NO CON UNA TABLA VACÍA.
+            El informe del 29 nov 2026 dejó de traer esta tabla. Sin esto se
+            quedaban los siete encabezados sobre cero filas, y quien abre la
+            pantalla no puede distinguir «el informe no lo trae» de «esto se
+            rompió». Tampoco se conserva la del corte anterior: serían
+            decisiones de otra semana al lado de estas cifras. */}
+        {M.decision.length === 0 ? (
+          <div className="px-4 py-5">
+            <p className="text-xs text-gray-600 leading-relaxed">
+              {M.sinDecision ?? 'Este corte del informe no trae tabla de decisión.'}
+            </p>
+            <p className="text-[11px] text-gray-500 mt-2">
+              Los hallazgos y el plan de arriba sí vienen en este corte y están
+              medidos contra la rejilla del propio informe.
+            </p>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -1238,7 +1272,7 @@ function Hallazgos() {
               </tr>
             </thead>
             <tbody>
-              {M.decision.map(d => (
+              {M.decision.map((d: FilaDecision) => (
                 <tr key={d.hallazgo} className="border-t border-gray-100 align-top">
                   <td className="py-2 px-3 font-semibold text-gray-900">{d.hallazgo}</td>
                   <td className="py-2 px-3 text-gray-700">{d.evidencia}</td>
@@ -1259,6 +1293,7 @@ function Hallazgos() {
             </tbody>
           </table>
         </div>
+        )}
       </Card>
 
       {/* Plan 30 / 60 / 90 */}
