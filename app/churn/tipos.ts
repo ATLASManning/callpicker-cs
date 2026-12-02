@@ -102,4 +102,26 @@ export interface ChurnReporte {
    * acompaña a una cifra correcta. [[feedback-tablas-deben-cerrar]]
    */
   canceladosCasosReal?:    number
+  /**
+   * El tablero de Zoho Analytics que publica ESTE corte, cuando el correo lo
+   * trae.
+   *
+   * Va por reporte y no suelto en la pantalla porque el botón del encabezado
+   * —«Gross Revenue Churn»— apunta siempre al mismo sitio, y un corte archivado
+   * seguiría ofreciendo el tablero del corte vigente. Y porque la liga que llegó
+   * con el HTML de la semana 31 estaba MAL: `2454430007094051` contesta 404 y
+   * `245443000007094051` contesta 200. Se midió con una petición, no se eligió
+   * a ojo: una liga rota en pantalla es un dato falso.
+   * [[feedback-verificar-antes-asegurar]]
+   */
+  tableroUrl?: string
+  /**
+   * Cómo se llama de verdad la última columna de la tabla de pendientes.
+   *
+   * El campo se llama `ultimaFactura` y la cabecera decía fijo «Última
+   * Factura», pero el corte de la semana 31 no publica eso: publica DÍAS SIN
+   * PAGAR desde la fecha de corte. Sin este rótulo, un «66 días sin pagar»
+   * se leía bajo el encabezado de una fecha de factura.
+   */
+  pendientesColumnaFecha?: string
 }

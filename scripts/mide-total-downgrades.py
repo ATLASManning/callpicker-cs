@@ -18,6 +18,8 @@ import sys
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', line_buffering=True)
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bloque_corte import bloque_del_corte
 
 RX_TOTAL = re.compile(r'downgradeTotalReal:\s*([0-9.]+)')
 RX_ID = re.compile(r"\bid:\s*'([^']+)'")
@@ -35,9 +37,6 @@ def bloques(texto):
         # el id mas cercano POR ENCIMA
         ids = RX_ID.findall(texto[:m.start()])
         rid = ids[-1] if ids else u'(sin id)'
-        # el total declarado, si aparece entre ese id y aqui
-        cab = texto[m.start() - 600:m.start()]
-        tot = RX_TOTAL.findall(cab)
         # cerrar el corchete contando profundidad
         i, prof = m.end(), 1
         while i < len(texto) and prof:
@@ -47,6 +46,16 @@ def bloques(texto):
                 prof -= 1
             i += 1
         cuerpo = texto[m.end():i - 1]
+        # EL TOTAL DECLARADO PUEDE IR ANTES O DESPUES DEL ARRAY. Lo que manda es
+        # que este en el MISMO corte, asi que se busca en todo el bloque del
+        # reporte y no en una ventana de 600 caracteres hacia atras. Con la
+        # ventana, un corte que declara el total detras del array se media como
+        # «no declara» — y entonces el aviso del propio script («ahi la suma de
+        # filas ES el dato y esta bien que se publique») afirmaba justo lo
+        # contrario de la verdad. Un detector que depende del orden de los
+        # campos no es un detector. [[feedback-verificar-antes-asegurar]]
+        bloque = bloque_del_corte(texto, m.start())
+        tot = RX_TOTAL.findall(bloque) if bloque else []
         filas = [float(x) for x in RX_PERDIDA.findall(cuerpo)]
         out.append((rid, float(tot[-1]) if tot else None, sum(filas), len(filas)))
     return out

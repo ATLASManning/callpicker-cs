@@ -22,6 +22,8 @@ import sys
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', line_buffering=True)
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bloque_corte import bloque_del_corte
 
 RX_ID = re.compile(r"\bid:\s*'([^']+)'")
 RX_CLI = re.compile(r"cliente:\s*'((?:[^'\\]|\\.)*)'")
@@ -35,7 +37,6 @@ def bloques(texto):
     for m in re.finditer(r'\bcancelados:\s*\[', texto):
         ids = RX_ID.findall(texto[:m.start()])
         rid = ids[-1] if ids else u'(sin id)'
-        decl = RX_DECL.findall(texto[max(0, m.start() - 400):m.start()])
         i, prof = m.end(), 1
         while i < len(texto) and prof:
             if texto[i] == '[':
@@ -44,6 +45,12 @@ def bloques(texto):
                 prof -= 1
             i += 1
         cuerpo = texto[m.end():i - 1]
+        # MISMO ARREGLO QUE EN `mide-total-downgrades.py`: el conteo declarado
+        # puede ir detras del array, y la ventana de 400 caracteres hacia atras
+        # lo leia como «no declarado». El corte de la semana 31 declara 21 y se
+        # media como un top sin declarar. Se busca en todo el bloque del corte.
+        bloque = bloque_del_corte(texto, m.start())
+        decl = RX_DECL.findall(bloque) if bloque else []
         clientes = RX_CLI.findall(cuerpo)
         out.append((rid, int(decl[-1]) if decl else None, clientes))
     return out

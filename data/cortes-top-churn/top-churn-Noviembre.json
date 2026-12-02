@@ -1,16 +1,16 @@
 {
   "mes": "Noviembre",
   "solo_top": true,
-  "cuentas_leidas": 226,
+  "cuentas_leidas": 227,
   "top_ranges": {
     "F": 46,
     "D": 38,
     "C": 43
   },
-  "grc_nombres": 637,
-  "cancel_nombres": 143,
-  "marcadas_total": 37,
-  "se_ven_en_activas": 3,
+  "grc_nombres": 535,
+  "cancel_nombres": 148,
+  "marcadas_total": 34,
+  "se_ven_en_activas": 1,
   "ya_movidas": 10,
   "ya_movidas_detalle": [
     {
@@ -135,30 +135,6 @@
     }
   ],
   "candidatas": [
-    {
-      "cons": "C8",
-      "empresa": "ATP Sofom",
-      "asesor": "Erick",
-      "estado": "en_riesgo",
-      "mrr": 15495,
-      "esTop": true,
-      "grc": true,
-      "cancel": false,
-      "dir": false,
-      "dormidaPorEstado": false
-    },
-    {
-      "cons": "F40",
-      "empresa": "BATTERY MART",
-      "asesor": "Fátima",
-      "estado": "activo",
-      "mrr": 3797,
-      "esTop": true,
-      "grc": true,
-      "cancel": false,
-      "dir": false,
-      "dormidaPorEstado": false
-    },
     {
       "cons": "C34",
       "empresa": "CH Desarrollos",
