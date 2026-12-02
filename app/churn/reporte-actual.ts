@@ -63,6 +63,12 @@ export const REPORTE_S31_NOV_2026: ChurnReporte = {
      Se midió con una petición antes de pegarla. */
   tableroUrl: 'https://marketingplus.zoho.com/reports/open-view/245443000007094051',
 
+  /* El HTML que mandó el equipo Data, publicado con
+     `scripts/publica-anexo-churn.py` en `public/docs/` —detrás del middleware
+     y fuera del precache del PWA, porque trae nombres e importes de cliente—.
+     Lleva dentro, declarada, la corrección de su liga al tablero. */
+  anexoUrl: '/docs/Radar-Churn-Noviembre-2026.html',
+
   /* ── PENDIENTES DE PAGO ────────────────────────────────────────────────
      Top 10 de 112, y cierran al declarado con el cubo. Este corte NO publica
      meses de relación de los pendientes ni fecha de última factura: publica
@@ -154,9 +160,10 @@ export const REPORTE_S31_NOV_2026: ChurnReporte = {
     ],
     acumulado: 26.6,
     anterior:  24.7,
-    acumuladoEtiqueta: 'Acumulado 2026 hasta Noviembre — INCLUYE EL MES VIVO, '
-      + 'así que NO es comparable con el 24.7% «hasta Octubre» del corte '
-      + 'anterior',
+    /* La etiqueta es el TÍTULO de una tarjeta, no una nota: la primera versión
+       metía ahí la explicación entera y el rótulo se comía el KPI. El porqué
+       completo vive en `notaClave` y en `notaEspecial`, que es donde se lee. */
+    acumuladoEtiqueta: 'Acumulado 2026 hasta Noviembre · incluye el mes vivo',
     notaClave: 'Octubre 2.8% (tercera lectura: 6.1% → 5.5% → 2.8%). Noviembre '
       + '5.0%, MES CORRIENDO Y NO DEFINITIVO: bajó desde el 15.5% de la semana '
       + '30 porque los clientes pagaron, no porque mejorara la retención. '

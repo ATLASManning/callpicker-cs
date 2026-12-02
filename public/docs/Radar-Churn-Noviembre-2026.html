@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radar de churn · Noviembre 2026</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f2430;--mu:#6b7280;--ac:#1f6feb;--pe:#e8a317;--ca:#d64545;--dg:#7c5cd6;--ok:#2f9e6b;--bd:#e6e3dc}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+header{background:linear-gradient(135deg,#1b2a4a,#2d4a80);color:#fff;border-radius:16px;padding:28px}
+header .k{font-size:12px;letter-spacing:.12em;opacity:.8}header h1{margin:6px 0 4px;font-size:28px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tags span{background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px;font-size:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav a{font-size:13px;text-decoration:none;color:var(--tx);background:#fff;border:1px solid var(--bd);padding:6px 12px;border-radius:99px}nav a:hover{border-color:var(--ac);color:var(--ac)}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;margin-top:16px}
+.sk{font-size:11px;letter-spacing:.12em;color:var(--mu);font-weight:600}h2{margin:4px 0 8px;font-size:20px}.note{color:var(--mu);font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.kpi{border:1px solid var(--bd);border-radius:12px;padding:14px}.kpi b{font-size:28px;display:block}.kpi s{color:var(--mu)}
+.badge{display:inline-block;font-size:11px;background:#fff4d6;color:#8a5a00;padding:2px 8px;border-radius:99px;margin-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.card{border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:12px;padding:14px;cursor:pointer;transition:.15s}.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.07)}
+.card b{font-size:24px;display:block}.card small{color:var(--ac)}
+.bar{display:flex;height:18px;border-radius:99px;overflow:hidden;margin-top:12px}.bar div{height:100%}
+.hl{background:#f3f6fd;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}th{text-align:left;font-size:11.5px;color:var(--mu);font-weight:600;letter-spacing:.05em;padding:8px;border-bottom:2px solid var(--bd);cursor:pointer;user-select:none}th.r,td.r{text-align:right}
+td{padding:9px 8px;border-bottom:1px solid var(--bd)}tr:hover td{background:#fafaf7}tfoot td{font-weight:700;border-top:2px solid var(--bd)}
+.st{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}.Activo{background:#e3f4ea;color:#1d7a4d}.Soft{background:#fff1d6;color:#8a5a00}.Hard{background:#fde3e3;color:#a12f2f}.Cancelado{background:#eee;color:#555}
+.star{font-size:11.5px;color:#b26b00;display:block}.mini{height:6px;background:#eef;border-radius:9px;margin-top:4px}.mini i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.flt button{border:1px solid var(--bd);background:#fff;padding:5px 11px;border-radius:99px;cursor:pointer;font-size:13px}.flt button.on{background:var(--tx);color:#fff}
+.seg{display:grid;grid-template-columns:70px 1fr 120px;gap:10px;align-items:center;margin:10px 0}.seg .tr{height:22px;background:#f1f0ec;border-radius:6px;position:relative;overflow:hidden}.seg .tr i{position:absolute;inset:0 auto 0 0;background:#9db7ef}.seg .tr em{position:absolute;inset:0 auto 0 0;background:var(--ca)}
+footer{margin-top:18px;font-size:12.5px;color:var(--mu)}.btn{display:inline-block;background:var(--ac);color:#fff;text-decoration:none;padding:9px 16px;border-radius:9px;margin-top:8px}
+@media print{nav{display:none}}
+</style></head><body><div class="wrap">
+<header><div class="k">CP · SEGUIMIENTO SEMANAL</div><h1>Radar de churn · Noviembre</h1>
+<div>Clientes pendientes de pago, cancelaciones y downgrades · al 1 de diciembre de 2026</div>
+<div class="tags"><span>Datos de noviembre 2026</span><span>Corte: cierre del 1 dic 2026</span><span>Fuentes: Zoho Analytics + admin</span><span>De: Valeria Zepeda Hernández · Equipo Data</span></div></header>
+<nav><a href="#general">Vista general</a><a href="#resumen">Resumen</a><a href="#pendientes">Pendientes</a><a href="#estatus">Estatus</a><a href="#cancelados">Cancelados</a><a href="#nuevos">Nuevos</a><a href="#segmentos">Segmentos</a><a href="#downgrades">Downgrades</a></nav>
+
+<section id="general"><p>Hola equipo,<br>Les comparto el seguimiento de los clientes con churn de noviembre, con corte al 1 de diciembre de 2026. Primero encontrarán el resumen y, después, el detalle: clientes pendientes de pago, su estatus, cancelaciones, clientes nuevos, segmentos y downgrades.</p>
+<div class="sk">CHURN · VISTA GENERAL</div><p class="note">Porcentaje de churn del mes que reporta Data en el tablero. El valor tachado es el de la revisión anterior.</p>
+<div class="kpis"><div class="kpi">Octubre<b>2.8%</b></div><div class="kpi">Noviembre <span class="badge">● Mes corriendo · no definitivo</span><b>5.0%</b></div><div class="kpi">Churn acumulado hasta nov 2026<b>26.6%</b></div></div></section>
+
+<section id="resumen"><div class="sk">RESUMEN</div><h2>¿Cómo vamos esta semana?</h2>
+<p class="note">Churn confirmado de noviembre: MRR al inicio del contrato de cada cliente (Zoho Analytics), separado por su estatus real en el admin de Callpicker. Toca una tarjeta para ir a su detalle.</p>
+<div class="hl"><b>86%</b> del churn de noviembre (<b>$158,295</b>) aún no cancela: sigue pendiente de pago.</div>
+<div class="bar"><div style="width:86%;background:var(--pe)" title="Pendiente de pago 86%"></div><div style="width:14%;background:var(--ca)" title="Cancelado 14%"></div></div>
+<p class="note">● Pendiente de pago 86% · ● Cancelado 14%</p>
+<div class="cards">
+<div class="card" style="--c:var(--pe)" onclick="go('pendientes')">Pendiente de pago<b>$158,295</b>112 clientes con churn que aún no cancelan: activos en corte o suspendidos.<br><small>Ver detalle ↓</small></div>
+<div class="card" style="--c:var(--ca)" onclick="go('cancelados')">Cancelado definitivo<b>$25,248</b>21 clientes con el servicio ya cancelado en el admin.<br><small>Ver detalle ↓</small></div>
+<div class="card" style="--c:var(--dg)" onclick="go('downgrades')">Downgrades<b>$60,405</b>43 clientes que bajaron de plan; ingreso perdido neto del mes.<br><small>Ver detalle ↓</small></div></div></section>
+
+<section id="pendientes"><div class="sk">NOVIEMBRE · TOP 10</div><h2>¿Qué clientes están pendientes de pago?</h2>
+<p class="note">Clientes con churn confirmado que no han cancelado, ordenados por importe (MRR al inicio del contrato). <b>Días sin pagar</b> = días desde su fecha de corte sin registrar pago, según Zoho Analytics.</p>
+<div class="hl"><b>$158,295</b> pendientes de pago en <b>112 clientes</b>. Estos 10 concentran <b>$78,564</b>, el <b>50% del total</b>.</div>
+<div class="flt" id="fp"></div><table id="tp"></table></section>
+
+<section id="estatus"><div class="sk">NOVIEMBRE</div><h2>¿En qué estatus están los pendientes de pago?</h2>
+<p class="note">Agrupados por estatus en el admin. <b>Días sin pagar</b> = promedio desde la fecha de corte; solo clientes con fecha de corte (Activo: 52 de 55 · Soft Suspend: 33 de 33 · Hard Suspend: 18 de 24).</p>
+<table><thead><tr><th>ESTATUS · CLIENTES</th><th class="r">DÍAS SIN PAGAR (PROM.)</th><th class="r">IMPORTE</th></tr></thead><tbody>
+<tr><td><span class="st Activo">● Activo</span> 55 clientes<span class="star">★ Concentra 66% del total</span></td><td class="r">50</td><td class="r">$104,983<div class="mini"><i style="width:66%"></i></div>66% del total</td></tr>
+<tr><td><span class="st Soft">● Soft Suspend</span> 33 clientes</td><td class="r">48</td><td class="r">$37,084<div class="mini"><i style="width:23%"></i></div>23% del total</td></tr>
+<tr><td><span class="st Hard">● Hard Suspend</span> 24 clientes</td><td class="r">53</td><td class="r">$16,228<div class="mini"><i style="width:10%"></i></div>10% del total</td></tr></tbody>
+<tfoot><tr><td>Total · 112 clientes</td><td></td><td class="r">$158,295</td></tr></tfoot></table>
+<p class="note"><b>Activo</b> = sigue usando la plataforma, en corte esperando pago. <b>Soft Suspend</b> = cuenta inactiva por falta de pago. <b>Hard Suspend</b> = cuenta suspendida. Definiciones provisionales, por confirmar con Dani.</p></section>
+
+<section id="cancelados"><div class="sk">NOVIEMBRE</div><h2>¿Quiénes cancelaron el servicio?</h2>
+<p class="note">Estatus «cancelación de servicio» en el admin. Importe = MRR al inicio del contrato. <b>Meses como cliente</b> = meses activo con Callpicker. Segmento según Zoho Analytics.</p>
+<div class="hl"><b>21 clientes</b> cancelaron por <b>$25,248</b>; 7 tenían 3 meses o menos con nosotros. Se muestran los 10 que suman el 84% del total.</div>
+<table id="tc"></table></section>
+
+<section id="nuevos"><div class="sk">NOVIEMBRE</div><h2>¿Qué clientes nuevos se están yendo?</h2>
+<p class="note">Clientes con churn que llevaban 3 meses o menos. Una baja tan temprana suele venir de la venta (expectativa o perfil) o del arranque: lo revisan Ventas y Activaciones.</p>
+<div class="hl"><b>18 clientes nuevos</b> están en churn por <b>$15,716</b>; 7 ya cancelaron.</div>
+<div class="flt" id="fn"></div><table id="tn"></table></section>
+
+<section id="segmentos"><div class="sk">NOVIEMBRE</div><h2>¿En qué segmento se concentra el churn?</h2>
+<p class="note">«%» = parte del churn total del mes; barra roja = parte del segmento con servicio ya cancelado.</p>
+<div class="hl">El segmento <b>A</b> concentra el <b>39% del total</b> en churn.</div><div id="sg"></div>
+<p><b>Total · 133 clientes: $183,543</b> · ya cancelado $25,248</p></section>
+
+<section id="downgrades"><div class="sk">NOVIEMBRE · TOP 8</div><h2>¿Quién bajó su plan?</h2>
+<p class="note">Downgrade = el cliente sigue, pero paga menos. Ingreso perdido neto (ya descuenta lo que aumentó). <b>Cuánto bajó su plan</b> = parte de lo contratado que dejó de pagar.</p>
+<div class="hl"><b>43 clientes</b> bajaron su plan: <b>$60,405</b> menos al mes. Los 8 más grandes suman $49,055, el <b>81% del total</b>.</div>
+<table id="td"></table>
+<h3 style="margin-top:22px">Productos que redujeron o cancelaron</h3>
+<table><thead><tr><th>PRODUCTO</th><th class="r">REDUJO</th><th class="r">CANCELÓ</th><th class="r">TOTAL</th></tr></thead><tbody id="pr"></tbody><tfoot><tr><td>Total</td><td class="r">7</td><td class="r">5</td><td class="r">12</td></tr></tfoot></table>
+<p class="note">Número de clientes del top 8 por producto, según el detalle por artículo de cada downgrade; no incluye productos que aumentaron.</p></section>
+
+<section><p>¡Gracias! Cualquier duda quedo atenta.<br><b>Equipo Data</b> · Siguiente revisión: miércoles próximo, por la mañana</p>
+<a class="btn" href="https://marketingplus.zoho.com/reports/open-view/245443000007094051" target="_blank">Ver tablero completo ›</a>
+<p class="note" style="border-left:3px solid #d64545;padding-left:10px;margin-top:14px"><b>Nota de Customer Success al publicar este documento:</b> el enlace al tablero de Zoho venía con dos ceros de menos y contestaba 404. Se corrigió el enlace; el resto del documento es el que envió el equipo Data, sin cambios.</p>
+<footer>Fuentes: Zoho Analytics (DT_Churn/etiquetas y DT_Churn/movimiento por artículo) y admin de Callpicker (estatus de la cuenta, corte de la noche anterior). Importes en MXN, MRR mensual, redondeados a pesos.</footer></section>
+</div>
+<script>
+const f=n=>'$'+n.toLocaleString('en-US');const go=id=>document.getElementById(id).scrollIntoView({behavior:'smooth'});
+const cls=s=>s.split(' ')[0];
+const P=[["Lineacel","Activo",66,37222,"★ Mayor importe pendiente de pago · 24% del total"],["COESPRO","Soft Suspend",46,9880],["MY NEXT STEP","Activo",38,7293],["RANCH MART","Activo",38,4771],["queplan","Soft Suspend",41,4310],["TAQUERIA EL PARIENTE","Activo",65,3500],["Municipio de Teoloyucan","Soft Suspend",45,3290],["Custodias RJ","Hard Suspend",55,2920],["Hotel cumbres","Hard Suspend",51,2779],["GeoUAV Suministros","Activo",63,2599]];
+const C=[["CENTRO DE ESTUDIOS DE POSGRADO","AAA",12,8875,"★ Mayor cancelación del mes · 35% del total"],["DESARROLLADORA ROAI","AA",1,3349],["VERITest","A",33,1596],["Novahogar","A",98,1278],["ARIM","A",2,1029],["VEV Travels","A",1,1029],["Berri Inmobiliaria","B",6,989],["Nanuk","B",36,989],["Ferjer soluciones","B",6,989],["VRE México","B",88,979]];
+const N=[["DESARROLLADORA ROAI","Cancelado",1,3349,"★ Mayor importe entre clientes nuevos · 21% del total"],["GeoUAV Suministros","Activo",2,2599],["Maqsar","Activo",3,2029],["ZD - Chapur","Activo",2,1767],["Colibri Turquesa","Activo",0,1029],["ARIM","Cancelado",2,1029],["VEV Travels","Cancelado",1,1029],["Datasafe","Hard Suspend",3,489],["GRUPO CGBS S A DE C V","Activo",1,379],["Servicios Aduanales del Bajio","Soft Suspend",3,359]];
+const D=[["Blueservices",-75,18399,"★ Mayor ingreso perdido · 30% del total"],["Hospital Santa Rosa",-43,7824],["Ancona Autopartes",-29,7610],["CASTDIM",-46,4500],["Onilog",-56,3538],["Grupo Guía",-30,2400],["Grupo SPH",-71,2392],["DO ALL MEXICANA",-22,2392]];
+const S=[["AAA",3,53390,29,8875],["AA",2,7659,4,3349],["A",39,71239,39,4932,1],["B",26,30770,17,5267],["C",63,20485,11,2825]];
+const PR=[["Agente CP Chat ★ Producto que más se recortó",1,2,3],["Extensión VyC min IP",1,1,2],["DiD Nacional",1,0,1],["Extension CE",0,1,1],["Extension Callcenter",1,0,1],["Plan Celular",1,0,1],["paquete Min Voicebot",1,0,1],["paquete Min VyC",1,0,1],["paquete PSTN Nacional",0,1,1]];
+function table(id,heads,rows,render,totLabel,filterKey,fid){
+ const el=document.getElementById(id);let data=rows.slice(),sk=null,dir=1,flt='Todos';
+ if(fid){const fb=document.getElementById(fid);['Todos',...new Set(rows.map(r=>r[filterKey]))].forEach(v=>{const b=document.createElement('button');b.textContent=v;if(v==='Todos')b.className='on';b.onclick=()=>{flt=v;[...fb.children].forEach(x=>x.classList.toggle('on',x===b));draw()};fb.appendChild(b)})}
+ function draw(){let d=rows.filter(r=>flt==='Todos'||r[filterKey]===flt);if(sk!==null)d=d.slice().sort((a,b)=>(a[sk]>b[sk]?1:-1)*dir);
+  const tot=d.reduce((s,r)=>s+r[heads.at(-1)[1]],0);
+  el.innerHTML='<thead><tr>'+heads.map((h,i)=>`<th class="${i?'r':''}" data-k="${h[1]}">${h[0]} ⇅</th>`).join('')+'</tr></thead><tbody>'+d.map(render).join('')+`</tbody><tfoot><tr><td>${flt==='Todos'?totLabel:'Subtotal ('+flt+')'}</td>${heads.slice(1,-1).map(()=>'<td></td>').join('')}<td class="r">${f(tot)}</td></tr></tfoot>`;
+  el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=+th.dataset.k;dir=sk===k?-dir:1;sk=k;draw()})}
+ draw()}
+table('tp',[["CLIENTE · ESTATUS",0],["DÍAS SIN PAGAR",2],["IMPORTE",3]],P,r=>`<tr><td><b>${r[0]}</b> <span class="st ${cls(r[1])}">● ${r[1]}</span>${r[4]?`<span class="star">${r[4]}</span>`:''}</td><td class="r">${r[2]}</td><td class="r">${f(r[3])}</td></tr>`,'Total top 10',1,'fp');
+table('tc',[["CLIENTE · SEGMENTO",0],["MESES COMO CLIENTE",2],["IMPORTE",3]],C,r=>`<tr><td><b>${r[0]}</b> <span class="note">Segmento ${r[1]}</span>${r[4]?`<span class="star">${r[4]}</span>`:''}</td><td class="r">${r[2]}</td><td class="r">${f(r[3])}</td></tr>`,'Total');
+table('tn',[["CLIENTE · ESTATUS",0],["MESES COMO CLIENTE",2],["IMPORTE",3]],N,r=>`<tr><td><b>${r[0]}</b> <span class="st ${cls(r[1])}">● ${r[1]}</span>${r[4]?`<span class="star">${r[4]}</span>`:''}</td><td class="r">${r[2]}</td><td class="r">${f(r[3])}</td></tr>`,'Total top 10',1,'fn');
+table('td',[["CLIENTE",0],["CUÁNTO BAJÓ SU PLAN",1],["INGRESO PERDIDO",2]],D,r=>`<tr><td><b>${r[0]}</b>${r[3]?`<span class="star">${r[3]}</span>`:''}</td><td class="r">${r[1]}%<div class="mini"><i style="width:${-r[1]}%;background:var(--dg)"></i></div></td><td class="r">${f(r[2])}</td></tr>`,'Total');
+document.getElementById('sg').innerHTML=S.map(s=>`<div class="seg"><div><b>${s[0]}</b><br><span class="note">${s[1]} clientes</span></div><div class="tr" title="Ya cancelado ${f(s[4])}"><i style="width:${s[2]/71239*100}%"></i><em style="width:${s[4]/71239*100}%"></em></div><div class="r" style="text-align:right"><b>${f(s[2])}</b> · ${s[3]}%${s[5]?'<span class="star">★ Segmento con más churn</span>':''}<br><span class="note">ya cancelado ${f(s[4])}</span></div></div>`).join('');
+document.getElementById('pr').innerHTML=PR.map(p=>`<tr><td>${p[0]}</td><td class="r">${p[1]||'—'}</td><td class="r">${p[2]||'—'}</td><td class="r">${p[3]}</td></tr>`).join('');
+</script></body></html>

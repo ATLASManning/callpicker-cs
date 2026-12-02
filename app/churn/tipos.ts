@@ -124,4 +124,17 @@ export interface ChurnReporte {
    * se leía bajo el encabezado de una fecha de factura.
    */
   pendientesColumnaFecha?: string
+  /**
+   * El documento original del corte, tal como lo mandó el equipo Data.
+   *
+   * Vive en `public/docs/`, que es —con `/auditorias/`— lo único que el
+   * middleware cubre (`esDocumento`, middleware.ts:46) y lo único excluido del
+   * precache del PWA: un documento con nombres e importes de cliente en
+   * cualquier otro sitio de `public/` se serviría sin sesión y se quedaría
+   * guardado en el navegador de quien lo abra. [[pwa-documentos-cliente]]
+   *
+   * Lo publica `scripts/publica-anexo-churn.py`, que además mide las ligas
+   * externas del documento antes de copiarlo.
+   */
+  anexoUrl?: string
 }

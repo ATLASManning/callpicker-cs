@@ -13,7 +13,7 @@ import {
   TrendingDown, XCircle, ArrowDownRight,
   Clock, BarChart3, CalendarDays, ChevronDown, ChevronUp,
   Plus, Trash2, X, ChevronLeft, ChevronRight, Check, Database, FileBarChart2,
-  RefreshCw, Users,
+  RefreshCw, Users, ExternalLink,
 } from 'lucide-react'
 import { CHURN_CUENTA_META } from './cuenta-data'
 import { tonoSobreClaro, tonoSobreFondo } from '@/lib/contraste'
@@ -4555,8 +4555,12 @@ export default function ChurnPage() {
       )}
 
       {/* Tabs */}
-      <div className="px-6 pt-4">
-        <div className="flex gap-1 bg-white rounded-xl border border-gray-200 p-1 overflow-x-auto shadow-sm">
+      {/* La fila de pestañas SCROLLEA y el botón del anexo NO. Puestos en el
+          mismo contenedor con scroll, el botón quedaba cortado («Ver el rep…»)
+          en cuanto la ventana se estrechaba: el documento dejaba de verse justo
+          en las pantallas donde más falta hace el atajo. */}
+      <div className="px-6 pt-4 flex items-stretch gap-2">
+        <div className="flex gap-1 bg-white rounded-xl border border-gray-200 p-1 overflow-x-auto shadow-sm flex-1 min-w-0">
           {(isAcumulado ? ACUM_TABS : TABS).map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap"
@@ -4565,6 +4569,25 @@ export default function ChurnPage() {
             </button>
           ))}
         </div>
+        {/* EL DOCUMENTO ORIGINAL DEL CORTE. Va al lado de las pestañas y no
+            entre ellas: una pestaña cambia de vista dentro de la pantalla y
+            esto ABRE OTRA COSA. Darle el mismo aspecto haría creer que se
+            pierde lo que se está viendo. Sólo aparece si el corte trae anexo —
+            no hay documento por omisión que pueda quedarse viejo. */}
+        {!isAcumulado && reporte.anexoUrl && (
+          <a
+            href={reporte.anexoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Abre el documento que envió el equipo Data, en una pestaña nueva"
+            className="flex-shrink-0 flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-gray-200 shadow-sm transition-colors hover:bg-gray-50"
+            style={{ color: tonoSobreFondo(BLUE, '#FFFFFF', 4.5) }}
+          >
+            <FileBarChart2 size={13} />
+            Ver el reporte de Data
+            <ExternalLink size={11} />
+          </a>
+        )}
       </div>
       </>
       )}
