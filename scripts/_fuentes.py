@@ -29,8 +29,14 @@ ARCHIVOS = r'D:\Archivos'
 #: mes. Va en su propia carpeta y no suelta en `D:\Archivos` porque son cinco
 #: archivos de ~40 MB que conviven con los de entregas anteriores y sus
 #: nombres —«1ra Parte», «3ra Parte»— no dicen de qué entrega son.
-SUBCARPETAS = ['', 'llamadas-oct2026', 'Análisis de Llamadas Dashboard',
-               'GRC', 'Callpicker']
+#: `llamadas-dic2026` entra el 4 dic 2026 con los exportes POR CUENTA
+#: (`Detalle_llamadas_<CID>_<nombre>_2026.xlsx`) con los que se construyeron las
+#: auditorías de llamadas de noviembre. Van aparte porque son una TERCERA forma
+#: de la fuente: un archivo por cliente, con hojas `Entrantes` y `Salientes`
+#: dentro del mismo libro, en vez de un archivo por dirección con varias
+#: cuentas.
+SUBCARPETAS = ['', 'llamadas-dic2026', 'llamadas-oct2026',
+               'Análisis de Llamadas Dashboard', 'GRC', 'Callpicker']
 
 
 def ruta(nombre, base=ARCHIVOS, subcarpetas=None):

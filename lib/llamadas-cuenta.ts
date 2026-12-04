@@ -109,6 +109,19 @@ export interface LlamadasCuenta {
    * global.
    */
   mesCerrado?: string
+  /**
+   * Hasta dónde llega la base de esta cuenta. «YYYY-MM».
+   *
+   * Es el mes anterior a su `mesCerrado`, y va por cuenta porque la ficha
+   * NARRA la ventana: «su propia base de ene a sep era X%». Si `base` se suma
+   * hasta agosto y el rótulo dice septiembre, el texto afirma que un mes entró
+   * en una suma de la que quedó fuera — un denominador contado de más, de los
+   * que no revientan nada.
+   *
+   * `undefined` en registros anteriores a este campo: ahí se cae a
+   * `LlamadasMeta.baseFin`.
+   */
+  baseFin?: string
   ent: {
     total: number; lost: number
     meses: Record<string, MesEntrantes>
@@ -543,14 +556,36 @@ function portada(
            `Aquí la conversación es de uso, no de servicio.`
   }
   if (!c || pct === null) {
-    return `Sin registro de entrantes en ${mes}. El módulo no publica porcentaje de un mes sin llamadas.`
+    /* ── «SIN REGISTRO» DECÍA DOS COSAS A LA VEZ ──────────────────────────
+       Un mes vacío dentro de la ventana que se leyó es un CERO MEDIDO: ese
+       mes se miró y no entró ni una llamada. Un mes vacío fuera de la ventana
+       es un hueco: nadie miró. Las dos cosas se publicaban con la misma
+       frase, «sin registro de entrantes», que no dice cuál es — y son
+       conclusiones opuestas: la primera es un hallazgo de cuenta que se
+       apaga, la segunda es una fuente que falta.
+
+       Medido el 4 dic 2026 con `revisa-ventanas-llamadas.py`: 28 cuentas
+       caían aquí, y las 28 eran ceros medidos. Entre ellas Centro de
+       Estudios de Posgrado, con 1 entrante en octubre y CERO en noviembre
+       habiéndose leído el mes completo — justo el dato de su expediente de
+       churn, publicado como si fuera un dato que no teníamos.
+       Ver [[feedback-cero-sin-medicion]]. */
+    const leido = (d.mesCerrado ?? meta.mesCerrado) <= (d.hasta ?? meta.corte).slice(0, 7)
+    if (leido) {
+      return `No recibió ni una llamada entrante en ${mes}, con el mes completo medido. ` +
+             `No es un dato que falte: es un cero. Sin llamadas no hay porcentaje de atención que publicar.`
+    }
+    return `${mes} queda fuera de la ventana que se leyó de esta cuenta (hasta el ` +
+           `${fechaCorta(d.hasta ?? meta.corte)}), así que no se midió. No es un cero.`
   }
   const cab = `En ${mes} quedaron sin contestar ${n(c.l)} de ${n(c.t)} llamadas entrantes: ` +
               `${Math.round(pct)} de cada 100.`
   if (delta === null) {
     return `${cab} No alcanza base para compararlo contra sus meses previos.`
   }
-  const suya = `Su propia base de ${mesCorto(meta.meses[0]).toLowerCase()} a ${mesCorto(meta.baseFin).toLowerCase()} era ${base!.toFixed(1)}%.`
+  /* La ventana que se NOMBRA tiene que ser la que se SUMÓ: `base` se acumuló
+     hasta el `baseFin` de esta cuenta, no hasta el global. */
+  const suya = `Su propia base de ${mesCorto(meta.meses[0]).toLowerCase()} a ${mesCorto(d.baseFin ?? meta.baseFin).toLowerCase()} era ${base!.toFixed(1)}%.`
   if (v === 'llama')   return `${cab} ${suya} Esta cuenta vale una de tus 4 actividades de la semana.`
   if (v === 'vigilar') return `${cab} ${suya} Todavía no es urgente: pregúntalo en la próxima llamada.`
   return `${cab} ${suya} Se mantiene en su nivel de siempre.`

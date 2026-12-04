@@ -20,9 +20,16 @@ u"""Comprueba que la fusion de entregas de llamadas no rompio nada.
       llamadas dos veces. Se compara su total contra el respaldo: tiene que
       haber CRECIDO (ventana mas ancha), no multiplicado.
 
+   EL RESPALDO SE ELIGE, NO SE CLAVA. Estuvo fijo al del 12 oct 2026 y con eso
+   la carga de diciembre se comparo contra el estado de SEPTIEMBRE: la prueba
+   paso, pero no era la prueba. Un verificador anclado a un respaldo viejo deja
+   de verificar las cargas nuevas sin avisar, que es peor que no tenerlo. Ahora
+   toma el respaldo mas reciente de `D:\\Archivos` y DICE cual uso.
+
    USO
-       python scripts/verifica-fusion-llamadas.py
+       python scripts/verifica-fusion-llamadas.py [ruta-del-respaldo]
 """
+import glob
 import io
 import os
 import re
@@ -33,7 +40,12 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', line_bufferin
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 TS = os.path.join(RAIZ, 'app', 'cuentas', 'llamadas-data.ts')
-RESPALDO = r'D:\Archivos\llamadas-data.ts.respaldo-2026-10-12'
+PATRON = r'D:\Archivos\llamadas-data.ts.respaldo-*'
+if len(sys.argv) > 1:
+    RESPALDO = sys.argv[1]
+else:
+    hay = sorted(glob.glob(PATRON))
+    RESPALDO = hay[-1] if hay else PATRON
 
 
 def lee_ts(ruta):
@@ -61,7 +73,8 @@ if not os.path.exists(RESPALDO):
 mAnt, ant = lee_ts(RESPALDO)
 mNue, nue = lee_ts(TS)
 
-print(u'\n  ANTES : %d cuenta(s) · corte %s · mes cerrado %s'
+print(u'\n  respaldo: %s' % RESPALDO)
+print(u'  ANTES : %d cuenta(s) · corte %s · mes cerrado %s'
       % (len(ant), mAnt.get('corte'), mAnt.get('mesCerrado')))
 print(u'  AHORA : %d cuenta(s) · corte %s · mes cerrado %s'
       % (len(nue), mNue.get('corte'), mNue.get('mesCerrado')))
@@ -83,27 +96,35 @@ print(u'      %d cuenta(s) nuevas' % len(set(nue) - set(ant)))
 print(u'\n  2 · SILENCIO')
 corteViejo, corteNuevo = mAnt.get('corte'), mNue.get('corte')
 sin_sello, mal_sello, inventado = [], [], []
+import datetime as _dt
+
+
+def _d(iso):
+    return _dt.date(int(iso[:4]), int(iso[5:7]), int(iso[8:10]))
+
+
 for cid in sorted(set(ant) & set(nue)):
     reg = nue[cid]
     h = reg.get('hasta')
     if not h:
         sin_sello.append(cid)
         continue
-    # Una cuenta conservada tiene que seguir mirandose hasta SU corte viejo.
-    # Si trae el nuevo es que se le atribuyo una ventana que nadie leyo.
-    if ant[cid] == {k: v for k, v in reg.items()
-                    if k not in ('hasta', 'mesCerrado')}:
-        if h != corteViejo:
-            mal_sello.append((cid, h))
+    # SU corte viejo, no el global del respaldo. Desde la carga de diciembre el
+    # respaldo ya trae cortes por cuenta —unas al 14 sep, otras al 12 oct—, asi
+    # que exigir el global declararia «mal sellada» a toda una aniada. El
+    # verificador caeria en el mismo error que vino a cazar.
+    suyoViejo = ant[cid].get('hasta') or corteViejo
+    # `baseFin` se anadio despues, asi que no cuenta como cambio de contenido.
+    IGNORA = ('hasta', 'mesCerrado', 'baseFin')
+    intacta = ({k: v for k, v in ant[cid].items() if k not in IGNORA}
+               == {k: v for k, v in reg.items() if k not in IGNORA})
+    if intacta and h != suyoViejo:
+        mal_sello.append((cid, h))
     # ¿Cuanto silencio GANARIA esta cuenta si se midiera contra el global?
     ult = reg.get('ultima')
-    if ult and h == corteViejo and corteNuevo:
-        de = (int(corteNuevo[:4]), int(corteNuevo[5:7]), int(corteNuevo[8:10]))
-        a = (int(corteViejo[:4]), int(corteViejo[5:7]), int(corteViejo[8:10]))
-        import datetime
-        d = (datetime.date(*de) - datetime.date(*a)).days
-        import datetime as _dt
-        viejo_dias = (_dt.date(*a) - _dt.date(int(ult[:4]), int(ult[5:7]), int(ult[8:10]))).days
+    if ult and intacta and corteNuevo:
+        d = (_d(corteNuevo) - _d(suyoViejo)).days
+        viejo_dias = (_d(suyoViejo) - _d(ult)).days
         if viejo_dias <= 30 < viejo_dias + d:
             inventado.append((cid, viejo_dias, viejo_dias + d))
 
@@ -112,11 +133,15 @@ if sin_sello:
                   % len(sin_sello))
     print(u'      *** %d sin `hasta`' % len(sin_sello))
 if mal_sello:
-    fallos.append(u'%d conservada(s) con `hasta` equivocado' % len(mal_sello))
-    print(u'      *** %d con `hasta` != %s' % (len(mal_sello), corteViejo))
+    fallos.append(u'%d conservada(s) con `hasta` equivocado: %s'
+                  % (len(mal_sello),
+                     u', '.join(u'%s=%s' % x for x in mal_sello[:6])))
+    print(u'      *** %d con un `hasta` que no es el suyo' % len(mal_sello))
 if not sin_sello and not mal_sello:
-    print(u'      las %d conservadas llevan `hasta` = %s'
-          % (len(set(ant) & set(nue)) - len(sin_sello), corteViejo))
+    import collections as _c
+    reparto = _c.Counter(nue[c].get('hasta') for c in sorted(set(ant) & set(nue)))
+    print(u'      cada conservada lleva SU corte: %s'
+          % u' · '.join(u'%s=%d' % kv for kv in sorted(reparto.items())))
 print(u'      %d cuenta(s) habrian sido declaradas EN SILENCIO sin este campo'
       % len(inventado))
 for cid, a1, a2 in inventado[:8]:

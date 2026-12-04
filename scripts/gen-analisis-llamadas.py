@@ -50,15 +50,13 @@ SALIDA = r"D:\Windows\Projects\callpicker-cs\data\analisis-llamadas.json"
 # exactamente el defecto que direccion señalo en GRUPO FRISA el 12 oct 2026.
 FUSIONA = True
 
-FUENTES = [
-    # Entrega de octubre 2026. La «3ra Parte (1)» NO entra: mismo sha1 que la
-    # «3ra Parte». Ver la cabecera de `sonda-llamadas-nuevas.py`.
-    ('Llamadas Entrantes CIDs particulares.xlsx', 'ent', 'oct-2026'),
-    ('Llamadas Salientes 1ra Parte.xlsx',         'sal', 'oct-2026'),
-    ('Llamadas Salientes 2da Parte.xlsx',         'sal', 'oct-2026'),
-    ('Llamadas Salientes 3ra Parte.xlsx',         'sal', 'oct-2026'),
-    ('Llamadas Salientes 4ta Parte.xlsx',         'sal', 'oct-2026'),
-]
+# La lista de fuentes vive en `_fuentes_llamadas.py` porque la lee TAMBIEN
+# `gen-llamadas-data.py`. Estuvo teclada en los dos; al entrar los exportes
+# por cuenta de diciembre —con hoja y con CIDs que hay que saltar— esa copia
+# dejo de poder mantenerse igual a mano. El motivo largo esta alla.
+from _fuentes_llamadas import FUENTES, salta, hoja_de
+
+SALTADAS = collections.Counter()
 
 SIN_DESTINO = '(sin destino registrado)'
 NO_EXPORTADO = '(destino no venía en el archivo)'
@@ -115,7 +113,7 @@ def nueva():
 
 D = collections.defaultdict(nueva)
 
-for arch, dire, corte in FUENTES:
+for arch, dire, corte, hoja, _hasta in FUENTES:
     # `ruta()` ABORTA si no encuentra el archivo. Antes esto era un `continue`
     # con un aviso impreso, y eso es la peor combinacion posible: al moverse las
     # fuentes a una subcarpeta el generador habria emitido un JSON construido con
@@ -126,7 +124,7 @@ for arch, dire, corte in FUENTES:
         print('-- omitida (copia exacta de la Parte 1) %s' % arch)
         continue
     wb = openpyxl.load_workbook(camino, data_only=True, read_only=True)
-    ws = wb[wb.sheetnames[0]]
+    ws = hoja_de(wb, hoja, arch)
     it = ws.iter_rows(values_only=True)
     cab = [str(c).strip() if c is not None else '' for c in next(it)]
     ix = {k: next((cab.index(n) for n in ns if n in cab), None) for k, ns in ALIAS.items()}
@@ -138,6 +136,12 @@ for arch, dire, corte in FUENTES:
             print('    ... %s' % format(n, ','))
         cid = cid_de(r[ix['cid']])
         if not cid:
+            continue
+        # Las cuentas con exporte propio de diciembre NO se leen de la entrega
+        # de octubre: enero-octubre viene en los dos y se contaria dos veces.
+        # Ver `_fuentes_llamadas.py`.
+        if salta(cid, corte):
+            SALTADAS[cid] += 1
             continue
         v = D[cid]
         v['corte'] = v['corte'] or corte
@@ -205,6 +209,15 @@ for arch, dire, corte in FUENTES:
                     dd['redir'] += 1
     wb.close()
     print('    %s filas' % format(n, ','))
+
+# Lo saltado se DICE. Un filtro callado es indistinguible de una fuente que no
+# traia el dato, y aqui lo que se filtra son llamadas de clientes que facturan.
+if SALTADAS:
+    print()
+    print('filas de la entrega de octubre SALTADAS por tener exporte propio de '
+          'diciembre (ese exporte es superconjunto):')
+    for cid, k in sorted(SALTADAS.items(), key=lambda x: -x[1]):
+        print('    CID %-8s %s filas' % (cid, format(k, ',')))
 
 # ── Volcado ─────────────────────────────────────────────────────────────────
 def matriz(cnt):

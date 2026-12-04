@@ -79,13 +79,26 @@ FUSIONA = True
 # 5 CIDs—. El «(1)» es el sufijo que pone Windows al descargar dos veces.
 # Sumarla habria duplicado cada llamada saliente de esos 5 CIDs, que es
 # exactamente lo que ya paso con la «Parte 2» de la entrega anterior.
-FUENTES = [
-    ('Llamadas Entrantes CIDs particulares.xlsx', 'ent', 'oct-2026'),
-    ('Llamadas Salientes 1ra Parte.xlsx',         'sal', 'oct-2026'),
-    ('Llamadas Salientes 2da Parte.xlsx',         'sal', 'oct-2026'),
-    ('Llamadas Salientes 3ra Parte.xlsx',         'sal', 'oct-2026'),
-    ('Llamadas Salientes 4ta Parte.xlsx',         'sal', 'oct-2026'),
-]
+# Cada fuente declara HASTA DONDE LLEGA SU LECTURA, y ese dato viaja hasta la
+# cuenta. Antes `hasta` se calculaba como el maximo global de la corrida y se
+# le estampaba a todas: mientras hubo una sola entrega por corrida daba igual,
+# pero al convivir la entrega de octubre con los exportes por cuenta de
+# noviembre, el maximo global (2 dic) le habria inventado 51 dias de cobertura
+# a las 67 cuentas de octubre — y el silencio se mide contra este campo, asi
+# que las habria callado justo cuando hay que verlas.
+#
+# La fecha NO es la del ultimo dato: es la de la exportacion. Si un cliente no
+# recibio una sola llamada en sus ultimos catorce dias, su ultimo dato es del
+# dia 16 y su lectura llega al 30; poner el 16 borraria esos catorce dias de
+# silencio, que es precisamente el hallazgo. Centro de Estudios de Posgrado es
+# ese caso.
+#
+# La lista de fuentes vive en `_fuentes_llamadas.py` porque la lee TAMBIEN
+# `gen-analisis-llamadas.py`, y teclearla dos veces es como se divergen dos
+# guiones que tienen que decir lo mismo. El motivo largo esta ahi.
+from _fuentes_llamadas import FUENTES, CIDS_DIC2026, salta, hoja_de  # noqa: E402
+
+SALTADAS = collections.Counter()
 
 SIN_DESTINO = '(sin destino registrado)'
 NO_EXPORTADO = '(destino no venía en el archivo)'
@@ -156,12 +169,14 @@ def nueva():
 
 DATOS = collections.defaultdict(nueva)
 
-for arch, dire, corte in FUENTES:
+HASTA_CID = {}          # cid -> hasta donde llega su lectura
+
+for arch, dire, corte, hoja, hastaFuente in FUENTES:
     # `ruta()` ABORTA si falta. Ver el motivo en gen-analisis-llamadas.py: un
     # `continue` silencioso aqui produce una salida completa y vacia.
     camino = ruta(arch)
     wb = openpyxl.load_workbook(camino, data_only=True, read_only=True)
-    ws = wb[wb.sheetnames[0]]
+    ws = hoja_de(wb, hoja, arch)
     it = ws.iter_rows(values_only=True)
     cab = [str(c).strip() if c is not None else '' for c in next(it)]
     ix = {}
@@ -180,8 +195,14 @@ for arch, dire, corte in FUENTES:
         cid = cid_de(r[ix['cid']])
         if not cid:
             continue
+        if salta(cid, corte):
+            SALTADAS[cid] += 1
+            continue
         v = DATOS[cid]
         v['cortes'].add(corte)
+        # Si una cuenta viene en dos entregas, manda la que llega mas lejos.
+        if HASTA_CID.get(cid) is None or hastaFuente > HASTA_CID[cid]:
+            HASTA_CID[cid] = hastaFuente
         if ix['empresa'] is not None:
             e = arregla(texto(r[ix['empresa']]))
             if e:
@@ -256,23 +277,76 @@ for arch, dire, corte in FUENTES:
     wb.close()
     print('    %s filas' % format(n, ','))
 
+# ── NINGUNA CUENTA PUEDE VENIR DE DOS ENTREGAS QUE SE PISAN ────────────────
+#
+# El filtro de arriba es la correccion; esto es la PRUEBA de que entro. Un
+# `continue` que deja de casar —porque cambia el nombre de los archivos, o
+# alguien agrega un exporte por cuenta sin anotarlo— vuelve a doblar los
+# volumenes sin que nada falle. Aqui si falla.
+if SALTADAS:
+    print()
+    print('filas de la entrega de octubre SALTADAS por tener exporte propio '
+          'de diciembre (el exporte por cuenta es superconjunto):')
+    for cid, k in sorted(SALTADAS.items(), key=lambda x: -x[1]):
+        print('    CID %-8s %s filas' % (cid, format(k, ',')))
+dobles = {c: sorted(v['cortes']) for c, v in DATOS.items() if len(v['cortes']) > 1}
+if dobles:
+    raise SystemExit(
+        'Estas cuentas acumularon filas de DOS entregas que se solapan, asi '
+        'que sus llamadas estan contadas dos veces: %s\n'
+        'Revisa CIDS_DIC2026 y el salto del bucle de lectura.'
+        % ', '.join('%s=%s' % (c, '+'.join(v)) for c, v in sorted(dobles.items())))
+
 # ── Armado ──────────────────────────────────────────────────────────────────
-todas = [x for v in DATOS.values() for x in (v['ent']['hasta'], v['sal']['hasta']) if x]
-CORTE = max(todas)
 MESES = sorted({m for v in DATOS.values() for m in list(v['ent']['meses']) + list(v['sal']['meses']) if m})
 
-MES_CERRADO = None
-for m in reversed(MESES):
-    y, mm = int(m[:4]), int(m[5:7])
-    ultimoDia = (datetime.date(y + (mm == 12), (mm % 12) + 1, 1) - datetime.timedelta(days=1)).isoformat()
-    if CORTE >= ultimoDia:
-        MES_CERRADO = m
-        break
-BASE_FIN = MESES[MESES.index(MES_CERRADO) - 1] if MES_CERRADO and MESES.index(MES_CERRADO) > 0 else None
+# El corte global es el de la lectura mas reciente de la corrida, que es lo que
+# describe `meta`. NO se le estampa a las cuentas: cada una lleva el suyo, y la
+# diferencia ya no es cosmetica — entre la entrega de octubre y los exportes de
+# noviembre hay 51 dias.
+CORTE = max(HASTA_CID.values()) if HASTA_CID else None
+if not CORTE:
+    raise SystemExit('Ninguna fuente aporto un `hasta`. Eso es un parseo roto, '
+                     'no una cartera sin llamadas.')
+
+
+def mes_cerrado_de(corte):
+    """El ultimo mes del eje que ya estaba COMPLETO cuando se hizo esa lectura.
+
+    Una cuenta mirada hasta el 12 oct tiene septiembre cerrado; una mirada
+    hasta el 14 sep, no. Decirle «en septiembre quedaron sin contestar N»
+    a la segunda es publicar medio mes como si fuera el mes.
+    """
+    for m in reversed(MESES):
+        y, mm = int(m[:4]), int(m[5:7])
+        ultimoDia = (datetime.date(y + (mm == 12), (mm % 12) + 1, 1)
+                     - datetime.timedelta(days=1)).isoformat()
+        if corte >= ultimoDia:
+            return m
+    return None
+
+
+def base_fin_de(cerrado):
+    """Hasta donde llega la base contra la que se compara el mes cerrado.
+
+    Es el mes ANTERIOR al cerrado: la base no puede incluir el mes que se esta
+    midiendo, o se compararia contra si mismo.
+    """
+    if not cerrado or cerrado not in MESES:
+        return None
+    i = MESES.index(cerrado)
+    return MESES[i - 1] if i > 0 else None
+
+
+MES_CERRADO = mes_cerrado_de(CORTE)
+BASE_FIN = base_fin_de(MES_CERRADO)
 print()
-print('corte del archivo : %s' % CORTE)
+print('corte global      : %s' % CORTE)
 print('meses             : %s → %s' % (MESES[0], MESES[-1]))
 print('ultimo mes CERRADO: %s · base hasta: %s' % (MES_CERRADO, BASE_FIN))
+porCorte = collections.Counter(HASTA_CID.values())
+print('cortes por cuenta : %s'
+      % ' · '.join('%s=%d' % kv for kv in sorted(porCorte.items())))
 
 salida = {}
 for cid in sorted(DATOS):
@@ -360,8 +434,18 @@ for cid in sorted(DATOS):
           for m, mv in sorted(e['meses'].items())}
     ms = {m: {'t': mv['total'], 'n': mv.get('noCon', 0)} for m, mv in sorted(s['meses'].items())}
 
-    cerrado = me.get(MES_CERRADO) if MES_CERRADO else None
-    prevs = [x for m, x in me.items() if BASE_FIN and m <= BASE_FIN]
+    # EL CORTE DE ESTA CUENTA, no el de la corrida. `cerrado` y `base` se
+    # calculan con el suyo: con el global, las 199 cuentas de la entrega de
+    # octubre pasarian a tener «noviembre cerrado» sin una sola fila de
+    # noviembre, y `cerrado` saldria None — que la ficha lee como «sin
+    # registro de entrantes en noviembre». Un cero fabricado por el corte
+    # ajeno. Ver [[feedback-cero-sin-medicion]].
+    corteSuyo = HASTA_CID.get(cid) or CORTE
+    cerradoSuyo = mes_cerrado_de(corteSuyo)
+    baseFinSuyo = base_fin_de(cerradoSuyo)
+
+    cerrado = me.get(cerradoSuyo) if cerradoSuyo else None
+    prevs = [x for m, x in me.items() if baseFinSuyo and m <= baseFinSuyo]
 
     salida[cid] = {
         'cid': cid, 'empresa': emp, 'norm': norma(emp),
@@ -372,7 +456,11 @@ for cid in sorted(DATOS):
         # un corte global unico, las 143 cuentas conservadas aparecerian con
         # hasta 28 dias de silencio inventado y varias cruzarian el umbral de
         # 30 que las declara «en silencio». Ver `LlamadasCuenta.hasta`.
-        'hasta': CORTE, 'mesCerrado': MES_CERRADO,
+        # `baseFin` tambien va por cuenta: la ficha NARRA la ventana de la base
+        # («su propia base de ene a sep era X%»). Publicar la base de esta
+        # cuenta con el rotulo de la ventana global diria una ventana que no es
+        # la que se sumo. Ver [[feedback-metricas-derivadas-origen]].
+        'hasta': corteSuyo, 'mesCerrado': cerradoSuyo, 'baseFin': baseFinSuyo,
         'ent': ({'total': e['total'], 'lost': e['lost'], 'meses': me,
                  'dow':  [e['dow'].get(i, 0) for i in range(7)],
                  'dowL': [e['dowL'].get(i, 0) for i in range(7)],
@@ -421,6 +509,12 @@ if FUSIONA and os.path.exists(SALIDA):
             continue
         reg.setdefault('hasta', corteViejo)
         reg.setdefault('mesCerrado', mesViejo)
+        # `baseFin` se DERIVA del mes cerrado del propio registro, no de la
+        # meta vieja. Un registro conservado de la entrega de septiembre tiene
+        # agosto cerrado, asi que su `base` se sumo hasta julio; copiarle el
+        # `baseFin` de la meta de octubre (agosto) rotularia esa suma con una
+        # ventana que incluye un mes que no entro en ella.
+        reg.setdefault('baseFin', base_fin_de(reg.get('mesCerrado')))
         salida[cid] = reg
         conservados += 1
     print('\nfusion: %d registro(s) conservados de la entrega anterior '
