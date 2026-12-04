@@ -14,6 +14,7 @@ u"""CRUCE: las auditorias que hablan de llamadas contra lo que publica la FICHA.
 
    Uso:  python scripts/cruza-auditorias-llamadas.py [consecutivo|cid]
 """
+import collections
 import io
 import json
 import os
@@ -121,13 +122,33 @@ for aid, cons, cid, men, f, a in filas:
               % (aid[:26], cons, cid or u'sin cid', men,
                  u'SIN LECTURA', u'—'))
 
-vieja = [x for x in filas if x[4] and x[4].get('hasta') == '2026-09-14']
-nueva = [x for x in filas if x[4] and x[4].get('hasta') == '2026-10-12']
-sinl = [x for x in filas if not x[4]]
-print(u'\n  en la aniada VIEJA (14 sep): %d · en la nueva (12 oct): %d · '
-      u'sin lectura en la ficha: %d' % (len(vieja), len(nueva), len(sinl)))
+porAniada = collections.Counter(
+    (x[4].get('hasta') if x[4] else u'SIN LECTURA') for x in filas)
+print(u'\n  aniada de la ficha: %s'
+      % u' · '.join(u'%s=%d' % kv for kv in sorted(porAniada.items())))
 print(u'  NO MEDIDO aqui: si las CIFRAS coinciden. Esto solo dice que las dos '
       u'pantallas miran ventanas distintas, que es donde se contradicen.')
+
+# ── EL PEDIDO ──────────────────────────────────────────────────────────────
+#
+# Lo que falta no se arregla desde aqui: hace falta el exporte de llamadas de
+# esas cuentas. Asi que la salida termina en una lista que se puede reenviar
+# tal cual, en vez de en un diagnostico que alguien tendria que traducir.
+# El formato es el de los doce que ya entraron:
+# `Detalle_llamadas_<CID>_<nombre>_2026.xlsx`, hojas `Entrantes` y `Salientes`.
+AL_DIA = ('2026-11-26', '2026-11-30', '2026-12-01', '2026-12-02')
+pedir = [x for x in filas if not x[4] or x[4].get('hasta') not in AL_DIA]
+if pedir:
+    print(u'\n' + u'=' * 78)
+    print(u'  EXPORTES QUE HACEN FALTA · %d cuenta(s) con auditoria de '
+          u'llamadas cuya ficha va mas atras que la auditoria' % len(pedir))
+    print(u'=' * 78)
+    for aid, cons, cid, men, f, a in sorted(pedir, key=lambda x: x[1] or u''):
+        cta = PORCONS.get(cons) or {}
+        print(u'  %-7s %-9s %s'
+              % (cons, cid or u'(sin cid)', (cta.get('empresa') or aid)[:46]))
+    print(u'\n  Formato: Detalle_llamadas_<CID>_<nombre>_2026.xlsx, con hojas '
+          u'`Entrantes` y `Salientes`, del 1 ene 2026 al dia del exporte.')
 
 # ── detalle de una cuenta ───────────────────────────────────────────────────
 if FILTRO:
