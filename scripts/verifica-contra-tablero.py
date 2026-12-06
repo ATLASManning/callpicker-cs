@@ -49,7 +49,7 @@ CENT = 0.005
 # Y lo que NO se hace nunca: mover estos numeros para que cuadren con lo que el
 # repo calcula. Eso es hacer que la prueba le de la razon al codigo y deja de
 # comprobar nada. Se copian del tablero o no se tocan.
-FECHA_TRANSCRIPCION = '29 nov 2026'
+FECHA_TRANSCRIPCION = '6 dic 2026'
 
 # EL CORTE CONTRA EL QUE SE COPIO. Sin esto, la prueba no sabe distinguir «el
 # repo discrepa de Zoho» de «la transcripcion se quedo vieja», y cuando el
@@ -80,7 +80,15 @@ FECHA_TRANSCRIPCION = '29 nov 2026'
 # apuntar a un archivo real, asi que la comparacion VUELVE A APLICAR y las
 # tres secciones se contrastan de verdad. El sentinel de arriba duro unas
 # horas, que es lo que tenia que durar.
-CORTE_TRANSCRITO = 'GRF (2).xlsx'
+#
+# 6 dic 2026 — EL GUARDIA PASA A SER POR SECCION. Hoy los dos lados NO van a
+# la vez: se cargo el modulo AAA (lo que direccion pidio) y se recalculo
+# `GRC_BASE_MRR` del institucional de la MISMA extraccion, pero Facturacion
+# (`data/grc-zoho.json`) sigue en el corte del 29 nov. Con una sola seña el
+# guion habria declarado «no aplica» las TRES secciones y habria tapado una
+# seccion 3 que si se hizo y cuadra al centavo en los once meses. Ver el
+# bloque `fallos_por_seccion` mas abajo.
+CORTE_TRANSCRITO = 'GRF (3).xlsx'
 
 # EL NOMBRE NO BASTA PARA IDENTIFICAR UN CORTE, y lo descubri el 22 nov 2026.
 # El corte del 16 nov y el del 22 nov son archivos DISTINTOS —se descargan como
@@ -92,10 +100,48 @@ CORTE_TRANSCRITO = 'GRF (2).xlsx'
 # se hizo. Se le anade el conteo de filas, que si distingue (3,670 -> 3,675).
 # [[churn-analisis-data]] — el rotulo manda, pero un rotulo que se repite no
 # rotula nada.
-FILAS_TRANSCRITAS = 3689
+FILAS_TRANSCRITAS = 3679
 
-# ── TRANSCRIPCION DEL TABLERO (29 nov 2026) ─────────────────────────────────
-# Copiada de la captura que mando Jose Manuel el 29 nov 2026, celda por celda.
+# LAS DOS SEÑAS DEL INSTITUCIONAL QUE PRODUJO `GRC_BASE_MRR` (seccion 3). Van
+# aparte de las de `data/grc-zoho.json` (seccion 2) porque los dos lados no
+# avanzan a la vez: el modulo AAA se carga con el export FILTRADO y la base se
+# recalcula del institucional, mientras Facturacion puede quedarse semanas
+# atras. Si estas dos no coinciden con la transcripcion, la seccion 3 tampoco
+# aplica y se dice. Se escriben a mano, pero no fabrican ningun resultado: la
+# seccion 3 compara cifras CALCULADAS del archivo contra cifras COPIADAS de la
+# captura, y una seña mal puesta solo etiqueta mal, nunca hace pasar un fallo.
+CORTE_BASE_MRR = 'GRF (3).xlsx'
+FILAS_BASE_MRR = 3679
+
+# ── TRANSCRIPCION DEL TABLERO (6 dic 2026) ──────────────────────────────────
+# Copiada de la captura que mando Jose Manuel el 6 dic 2026, celda por celda.
+#
+# ES LA QUE DECIDIO QUE EL EXPORT MANDA, y hacia falta. `concilia-grc-aaa-
+# xlsx.py` salio con 1: cuatro meses no cuadraban contra lo publicado, mayo y
+# noviembre GANABAN filas y 125 filas ya publicadas ($261,781.56) no aparecian
+# en ningun mes del export. Con los tres rasgos no se podia descartar un corte
+# truncado. Lo zanjo esta captura: el export reproduce sus ONCE pérdidas AL
+# CENTAVO —94,931.12 · 99,807.94 · 110,418.47 · 82,973.65 · 57,530.49 ·
+# 164,408.11 · 90,780.65 · 92,117.82 · 123,050.30 · 137,955.85 · 176,243.19—,
+# dos extracciones distintas con el mismo centavo. Era MADURACION.
+#
+# NOVIEMBRE SE DESINFLA OTRA VEZ, de $423,219.49 a $176,243.19 de perdida, y
+# es lo esperado del mes VIVO: cartera entrando, no baja consumada. Tercera
+# lectura a la baja consecutiva. [[regla-churn-mes-vencido]]
+#
+# OCTUBRE, mes CERRADO, baja de $143,136.19 a $137,955.85 (-$5,180.34).
+# OCTAVA correccion a la baja de un mes cerrado. Y NO es monotono: mayo SUBE
+# $489.00 de churn (DINERIA) y noviembre SUBE $8,251.92 de downgrade mientras
+# pierde $255,228.22 de churn. «Todo se corrige a la baja» seria falso.
+#
+# LA BASE SI SE PUDO RECALCULAR esta vez aunque el corte del AAA fuera el
+# filtrado: el institucional de la misma extraccion (`GRF (3).xlsx`) llego un
+# minuto despues. Se calculo con `mide-base-mrr.py --ts` y da EXACTAMENTE la
+# columna «MRR inicio» de esta captura en los once meses, por dos caminos que
+# no se tocan. Eso es lo que hace que la seccion 3 pruebe algo.
+#
+# DICIEMBRE NO ESTA, ni en el filtrado ni en el institucional: los dos traen
+# ENE–NOV. No es que diciembre vaya en cero — es que este corte no lo mide.
 #
 # LOS ONCE MESES SE MOVIERON, base incluida. Y esta vez el contraste contra el
 # ARCHIVO ya esta hecho: el export `GRC_AAAA_2026.xlsx` del 29 nov reproduce
@@ -155,19 +201,32 @@ TABLERO = [
     (u'Febrero',    4688453.10,  65589.19, 34218.75,   99807.94, 2.1,  4.2),
     (u'Marzo',      4713560.29,  83704.00, 26714.47,  110418.47, 2.3,  6.5),
     (u'Abril',      4781912.71,  57056.06, 25917.59,   82973.65, 1.7,  8.2),
-    (u'Mayo',       4994422.06,  35288.00, 21753.49,   57041.49, 1.1,  9.4),
-    (u'Junio',      5037224.93,  86516.31, 77891.80,  164408.11, 3.3, 12.7),
-    (u'Julio',      4885211.57,  67262.15, 25870.50,   93132.65, 1.9, 14.6),
+    (u'Mayo',       4994911.06,  35777.00, 21753.49,   57530.49, 1.2,  9.4),
+    (u'Junio',      5037419.93,  86516.31, 77891.80,  164408.11, 3.3, 12.7),
+    (u'Julio',      4881959.57,  67262.15, 23518.50,   90780.65, 1.9, 14.5),
     (u'Agosto',     4962547.39,  49084.00, 43033.82,   92117.82, 1.9, 16.4),
     (u'Septiembre', 4948554.79,  69250.96, 53799.34,  123050.30, 2.5, 18.9),
-    (u'Octubre',    4925167.46, 102812.84, 40323.35,  143136.19, 2.9, 21.8),
-    (u'Noviembre',  4895816.70, 371066.69, 52152.80,  423219.49, 8.6, 30.5),
+    (u'Octubre',    4925167.46,  99591.50, 38364.35,  137955.85, 2.8, 21.7),
+    (u'Noviembre',  4899253.70, 115838.47, 60404.72,  176243.19, 3.6, 25.3),
 ]
 # La fila «Resumen amplio» que el propio tablero imprime al pie.
-RESUMEN = {'mrr': 53484699.89, 'churn': 1061713.31,
-           'down': 422523.92, 'perdida': 1484237.23, 'grc': 2.8}
+RESUMEN = {'mrr': 53485568.89, 'churn': 803752.75,
+           'down': 426464.84, 'perdida': 1230217.59, 'grc': 2.3}
 
 fallos = []
+# LOS FALLOS SE GUARDAN POR SECCION, y no es cosmetica.
+#
+# El guardia de aplicabilidad era UNO SOLO para las tres secciones, y se leia
+# de `data/grc-zoho.json`. El 6 dic 2026 eso se quedo corto: llego captura
+# nueva, se recargo `GRC_BASE_MRR` del institucional de esa misma extraccion
+# (seccion 3 APLICA y cuadra al centavo) pero NO se recargo Facturacion
+# (seccion 2 va contra el corte anterior). Con un guardia unico, el guion
+# habria dicho «esta comprobacion NO APLICA HOY» tapando una seccion 3 que si
+# se hizo y si paso — el mismo pecado que ya cometio al reves: declarar hecho
+# un contraste que no se hizo. Aqui se dice de cada seccion lo suyo.
+# [[feedback-contexto-ia-sin-huecos]] · [[feedback-cero-sin-medicion]]
+SECCION = 1
+fallos_por_seccion = {1: [], 2: [], 3: []}
 
 
 def exige(ok, que, detalle=u''):
@@ -175,6 +234,7 @@ def exige(ok, que, detalle=u''):
                            (u'\n          ' + detalle) if detalle else u''))
     if not ok:
         fallos.append(que)
+        fallos_por_seccion[SECCION].append(que)
 
 
 def mx(n):
@@ -220,6 +280,7 @@ for mes, mrr, ch, dw, pe, pct, acum in TABLERO:
           u'el tablero publica %.1f%%' % acum)
 
 # ── 2 · Contra lo que PUBLICAMOS ────────────────────────────────────────────
+SECCION = 2
 print(u'\n  2 · CONTRA `data/grc-zoho.json`, que es lo que sirve la pantalla\n')
 d = json.load(io.open(os.path.join(RAIZ, 'data', 'grc-zoho.json'), encoding='utf-8'))
 serie = {m['mes']: m for m in (d.get('serie') or [])}
@@ -240,7 +301,10 @@ for mes, mrr, ch, dw, pe, pct, acum in TABLERO:
           u'publicado %s · tablero %s' % (mx(m['downgrade']), mx(dw)))
 
 # ── 3 · Contra `GRC_BASE_MRR`, el denominador que usa el módulo Churn ───────
-print(u'\n  3 · CONTRA `GRC_BASE_MRR` de app/churn/grc-reporte.ts\n')
+SECCION = 3
+print(u'\n  3 · CONTRA `GRC_BASE_MRR` de app/churn/grc-reporte.ts')
+print(u'      (calculado de «%s», %s filas, con `mide-base-mrr.py`)\n'
+      % (CORTE_BASE_MRR, format(FILAS_BASE_MRR, ',')))
 import re
 txt = io.open(os.path.join(RAIZ, 'app', 'churn', 'grc-reporte.ts'), encoding='utf-8').read()
 m = re.search(r'export const GRC_BASE_MRR[^=]*=\s*\{([^}]*)\}', txt)
@@ -265,8 +329,58 @@ filas_vigentes = (d.get('meta') or {}).get('filas')
 # FILAS_TRANSCRITAS). Si cualquiera de las dos no coincide, es otro corte.
 mismo_corte = (corte_vigente == CORTE_TRANSCRITO
                and filas_vigentes == FILAS_TRANSCRITAS)
-if fallos and not mismo_corte:
-    print(u'  ESTA COMPROBACIÓN NO APLICA HOY, y por eso no sale con error.')
+# La sección 3 tiene su PROPIO corte: `GRC_BASE_MRR` se recalcula del
+# institucional aunque Facturación se quede atrás, y entonces sí aplica.
+aplica3 = (CORTE_BASE_MRR == CORTE_TRANSCRITO
+           and FILAS_BASE_MRR == FILAS_TRANSCRITAS)
+
+# UN FALLO DE LA SECCIÓN 1 NUNCA SE EXCUSA: no compara contra ningún corte,
+# comprueba que la captura se copió bien. Si falla, me equivoqué tecleando y
+# todo lo de abajo está midiendo contra una referencia inventada.
+reales = list(fallos_por_seccion[1])
+if mismo_corte:
+    reales += fallos_por_seccion[2]
+if aplica3:
+    reales += fallos_por_seccion[3]
+excusados = ((0 if mismo_corte else len(fallos_por_seccion[2]))
+             + (0 if aplica3 else len(fallos_por_seccion[3])))
+
+print(u'  QUÉ SE CONTRASTÓ DE VERDAD, sección por sección:')
+print(u'    1 · la transcripción contra el «Resumen amplio»  — %s'
+      % (u'%d FALLO(S)' % len(fallos_por_seccion[1])
+         if fallos_por_seccion[1] else u'cuadra'))
+print(u'    2 · `data/grc-zoho.json` (Facturación)           — %s'
+      % ((u'%d FALLO(S)' % len(fallos_por_seccion[2])
+          if fallos_por_seccion[2] else u'cuadra') if mismo_corte
+         else u'NO APLICA: sirve «%s» de %s filas, no «%s»'
+              % (corte_vigente,
+                 format(filas_vigentes, ',') if filas_vigentes else u'?',
+                 CORTE_TRANSCRITO)))
+print(u'    3 · `GRC_BASE_MRR` (denominador del Churn)       — %s'
+      % ((u'%d FALLO(S)' % len(fallos_por_seccion[3])
+          if fallos_por_seccion[3] else u'cuadra AL CENTAVO en los %d meses'
+          % len(TABLERO)) if aplica3
+         else u'NO APLICA: calculado de «%s», no de «%s»'
+              % (CORTE_BASE_MRR, CORTE_TRANSCRITO)))
+print(u'')
+
+if reales:
+    print(u'  *** %d comprobación(es) fallan contra el tablero oficial, y esas'
+          % len(reales))
+    print(u'      SÍ son un descuadre real: su sección contrasta contra el mismo')
+    print(u'      corte «%s» que transcribe la captura del %s.'
+          % (CORTE_TRANSCRITO, FECHA_TRANSCRIPCION))
+    if excusados:
+        print(u'      (otras %d quedan fuera: su sección no aplica, ver arriba)'
+              % excusados)
+    print(u'      Mirarlas una por una.')
+    sys.exit(1)
+
+if excusados:
+    print(u'  LAS SECCIONES QUE APLICAN CUADRAN. Lo que queda SIN HACER son las')
+    print(u'  %d comprobación(es) de una sección que contrasta contra otro corte,'
+          % excusados)
+    print(u'  y por eso no sale con error.')
     print(u'')
     print(u'      transcripción copiada del tablero: %s, corte «%s»%s'
           % (FECHA_TRANSCRIPCION, CORTE_TRANSCRITO,
@@ -276,33 +390,31 @@ if fallos and not mismo_corte:
           % (corte_vigente,
              format(filas_vigentes, ',') if filas_vigentes else '?'))
     print(u'')
-    print(u'  Son cortes distintos, así que los %d desajustes de arriba NO' % len(fallos))
-    print(u'  dicen que el repo discrepe de Zoho. Pero HAY DOS MANERAS de que')
-    print(u'  los cortes no coincidan, y confundirlas manda a buscar el archivo')
-    print(u'  equivocado, así que se dice cuál de los dos lados va atrás:')
+    print(u'  Son cortes distintos, así que esos desajustes NO dicen que el repo')
+    print(u'  discrepe de Zoho. Pero HAY DOS MANERAS de que los cortes no')
+    print(u'  coincidan, y confundirlas manda a buscar el archivo equivocado,')
+    print(u'  así que se dice cuál de los dos lados va atrás:')
     print(u'')
-    if FILAS_TRANSCRITAS is None:
-        # LA TRANSCRIPCION VA DELANTE. Llego captura nueva y el corte que
-        # alimentan las secciones 2 y 3 es anterior. Lo que falta NO es una
-        # captura: es RECARGAR el export institucional.
+    if aplica3 or FILAS_TRANSCRITAS is None:
+        # LA CAPTURA VA DELANTE. La transcripcion es nueva y el corte que
+        # alimenta la seccion 2 es anterior. Lo que falta NO es una captura: es
+        # RECARGAR Facturacion con el institucional de esta misma extraccion.
         print(u'  *** VA ATRÁS EL CORTE, NO LA CAPTURA. La transcripción es del')
-        print(u'      %s y el corte que sirve las secciones 2 y 3 es' % FECHA_TRANSCRIPCION)
+        print(u'      %s y `data/grc-zoho.json` todavía sirve' % FECHA_TRANSCRIPCION)
         print(u'      «%s» de %s filas, anterior a ella.'
               % (corte_vigente,
                  format(filas_vigentes, ',') if filas_vigentes else '?'))
         print(u'')
-        print(u'      Lo que hace falta es el EXPORT INSTITUCIONAL de esa misma')
-        print(u'      fecha —el de los CINCO movimientos, con las filas «MRR')
-        print(u'      estable»—, que es el único que regenera')
-        print(u'      `data/grc-zoho.json` (`gen-grc-zoho.py`) y `GRC_BASE_MRR`')
-        print(u'      (`mide-base-mrr.py --ts`). El export FILTRADO del GRC no')
-        print(u'      sirve para ninguno de los dos: sin «MRR estable» la base')
-        print(u'      son migajas.')
+        print(u'      Lo que hace falta es correr `gen-grc-zoho.py` con el EXPORT')
+        print(u'      INSTITUCIONAL de esa misma fecha —el de los CINCO')
+        print(u'      movimientos, con las filas «MRR estable»—. El export')
+        print(u'      FILTRADO del GRC no sirve: sin «MRR estable» la base son')
+        print(u'      migajas y el porcentaje que publicaría es inventado.')
         print(u'')
-        print(u'      Hasta que llegue, estas dos secciones contrastan contra un')
-        print(u'      denominador VIEJO — declarado, no corregido a ojo. Teclear')
-        print(u'      aquí las bases del tablero haría pasar la sección 3 por')
-        print(u'      construcción y dejaría de comprobar nada.')
+        print(u'      Hasta que se corra, Facturación contrasta contra un corte')
+        print(u'      VIEJO — declarado, no corregido a ojo. Teclear aquí las')
+        print(u'      cifras del tablero haría pasar la sección por construcción')
+        print(u'      y dejaría de comprobar nada.')
     else:
         print(u'  *** FALTA UNA CAPTURA NUEVA DEL TABLERO. Hasta que llegue, el')
         print(u'      contraste contra la fuente oficial está SIN HACER — que no')
@@ -327,11 +439,4 @@ if fallos and not mismo_corte:
     print(u'      Y NUNCA se rellena copiando lo que calcula el repo: eso es')
     print(u'      hacer que la prueba le dé la razón al código.')
     sys.exit(0)
-if fallos:
-    print(u'  *** %d comprobación(es) fallan contra el tablero oficial.' % len(fallos))
-    print(u'      La transcripción de arriba es del %s, del MISMO corte «%s»'
-          % (FECHA_TRANSCRIPCION, corte_vigente))
-    print(u'      que sirve la pantalla, así que esto SÍ es un descuadre real')
-    print(u'      entre lo publicado y Zoho. Mirarlo uno por uno.')
-    sys.exit(1)
 print(u'  LO PUBLICADO ES LO QUE DICE EL TABLERO OFICIAL, celda por celda.')

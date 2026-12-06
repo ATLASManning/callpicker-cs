@@ -74,34 +74,46 @@
    Manuel. Coinciden al centavo en los once meses. Si se copiaran uno del otro,
    aquella prueba pasaría por construcción y no probaría nada.
    [[feedback-metricas-derivadas-origen]] */
-/* Recalculada del export institucional del 29 nov 2026 (`GRF (2).xlsx`,
-   40,579 filas = 3,689 por mes × 11) con `mide-base-mrr.py --ts`. Se movieron
-   LOS ONCE meses, los once — no habia pasado—, y en los dos sentidos: ocho
-   bajan (mayo -$79,188.03 es la mayor) y enero, octubre y noviembre suben
-   (+$152,569.79 noviembre, que es el mes vivo llenandose).
+/* Recalculada del export institucional del 6 dic 2026 (`GRF (3).xlsx`, 40,469
+   filas = 3,679 por mes × 11) con `mide-base-mrr.py --ts`.
 
-   LA SEMANA PASADA ESTA CONSTANTE QUEDO VIEJA Y SE DIJO. El corte del 29 nov
-   del modulo AAA llego con el export FILTRADO, que no trae «MRR estable» y
-   por tanto no puede sumar la base; se dejo DECLARADO en el comentario de
-   GRC_RESUMEN_CERRADOS en vez de teclear aqui las cifras de la captura. Hoy
-   llego el institucional y se calcula como toca.
+   SE MOVIERON CUATRO MESES, no los once de la semana pasada, y por +$869.00
+   netos: mayo +$489.00 · junio +$195.00 · julio -$3,252.00 · noviembre
+   +$3,437.00. Una semana con la base casi quieta no es una carga que no
+   entró — el numerador sí se movió, y mucho (-$254,019.64).
+
+   LA SEMANA SE PIDIO SOLO EL MODULO AAA, que come el export FILTRADO, pero
+   ESTA CONSTANTE SE RECALCULA IGUAL: es el DENOMINADOR del porcentaje que ese
+   mismo modulo publica. Numerador nuevo sobre denominador viejo da un
+   porcentaje que no es ninguno de los dos. El institucional de la misma
+   extraccion estaba en Descargas, un minuto despues del filtrado.
 
    Y POR ESO VALE LA COMPROBACION: estos once valores salen del ARCHIVO via
    `mide-base-mrr.py`, y la transcripcion de `verifica-contra-tablero.py` sale
-   de la CAPTURA del tablero. Coinciden al centavo en los once. Si yo hubiera
-   copiado la captura aqui la semana pasada, esa prueba pasaria hoy por
-   construccion y no probaria nada. [[feedback-metricas-derivadas-origen]] */
+   de la CAPTURA del tablero que mando Jose Manuel. Coinciden AL CENTAVO en
+   los once meses, por dos caminos independientes. Si se copiara uno del otro,
+   aquella prueba pasaria por construccion y no probaria nada.
+   [[feedback-metricas-derivadas-origen]] */
 export const GRC_BASE_MRR: Record<string, number> = {
   Enero:      4651828.89,
   Febrero:    4688453.10,
   Marzo:      4713560.29,
   Abril:      4781912.71,
-  Mayo:       4994422.06,
-  Junio:      5037224.93,
-  Julio:      4885211.57,
+  Mayo:       4994911.06,
+  Junio:      5037419.93,
+  Julio:      4881959.57,
   Agosto:     4962547.39,
   Septiembre: 4948554.79,
   Octubre:    4925167.46,
+  Noviembre:  4899253.70,
+}
+
+/** Las bases ANTES del corte del 6 dic 2026. Sólo los CUATRO que se movieron;
+ *  los otros siete quedaron idénticos al centavo. */
+export const GRC_BASE_MRR_ANTES_2026_12_06: Record<string, number> = {
+  Mayo:       4994422.06,
+  Junio:      5037224.93,
+  Julio:      4885211.57,
   Noviembre:  4895816.70,
 }
 
@@ -550,20 +562,47 @@ export const GRC_RESUMEN_CERRADOS = {
      otro archivo— y el pct pasa de 2.16% a 2.18%, el valor que ya estaba
      predicho. Haber dejado la base vieja DECLARADA en vez de teclear la
      captura es lo que permite decir esto: la predicción y la medición venían
-     de dos sitios distintos. */
+     de dos sitios distintos.
+
+     6 dic 2026 — NOVENA, y la más pequeña de las nueve: −$7,043.34 de pérdida
+     contada (−0.7%), de $1,061,017.74 a $1,053,974.40, con el pct bajando de
+     2.18% a 2.17%. Tres partidas y nada más: octubre pierde $2,732.34 de
+     churn (GRUPO 2711 BATERIAS SENDERO) y $4,311.00 de downgrade (TLG $489 se
+     va a noviembre y Corporativo grupo funerario San Jacinto $1,959 y SYCA de
+     julio $2,352 facturaron). OCTAVA corrección a la baja de un mes cerrado.
+
+     QUE SEA PEQUEÑA NO ES QUE LA CARGA NO ENTRARA. El movimiento de la semana
+     está en NOVIEMBRE, que es el mes vivo y no entra aquí: −$246,976.30, de
+     $423,219.49 a $176,243.19. El delta total del corte fue −$254,019.64 y
+     esta constante sólo ve los $7,043.34 que caen en meses cerrados.
+     [[regla-churn-mes-vencido]]
+
+     Y LA BASE SÍ SE PUDO RECALCULAR, al revés que la semana pasada: el corte
+     del AAA volvió a ser el FILTRADO, pero el institucional de la misma
+     extracción (`GRF (3).xlsx`) estaba en Descargas un minuto después, así
+     que `mide-base-mrr.py --ts` lo calculó del archivo. Ene–Oct suman
+     $48,586,315.19, $2,568.00 menos. Coincide AL CENTAVO con la columna «MRR
+     inicio» de la captura del tablero del 6 dic, por dos caminos que no se
+     tocan. */
   hasta:     'Octubre',
-  base:      48588883.19,
-  churn:       690646.62,
-  downgrade:   370371.12,
-  perdida:    1061017.74,
-  pct:               2.18,
+  base:      48586315.19,
+  churn:       687914.28,
+  downgrade:   366060.12,
+  perdida:    1053974.40,
+  pct:               2.17,
 }
 
 /**
  * El fraude / reestructura queda FUERA del Gross Revenue Churn: la pérdida
- * real del periodo enero–**octubre** es $1,495,270.80 —los tres churns más el
+ * real del periodo enero–**octubre** es $1,488,227.46 —los tres churns más el
  * downgrade—, sin los $446,316.11 de fraude-reestructura de los mismos diez
  * meses. Se reporta por separado.
+ *
+ * 6 dic 2026: baja desde $1,495,270.80 (−$7,043.34) y el fraude NO se mueve
+ * ni un centavo. Mismo periodo y misma composición: son las tres partidas de
+ * octubre y julio que facturaron, las mismas que mueven
+ * `GRC_RESUMEN_CERRADOS`. Que el fraude quede quieto es lo que dice que no
+ * hubo reclasificación entre canastas esta semana, al revés que el 29 nov.
  *
  * 29 nov 2026: baja desde $1,655,555.93 (−$160,285.13) y el fraude TAMBIÉN
  * baja, −$11,400.54. Mismo periodo y misma composición: es octubre madurando
