@@ -74,6 +74,63 @@ def mx(n):
     return format(round(float(n), 2), ',.2f')
 
 
+def js_num(n):
+    u"""El numero tal como lo escribe JavaScript: sin ceros finales."""
+    t = ('%.2f' % float(n)).rstrip('0').rstrip('.')
+    return t or '0'
+
+
+def aguja(campo, n):
+    u"""La cifra ATADA A SU CAMPO, como sale del bundle minificado.
+
+    Con frontera POR LOS DOS LADOS: sin la de la izquierda, `xperdida:…`
+    empataba — lo cazó la autoprueba, no yo. La comilla opcional cubre el
+    `"perdida":` de un JSON embebido.
+    """
+    return re.compile(r'(?<![A-Za-z0-9_$])["\']?' + re.escape(campo)
+                      + r'["\']?\s*:\s*' + re.escape(js_num(n))
+                      + r'(?![0-9.])')
+
+
+def autoprueba():
+    u"""Las dos mitades: que encuentre lo que hay y que NO encuentre lo que no."""
+    fallos = []
+    for n, esperado in ((1053974.40, '1053974.4'), (1061017.74, '1061017.74'),
+                        (1053974.00, '1053974'), (0.0, '0'), (0.10, '0.1')):
+        if js_num(n) != esperado:
+            fallos.append(u'js_num(%r) = %s, esperaba %s' % (n, js_num(n), esperado))
+    # POSITIVOS: tal como el bundle los escribe.
+    for texto in ('perdida:1053974.4', 'perdida: 1053974.4,', '{perdida:1053974.4}'):
+        if not aguja('perdida', 1053974.40).search(texto):
+            fallos.append(u'no encontro la aguja en %r' % texto)
+    # NEGATIVOS, que son los que de verdad prueban:
+    casos_no = [
+        ('bruta:1061017.74', 'perdida', 1061017.74,
+         u'otro campo con la misma cifra (el caso real de cuenta-data.ts)'),
+        ('perdida:1053974.45', 'perdida', 1053974.40,
+         u'un numero mas largo que empieza igual'),
+        ('perdida:1053974.40', 'perdida', 1053974.40,
+         u'el formato con cero final, que el bundle NO escribe'),
+        ('xperdida:1053974.4', 'perdida', 1053974.40,
+         u'un campo que TERMINA en el nombre buscado'),
+    ]
+    for texto, campo, n, que in casos_no:
+        if aguja(campo, n).search(texto):
+            # El tercero es el unico que puede «fallar» a proposito: si algun
+            # dia el bundle escribiera el cero final, esto avisa en vez de
+            # pasar callando.
+            fallos.append(u'encontro aguja donde no debia — %s: %r' % (que, texto))
+    print(u'autoprueba: %d casos' % (5 + 3 + len(casos_no)))
+    for f in fallos:
+        print(u'  FALLA  %s' % f)
+    print(u'  %s' % (u'12/12 bien' if not fallos else u'%d FALLOS' % len(fallos)))
+    raise SystemExit(1 if fallos else 0)
+
+
+if '--autoprueba' in sys.argv[1:]:
+    autoprueba()
+
+
 # ── Las anclas, LEIDAS DEL REPO ─────────────────────────────────────────────
 rep = io.open(os.path.join(RAIZ, 'app', 'churn', 'grc-reporte.ts'),
               encoding='utf-8').read()
@@ -203,6 +260,28 @@ if es_login:
         print(u'\n      (sin control negativo: no se pudo leer de git el valor')
         print(u'       anterior de GRC_RESUMEN_CERRADOS.perdida. Eso DEBILITA')
         print(u'       la comprobacion y por eso se dice, no se omite.)')
+    # LA AGUJA VA EN EL FORMATO EN QUE EL BUNDLE LA ESCRIBE, Y CON SU CAMPO.
+    #
+    # Dos fallos que esta sonda tuvo, cazados el 6 dic 2026, y los dos daban
+    # «el build NO lleva el corte nuevo» sobre un build CORRECTO:
+    #
+    # 1. Buscaba `'%.2f' % crudo`, o sea `1053974.40`. JavaScript NO escribe
+    #    el cero final: el chunk dice `1053974.4`. Cualquier corte cuya
+    #    pérdida acabe en cero centavos salía como «NO ESTA». Es el mismo
+    #    vicio que ya costó una sesión en `/churn`: una aguja en otro formato
+    #    que el dato no comprueba nada. [[feedback-verificar-antes-asegurar]]
+    #
+    # 2. El control negativo buscaba el número PELADO en los 300 chunks, y
+    #    $1,061,017.74 seguía ahí — pero en `app/churn/cuenta-data.ts`, como
+    #    `bruta`, que es OTRO módulo y lleva legítimamente el corte anterior.
+    #    Un control negativo que se enciende por un valor ajeno no prueba que
+    #    la constante no se actualizó: prueba que dos módulos comparten cifra.
+    #    Se ata al CAMPO, que es lo que lo hace específico. `--autoprueba`
+    #    corre las dos mitades, con estos dos casos entre los negativos.
+    #    [[feedback-probar-al-reves]]
+    busca = {'nueva': aguja('perdida', crudo)}
+    if viejo:
+        busca['vieja'] = aguja('perdida', float(viejo))
     hay = set()
     for d, _, fs in os.walk(chunks):
         for f in fs:
@@ -213,10 +292,9 @@ if es_login:
                             errors='replace').read()
             except Exception:
                 continue
-            if ('%.2f' % crudo) in t:
-                hay.add('nueva')
-            if viejo and viejo in t:
-                hay.add('vieja')
+            for k, rx in busca.items():
+                if rx.search(t):
+                    hay.add(k)
     print(u'\n      EN EL BUILD COMPILADO (`.next/server`):')
     print(u'        la perdida NUEVA  $%s   %s'
           % (mx(crudo), u'presente' if 'nueva' in hay else u'*** NO ESTA'))

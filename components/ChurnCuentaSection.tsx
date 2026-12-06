@@ -33,7 +33,27 @@ import {
 } from 'lucide-react'
 import CustomSelect from '@/components/CustomSelect'
 import { CHURN_CUENTA_META as M, CUENTAS_CHURN } from '@/app/churn/cuenta-data'
+import { GRC_RESUMEN_CERRADOS } from '@/app/churn/grc-reporte'
 import { tonoSobreClaro } from '@/lib/contraste'
+
+/* ── ESTE MÓDULO SE QUEDA VIEJO SIN QUE NADA FALLE, y hay que verlo ───────
+   `cuenta-data.ts` se regenera desde un INFORME HTML aparte
+   (`gen-churn-cuenta.py`), no desde los dos exports semanales de Zoho. Así
+   que una carga de Churn · GRC AAA actualiza aquella pantalla y ésta se
+   queda en el corte del informe — con otra cifra del MISMO periodo cerrado y
+   del mismo mes vivo, a la vista y sin explicación.
+
+   Pasó el 6 dic 2026: el corte del AAA dejó la pérdida cerrada en
+   $1,053,974.40 y este módulo seguía publicando $1,061,017.74.
+
+   NO SE ARREGLA TECLEANDO LA CIFRA AQUÍ: `cuenta-data.ts` es generado y la
+   próxima corrida lo borraría. Se COMPARA contra `GRC_RESUMEN_CERRADOS`, que
+   `verifica-resumen-cerrados.py` recalcula en cada carga, y el aviso
+   DESAPARECE SOLO en cuanto los dos coinciden. Un rótulo que no se sabe
+   retirar tapa a su fuente para siempre.
+   [[feedback-verificar-antes-asegurar]] · [[churn-nivel-cuenta]] */
+const DESFASE_CERRADO = Math.round(
+  (M.cerrado.bruta - GRC_RESUMEN_CERRADOS.perdida) * 100) / 100
 
 /* ── Paleta ──────────────────────────────────────────────────────────────
    Los vivos rellenan barras, puntos y bordes. Como LETRA no sirven sobre
@@ -278,6 +298,36 @@ export default function ChurnCuentaSection() {
               </a>
             </div>
           </div>
+          {DESFASE_CERRADO !== 0 && (
+            <div className="px-4 pb-3">
+              <Aviso titulo="Este módulo NO sirve el corte más reciente del churn">
+                <p>
+                  Las cifras de abajo vienen del informe «{M.informe}», con corte al{' '}
+                  {M.corte}. Desde entonces se cargó un corte nuevo en{' '}
+                  <strong>Churn · GRC AAA 2026</strong>, y el mismo periodo cerrado
+                  ({M.periodoCerrado}) ya no vale lo mismo:{' '}
+                  <strong>${M.cerrado.bruta.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</strong>{' '}
+                  aquí contra{' '}
+                  <strong>${GRC_RESUMEN_CERRADOS.perdida.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</strong>{' '}
+                  allá — {DESFASE_CERRADO > 0 ? '$' + DESFASE_CERRADO.toLocaleString('es-MX', { minimumFractionDigits: 2 }) + ' de más' : '$' + Math.abs(DESFASE_CERRADO).toLocaleString('es-MX', { minimumFractionDigits: 2 }) + ' de menos'}.
+                </p>
+                <p>
+                  <strong>La cifra vigente es la de Churn · GRC AAA 2026.</strong> Lo
+                  de aquí no está mal medido: está medido sobre un corte anterior, y
+                  en esta fuente lo que entra entre un corte y otro es cobranza sobre
+                  líneas marcadas como perdidas. El mes en tránsito ({M.mesEnTransito})
+                  se mueve todavía más que el cerrado.
+                </p>
+                <p>
+                  Lo que este módulo aporta y el otro no —el reparto por cuenta, el
+                  cruce con la cartera y las tres lecturas del acumulado— sigue
+                  valiendo. Para refrescarlo hace falta un informe «GRC por
+                  clasificación» nuevo; no sale de los exports semanales. Este aviso
+                  se retira solo cuando las dos cifras coincidan.
+                </p>
+              </Aviso>
+            </div>
+          )}
           <div className="px-4 pb-3 flex flex-wrap gap-1.5">
             {SUBS.map(s => (
               <button key={s.id} onClick={() => setSub(s.id)}
