@@ -88,7 +88,14 @@ FECHA_TRANSCRIPCION = '6 dic 2026'
 # guion habria declarado «no aplica» las TRES secciones y habria tapado una
 # seccion 3 que si se hizo y cuadra al centavo en los once meses. Ver el
 # bloque `fallos_por_seccion` mas abajo.
-CORTE_TRANSCRITO = 'GRF (3).xlsx'
+#
+# EL NOMBRE QUE VA AQUI ES EL QUE EL GENERADOR GUARDA, no el que trae el
+# navegador. El institucional del 6 dic se descargo como `GRF (3).xlsx` y se
+# archivo en `D:/Archivos/` como `GRF.2026-12-06.xlsx`, que es el basename que
+# `meta.origen` acabo declarando. Archivar con FECHA en vez de con el ` (n)`
+# del navegador es lo que hace que dos cortes no puedan rotularse igual —el
+# problema que obligo a inventar `FILAS_TRANSCRITAS`—, asi que se mantiene.
+CORTE_TRANSCRITO = 'GRF.2026-12-06.xlsx'
 
 # EL NOMBRE NO BASTA PARA IDENTIFICAR UN CORTE, y lo descubri el 22 nov 2026.
 # El corte del 16 nov y el del 22 nov son archivos DISTINTOS —se descargan como
@@ -110,7 +117,7 @@ FILAS_TRANSCRITAS = 3679
 # aplica y se dice. Se escriben a mano, pero no fabrican ningun resultado: la
 # seccion 3 compara cifras CALCULADAS del archivo contra cifras COPIADAS de la
 # captura, y una seña mal puesta solo etiqueta mal, nunca hace pasar un fallo.
-CORTE_BASE_MRR = 'GRF (3).xlsx'
+CORTE_BASE_MRR = 'GRF.2026-12-06.xlsx'
 FILAS_BASE_MRR = 3679
 
 # ── TRANSCRIPCION DEL TABLERO (6 dic 2026) ──────────────────────────────────

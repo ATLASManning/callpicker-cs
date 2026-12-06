@@ -366,16 +366,53 @@ PUB_ANTES_2026_11_29 = {
 # una se copiara de la otra: el contraste completo lo corre
 # `verifica-contra-tablero.py`, que con este corte vuelve a APLICAR y pasa en
 # sus tres secciones. [[feedback-metricas-derivadas-origen]]
+#
+# ── 6 DIC 2026 · `GRF.2026-12-06.xlsx` ───────────────────────────────────────
+# 40,469 filas = 3,679 por mes x 11 (eran 3,689: -10 clientes). Se movieron
+# CINCO meses y SOLO cinco —mayo, junio, julio, octubre y noviembre—, al reves
+# de la semana pasada que movio los once.
+#
+#   · Mayo     base y churn +$489.00 (DINERIA)
+#   · Junio    base +$195.00, churn y downgrade quietos
+#   · Julio    base -$3,252.00 y downgrade -$2,352.00 (SYCA)
+#   · Octubre  churn $102,812.84 -> $99,591.50 y downgrade -$1,959.00.
+#     OCTAVA vez que un mes ya cerrado se corrige a la baja, y la mas pequena
+#     de las ocho: -$5,180.34.
+#
+# NO ES MONOTONO, otra vez: mayo SUBE de churn y noviembre SUBE $8,251.92 de
+# downgrade mientras pierde $255,228.22 de churn.
+#
+# El delta quedo EXPLICADO con `concilia-grc-zoho.py` ANTES de tocar esta
+# tabla: CIERRA al centavo, -$185,569.52 = 68 lineas que facturaron
+# (-$172,933.24) + 4 de monto (-$13,125.28) + 1 que paso a perdida (+$489.00).
+#
+# CUATRO CLIENTES DESAPARECIERON del export —M LACS GRUP, Bebiendo, Alterra -
+# Terra Park y GWEP (Cumbres Herradura)—, los CUATRO con perdida $0.00. Queda
+# medido y fechado, no escalado: las fuentes son un snapshot semanal.
+# [[feedback-fuentes-semanales-snapshot]]
+#
+# Y LO QUE HACE FUERTE A ESTA TABLA HOY SON TRES ORIGENES, no dos: la captura
+# del tablero del 6 dic, esta serie que el generador calcula del institucional,
+# y el export FILTRADO del AAA cargado por la manana, que reproduce las once
+# perdidas al centavo. Tres extracciones, el mismo centavo.
 PUB = {
        'Enero': (4651828.89, 74083.11, 20848.01),
        'Febrero': (4688453.10, 65589.19, 34218.75),
        'Marzo': (4713560.29, 83704.00, 26714.47),
        'Abril': (4781912.71, 57056.06, 25917.59),
+       'Mayo': (4994911.06, 35777.00, 21753.49),
+       'Junio': (5037419.93, 86516.31, 77891.80),
+       'Julio': (4881959.57, 67262.15, 23518.50),
+       'Agosto': (4962547.39, 49084.00, 43033.82),
+       'Septiembre': (4948554.79, 69250.96, 53799.34),
+       'Octubre': (4925167.46, 99591.50, 38364.35)}
+
+# Lo anterior, para que el cambio sea auditable. Solo los CINCO que se movieron
+# (noviembre no esta en PUB: es el mes vivo).
+PUB_ANTES_2026_12_06 = {
        'Mayo': (4994422.06, 35288.00, 21753.49),
        'Junio': (5037224.93, 86516.31, 77891.80),
        'Julio': (4885211.57, 67262.15, 25870.50),
-       'Agosto': (4962547.39, 49084.00, 43033.82),
-       'Septiembre': (4948554.79, 69250.96, 53799.34),
        'Octubre': (4925167.46, 102812.84, 40323.35)}
 for m in SER:
     p = PUB.get(m['mes'])
