@@ -83,6 +83,36 @@ def exige(ok, que, detalle=''):
         fallos.append(que)
 
 
+def desempata(cab):
+    u"""Encabezados únicos, como los desempata SheetJS: `X`, `X_1`, `X_2`…
+
+       LA HOJA TIENE DOS COLUMNAS LLAMADAS IGUAL, Y NO SON LO MISMO.
+       Medido el 6 dic 2026: «Apertura Ticket» está en la posición 6 con la
+       FECHA (`2026-11-26`) y otra vez en la 13 con el NOMBRE DEL MES
+       («November»); «Cierre Ticket» igual, fecha en la 26 y mes en la 27. Son
+       2,853 y 2,775 filas en las que las dos difieren.
+
+       Construir el dict con `{nombre: valor}` se queda con la ÚLTIMA, o sea
+       con el mes, y tira la fecha. Y `/api/activaciones/detalle` lee justo esas
+       dos columnas — pero por SheetJS, que renombra la segunda a
+       `Apertura Ticket_1`, así que el módulo recibe la FECHA. O sea que el
+       comparador y la pantalla no estaban mirando la misma celda: el diff
+       reportaba los cambios del mes y los de la fecha no existían para él.
+
+       Un espejo tecleado a mano deja de ser espejo; aquí era peor, porque no
+       fallaba: contestaba de menos. Ver [[feedback-verificar-antes-asegurar]].
+    """
+    vistos, out = {}, []
+    for c in cab:
+        if c in vistos:
+            vistos[c] += 1
+            out.append(u'%s_%d' % (c, vistos[c]))
+        else:
+            vistos[c] = 0
+            out.append(c)
+    return out
+
+
 def lee(ruta):
     """(encabezados, filas como dicts). `data_only` para traer el VALOR de las
        fórmulas y no su texto; sin eso una columna calculada llega como
@@ -92,7 +122,8 @@ def lee(ruta):
         return None, None, wb.sheetnames
     ws = wb[HOJA]
     it = ws.iter_rows(values_only=True)
-    cab = [str(c).strip() if c is not None else '' for c in next(it)]
+    crudo = [str(c).strip() if c is not None else '' for c in next(it)]
+    cab = desempata(crudo)
     filas = []
     for r in it:
         if all(v is None or str(v).strip() == '' for v in r):
@@ -330,8 +361,82 @@ for _, _, difs in cambios:
         porCampo[c] = porCampo.get(c, 0) + 1
 for c, n in sorted(porCampo.items(), key=lambda kv: -kv[1])[:10]:
     print(u'        %-28s %4d' % (c[:28], n))
-for k, nom, difs in cambios[:6]:
-    print(u'        %-10s %-26s %s' % (k, nom, ', '.join(difs)[:60]))
+
+
+# ── UN RELOJ NO ES UNA EDICIÓN ──────────────────────────────────────────────
+#
+# El corte del 6 dic 2026 trajo 84 IDs «con algún campo distinto» y CERO
+# activaciones nuevas. 84 de esos cambios eran «Días Transcurridos», que la
+# hoja calcula contra la fecha de hoy: para un registro abierto, ese número
+# sube solo cada día que pasa. No es nadie corrigiendo nada.
+#
+# Importa porque este bloque listaba SEIS IDs y punto, elegidos por orden de
+# clave. Con 84 filas de reloj delante, los 7 cambios de «Vendedor» y los 7 de
+# «Estatus» —que sí son alguien arreglando la hoja, y es justo lo que hay que
+# revisar y lo que va en el aviso a dirección— no aparecían en pantalla.
+#
+# El reloj no se reconoce por el NOMBRE de la columna: se MIDE. Una columna se
+# comporta como reloj si todos sus cambios son numéricos y el salto es EL MISMO
+# en todos y hacia arriba — los días que pasaron entre los dos archivos. El día
+# que una de esas celdas se edite a mano, el salto deja de ser único y la
+# columna vuelve sola a la lista de ediciones. Nada queda fuera en silencio.
+def num(x):
+    try:
+        return float(str(x).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+porCampoPares = {}
+for k, nom, difs in cambios:
+    for c in difs:
+        porCampoPares.setdefault(c, []).append(
+            (k, nom, idx_v[k][0].get(c), idx_n[k][0].get(c)))
+
+# Se mide el salto de CADA fila, no «todas iguales o nada». Un contador puede
+# llevar 83 filas corriendo los mismos 7 dias y UNA tocada a mano: esa una es
+# justo la que hay que ver, y la regla todo-o-nada la enterraba junto con las
+# otras 83. Asi que el salto dominante se declara reloj y las excepciones se
+# quedan en la lista de ediciones, nombradas.
+relojes, ediciones = {}, {}
+for c, pares in porCampoPares.items():
+    saltos = {}
+    for p in pares:
+        na, nb = num(p[2]), num(p[3])
+        saltos.setdefault((nb - na) if (na is not None and nb is not None)
+                          else None, []).append(p)
+    dom = max(saltos, key=lambda k: len(saltos[k]))
+    # Reloj: el salto dominante es un numero positivo y se lleva la mayoria.
+    if dom is not None and dom > 0 and len(saltos[dom]) > len(pares) / 2.0:
+        relojes[c] = (dom, saltos[dom])
+        resto = [p for k, v in saltos.items() if k != dom for p in v]
+        if resto:
+            ediciones[c + u' (fuera del contador)'] = resto
+    else:
+        ediciones[c] = pares
+
+if relojes:
+    print()
+    for c, (d, pares) in sorted(relojes.items(), key=lambda kv: -len(kv[1][1])):
+        print(u'      CONTADOR · «%s» subió %+d en %d fila(s): es el reloj de '
+              u'la hoja corriendo, no una edición.' % (c, int(d), len(pares)))
+
+if ediciones:
+    tot = sum(len(v) for v in ediciones.values())
+    print()
+    print(u'      EDICIONES DE VERDAD · %d cambio(s) en %d columna(s). Esto es '
+          u'alguien tocando la hoja, y es lo que hay que revisar:'
+          % (tot, len(ediciones)))
+    for c, pares in sorted(ediciones.items(), key=lambda kv: -len(kv[1])):
+        print(u'        %s  (%d)' % (c, len(pares)))
+        for k, nom, a, b in pares[:8]:
+            def vis(x):
+                s = u'(vacío)' if x is None or str(x).strip() == '' else str(x)
+                return s[:30]
+            print(u'            %-10s %-26s %-30s → %s'
+                  % (k, nom[:26], vis(a), vis(b)))
+        if len(pares) > 8:
+            print(u'            ... y %d más en esta columna' % (len(pares) - 8))
 
 
 # ── 4 · la calidad, en LOS DOS ───────────────────────────────────────────
