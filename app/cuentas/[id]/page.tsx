@@ -24,6 +24,9 @@ import { bloqueoComercialDeCuenta } from '@/lib/elegibilidad'
 import EstadoCuentaBadge from '@/components/EstadoCuentaBadge'
 import CuentaBloqueoBanner from '@/components/CuentaBloqueoBanner'
 import CuentaVeredicto from '@/components/CuentaVeredicto'
+import CuentaComunicaciones from '@/components/CuentaComunicaciones'
+import { barridoCacheado, comunicacionesDe } from '@/lib/comunicaciones-barrido'
+import { llegoAlCliente } from '@/lib/contacto-cuenta'
 import { CompromisosDeCuenta } from '@/components/CompromisosSla'
 import { veredictosDeCartera } from '@/lib/alertas-estado'
 import { tonoSobreClaro, tonoSobrePagina, pastillaClara, rellenoParaTextoClaro } from '@/lib/contraste'
@@ -211,6 +214,40 @@ export default async function CuentaDetailPage({ params }: Props) {
      índice fijo mostraría el veredicto de OTRA cuenta en esta ficha, que es la
      peor forma de equivocarse aquí. */
   const veredictoCuenta = veredictoRes?.cuentas.find(c => c.cuentaId === cuentaUUID) ?? null
+
+  /* ── EL REGISTRO DE COMUNICACIONES DE TODO CALLPICKER ────────────────────
+   *
+   * Corte del 9 dic 2026, leído del repositorio: ni una consulta más. La
+   * ficha es un componente de SERVIDOR, así que el concentrador se importa
+   * directo en vez de pasar por una ruta.
+   *
+   * `ultimoContactoKam` se calcula AQUÍ con `llegoAlCliente`, que es el mismo
+   * filtro que usa el motor de alertas, y sobre los `seguimientos` que esta
+   * página YA cargó. Las dos alternativas —`ultimoContactoPorCuenta` y
+   * `ultimoContactoEfectivoPorCuenta`— leen la tabla ENTERA para responder
+   * por una cuenta, y esta ficha no necesita las otras 2,779.
+   *
+   * Se pasa para CONTRASTAR, no para pisarlo: la alerta mide la mesa KAM y
+   * eso sigue siendo verdad. Lo que el panel añade es si otra área de
+   * Callpicker habló después. */
+  const ultimoContactoKam = seguimientos
+    .filter(s => llegoAlCliente(s))
+    .map(s => String(s.fecha ?? '').slice(0, 10))
+    .filter(Boolean)
+    .sort()
+    .pop() ?? null
+
+  const comunicaciones = (() => {
+    try {
+      const b = barridoCacheado()
+      return { corte: b.cortadoEn, medicion: comunicacionesDe(b, cuenta.cid) }
+    } catch (e) {
+      /* El corte NO puede tumbar la ficha, igual que el motor de alertas.
+         Y tampoco se dibuja un panel inventado: se dibuja el motivo. */
+      console.warn('[CuentaComunicaciones] no se pudo leer el corte:', e)
+      return null
+    }
+  })()
 
   /* ── QUÉ LE HIZO A ESTAS ALERTAS LO QUE EL EQUIPO CAPTURÓ ────────────────
      Va DESPUÉS y no dentro del `Promise.all` porque necesita las alertas que
@@ -466,6 +503,27 @@ export default async function CuentaDetailPage({ params }: Props) {
             movimiento={movimiento}
             fuentes={veredictoCuenta.datos.fuentes}
             verTodas={`/alertas${cuenta.asesor ? `?asesor=${encodeURIComponent(cuenta.asesor)}` : ''}`}
+          />
+        </div>
+      )}
+
+      {/* ══ CON QUIÉN HABLÓ CALLPICKER, NO SÓLO LA MESA ══════════════════════
+          Justo debajo del veredicto y antes de los paneles de detalle, porque
+          responde lo que hay que saber ANTES de descolgar: el veredicto dice
+          «lleva 91 días sin contacto» —y es verdad de la mesa KAM— y esto dice
+          si Soporte, Ventas o Facturación hablaron con el cliente después.
+          Medido en LINEACEL: la alerta dice 2026-09-08 y Callpicker le escribió
+          el 2026-11-03.
+
+          SECCIÓN FIJA: se pinta aunque no haya dato, y entonces dice por qué.
+          [[feedback-cero-sin-medicion]] */}
+      {comunicaciones && (
+        <div className="mx-6 mt-4">
+          <CuentaComunicaciones
+            medicion={comunicaciones.medicion}
+            cid={cuenta.cid ? String(cuenta.cid) : null}
+            cortadoEn={comunicaciones.corte}
+            ultimoContactoKam={ultimoContactoKam}
           />
         </div>
       )}

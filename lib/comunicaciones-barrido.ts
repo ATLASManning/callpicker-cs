@@ -112,6 +112,18 @@ export interface ComunicacionesCuenta {
   /** Sólo los de clase `real`. Es lo que una mesa puede trabajar. */
   ticketsReales: TicketAbierto[]
   /**
+   * Cuántas comunicaciones por canal —«Correo», «WhatsApp», «Llamada»…—.
+   *
+   * VA COMO `Medicion` Y NO COMO OBJETO A SECAS porque sólo se capturó en el
+   * PRIMER lote: 17 cuentas de 221. Si viajara como `{}` cuando falta, la
+   * ficha pintaría «0 llamadas» en 204 cuentas y eso diría que el cliente no
+   * llama, cuando lo que pasa es que ese día no se anotó el desglose.
+   * [[feedback-cero-sin-medicion]]
+   */
+  porCanal: Medicion<Record<string, number>>
+  /** Lo mismo por mes («2026-11»: 2). Misma cobertura y mismo motivo. */
+  porMes: Medicion<Record<string, number>>
+  /**
    * CIDs distintos que el conector resuelve a ESTA MISMA ficha. Tres devuelven
    * «Zebra Digital Marketing» con los mismos cinco tickets, y tres devuelven
    * «Bliss crédito libre». Quien sume tickets sin mirar esto cuenta el mismo
@@ -182,10 +194,18 @@ type FilaLote = {
   ultima?: string | null
   titulo_zoho?: string | null
   abiertos?: Array<[string, string, string, string]> | null
+  tipos?: Record<string, number> | null
+  meses?: Record<string, number> | null
   nd?: boolean
   login?: boolean
   nota?: string
 }
+
+/** El desglose sólo se anotó en el primer lote. Donde falta se dice por qué. */
+const SIN_DESGLOSE =
+  'El desglose no se capturó para esta cuenta: en el barrido del 9 dic 2026 '
+  + 'sólo se anotó en el primer lote, 17 de 221 cuentas. No es que no haya '
+  + 'comunicaciones de esos canales: es que ese día no se desglosó.'
 
 /**
  * Carga el corte. Lee de `data/`, que es parte del repositorio: este dato ya
@@ -260,6 +280,12 @@ export function cargarBarrido(raiz = process.cwd()): BarridoComunicaciones {
         diasDesdeUltima: dias(f.ultima ?? null, CORTE),
         tickets,
         ticketsReales: tickets.filter(t => t.clase === 'real'),
+        porCanal: f.tipos && Object.keys(f.tipos).length
+          ? { medible: true, motivo: null, valor: f.tipos }
+          : { medible: false, motivo: SIN_DESGLOSE, valor: null },
+        porMes: f.meses && Object.keys(f.meses).length
+          ? { medible: true, motivo: null, valor: f.meses }
+          : { medible: false, motivo: SIN_DESGLOSE, valor: null },
         cidsColapsados: colapsados,
       },
     })
