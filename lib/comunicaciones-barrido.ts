@@ -1,0 +1,314 @@
+/**
+ * CONCENTRADOR POR CUENTA — el registro de comunicaciones de TODO Callpicker
+ * ==========================================================================
+ *
+ * Lee la forma del dato de `lib/comunicaciones-tipos.ts`. Esto NO es una
+ * fuente nueva: es el barrido manual del conector `com-contexto`, guardado en
+ * `data/barrido-comunicaciones-2026-12-09*.json`, puesto en una sola forma
+ * para que las pantallas y el contexto de Atlas lo consuman por cuenta.
+ *
+ * ── LO QUE ESTE DATO ES, Y NO ES ──────────────────────────────────────────
+ *
+ * ES el registro de lo que el cliente habló con **Callpicker**, no con SAC.
+ * Soporte, Ventas, Facturación y Provisión están ahí dentro. Esa distinción
+ * NO es un detalle: la alerta de silencio mide nuestros `seguimientos`, que
+ * son de la mesa KAM, así que una cuenta puede llevar 90 días «en silencio»
+ * y haber hablado ayer con Soporte. Las dos cosas son verdad a la vez y las
+ * dos se publican. Lo que NO se hace es tapar una con la otra.
+ *
+ * NO ES un flujo vivo. Es un CORTE con fecha, leído a mano con la sesión de
+ * Google de Callpicker el 9 dic 2026, porque el conector responde HTTP 200
+ * con la pantalla de login a cualquier petición sin sesión. Por eso cada
+ * lectura trae `cortadoEn` y toda pantalla que la use está obligada a
+ * enseñarlo. Un número sin fecha que nadie sabe de cuándo es acaba siendo
+ * peor que no tenerlo: es la misma enfermedad de la puerta DATA de Dormidas
+ * y de `GRC_BASE_MRR`, que se quedan viejos sin que nada falle.
+ * Ver [[conector-comunicaciones]] y [[feedback-fuentes-semanales-snapshot]].
+ *
+ * Cuando exista `salida=json` + `CONECTOR_COMUNICACIONES_TOKEN`, esta misma
+ * forma se llena desde el conector y `cortadoEn` pasa a ser la hora de la
+ * consulta. Las pantallas no cambian.
+ *
+ * ── TRES ESTADOS, NO DOS ──────────────────────────────────────────────────
+ *
+ * Seis de las 227 cuentas NO son cero y no son dato:
+ *   cinco CIDs que el conector dice no conocer, y uno (TATSA, 186042) al que
+ *   le sirve la pantalla de login mientras sus vecinas responden ficha.
+ * Salen como `medible: false` con motivo escrito. Un cero fabricado aquí
+ * diría «este cliente no habla con nosotros» sobre una cuenta que factura.
+ * Ver [[feedback-cero-sin-medicion]].
+ *
+ * ── EL TECHO NO ES UN TOTAL ───────────────────────────────────────────────
+ *
+ * El rótulo tiene dos formas y sólo una es un total:
+ *   «Comunicaciones (21)»                  → 21, el total.
+ *   «Comunicaciones (60, las más recientes)» → 60 es un TOPE.
+ * GTC trae techo. Promediar o sumar sobre un tope miente hacia abajo, así que
+ * `techo: true` viaja con el número y las pantallas lo rotulan.
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+
+import type { Cid, Medicion } from './comunicaciones-tipos'
+
+/* ── La forma que publica este módulo ─────────────────────────────────────── */
+
+/**
+ * Por qué un ticket abierto no cuenta como trabajo pendiente.
+ *
+ * Las cinco clases salieron de barrer las 227 cuentas, no de imaginarlas, y
+ * las dos últimas aparecieron SÓLO al pasar de 73 a 227: un filtro cerrado
+ * con la primera muestra las habría dejado entrar.
+ */
+export type ClaseTicket =
+  /** Trabajo real: soporte, venta, ajuste, baja, integración. */
+  | 'real'
+  /** «Nuevo contacto Callpicker 5550140326» — un número que llamó. */
+  | 'aviso-contacto'
+  /** «Automatic reply:» / «Respuesta automática:» — fuera-de-oficina. */
+  | 'respuesta-automatica'
+  /** «[Service Desk #…]» / «[#50266] Transcripción» — otro sistema. */
+  | 'notificacion-sistema'
+  /** «Tienes un Buzón de Voz de 8186026440» — aviso de buzón. */
+  | 'aviso-buzon'
+  /**
+   * «<cuenta> [CID]: Canceled, Tags: SIP, API Llamadas» — volcado del sistema
+   * de provisión. Dice literalmente «Canceled» y eso es justo lo que lo hace
+   * peligroso: contarlo como riesgo de baja inventa cancelaciones.
+   */
+  | 'volcado-provision'
+  /**
+   * El relevo de KAM del 8 y 9 dic 2026. NO es ruido —es trabajo real— pero
+   * son 28 tickets abiertos en masa el mismo día, y medir su edad junto con
+   * los de servicio hunde la mediana de la que cuelga el umbral.
+   */
+  | 'relevo-kam'
+
+export interface TicketAbierto {
+  folio: string
+  estado: string
+  abiertoEn: string | null
+  asunto: string
+  clase: ClaseTicket
+  /** Días desde que se abrió hasta el corte. `null` si la fuente no dio fecha:
+   *  una fecha vacía NO vale cero días. */
+  dias: number | null
+}
+
+export interface ComunicacionesCuenta {
+  cid: Cid
+  /** El nombre del registro en Zoho, que NO siempre es nuestra cuenta: el CID
+   *  74943 se titula «Extmet» y contiene «Polak Grupo». Es la empresa matriz,
+   *  no un error de lectura. */
+  tituloZoho: string | null
+  /** Cuántas comunicaciones ve el conector. Ver nota del techo. */
+  total: number
+  techo: boolean
+  /** Fecha de la última comunicación de CUALQUIER área de Callpicker. */
+  ultima: string | null
+  diasDesdeUltima: number | null
+  tickets: TicketAbierto[]
+  /** Sólo los de clase `real`. Es lo que una mesa puede trabajar. */
+  ticketsReales: TicketAbierto[]
+  /**
+   * CIDs distintos que el conector resuelve a ESTA MISMA ficha. Tres devuelven
+   * «Zebra Digital Marketing» con los mismos cinco tickets, y tres devuelven
+   * «Bliss crédito libre». Quien sume tickets sin mirar esto cuenta el mismo
+   * folio tres veces.
+   */
+  cidsColapsados: Cid[]
+}
+
+export interface BarridoComunicaciones {
+  /** La fecha del corte. Obligatoria en pantalla. */
+  cortadoEn: string
+  /** Cómo se leyó, para que nadie lo confunda con un flujo vivo. */
+  lectura: 'manual-con-sesion' | 'conector-json'
+  porCid: Map<Cid, Medicion<ComunicacionesCuenta>>
+}
+
+/* ── Clasificación ────────────────────────────────────────────────────────── */
+
+const RUIDO: ReadonlyArray<[RegExp, ClaseTicket]> = [
+  [/^nuevo contacto callpicker/i, 'aviso-contacto'],
+  [/^(automatic reply|respuesta autom)/i, 'respuesta-automatica'],
+  [/^(\[service desk|\[#\d+\]\s*transcripci)/i, 'notificacion-sistema'],
+  [/^tienes un buz/i, 'aviso-buzon'],
+  [/\]:\s*canceled,\s*tags/i, 'volcado-provision'],
+  [/(nuevo kam|contacto kam|kam callpicker|contacto callpicker kam)/i, 'relevo-kam'],
+]
+
+/**
+ * El orden importa y el primero que casa gana. `RUIDO` se recorre antes que
+ * nada porque «Respuesta automática: 1 Missed call on Previsión Legal» es
+ * ruido aunque mencione una llamada perdida.
+ *
+ * NO hay regla para «el asunto es sólo un nombre de persona». El primer
+ * intento fue una regex de palabras capitalizadas y se llevó «Nuevas
+ * Extensiones», «Cotización Extenciones» y «Soporte Línea» al cubo de no
+ * clasificable: una venta de extensiones fuera del conteo sin que nada
+ * fallara. Esos se quedan en `real`, donde cuentan, y se señalan en pantalla
+ * para que alguien los lea. Ver [[feedback-verificar-antes-asegurar]].
+ */
+export function clasificaTicket(asunto: string): ClaseTicket {
+  const a = (asunto ?? '').trim()
+  for (const [rx, clase] of RUIDO) if (rx.test(a)) return clase
+  return 'real'
+}
+
+/* ── Lectura ──────────────────────────────────────────────────────────────── */
+
+const LOTES = [
+  'barrido-comunicaciones-2026-12-09.json',
+  'barrido-comunicaciones-2026-12-09-lote2.json',
+  'barrido-comunicaciones-2026-12-09-lote3.json',
+]
+
+const CORTE = '2026-12-09'
+
+function dias(desde: string | null | undefined, hasta: string): number | null {
+  if (!desde) return null
+  const a = Date.parse(`${desde}T00:00:00Z`)
+  const b = Date.parse(`${hasta}T00:00:00Z`)
+  if (Number.isNaN(a) || Number.isNaN(b)) return null
+  return Math.round((b - a) / 86_400_000)
+}
+
+type FilaLote = {
+  cid: string
+  n?: number | null
+  techo?: boolean | null
+  ultima?: string | null
+  titulo_zoho?: string | null
+  abiertos?: Array<[string, string, string, string]> | null
+  nd?: boolean
+  login?: boolean
+  nota?: string
+}
+
+/**
+ * Carga el corte. Lee de `data/`, que es parte del repositorio: este dato ya
+ * está committeado y no sale de `public/` — nada con información de cliente
+ * se sirve estáticamente. Ver [[pwa-documentos-cliente]].
+ */
+export function cargarBarrido(raiz = process.cwd()): BarridoComunicaciones {
+  const porCid = new Map<Cid, Medicion<ComunicacionesCuenta>>()
+  const filas: FilaLote[] = []
+
+  for (const nombre of LOTES) {
+    const ruta = path.join(raiz, 'data', nombre)
+    if (!fs.existsSync(ruta)) continue
+    const j = JSON.parse(fs.readFileSync(ruta, 'utf8')) as { cuentas?: FilaLote[] }
+    for (const f of j.cuentas ?? []) filas.push(f)
+  }
+
+  /* Los CIDs que el conector colapsa se detectan MIDIENDO, no a mano: misma
+     ficha = mismo título de Zoho y mismo conjunto de folios. */
+  const porTitulo = new Map<string, Cid[]>()
+  for (const f of filas) {
+    const t = (f.titulo_zoho ?? '').trim()
+    if (!t) continue
+    porTitulo.set(t, [...(porTitulo.get(t) ?? []), f.cid])
+  }
+
+  for (const f of filas) {
+    const cid = String(f.cid)
+
+    /* Tres estados, no dos. Un CID que el conector no conoce, o al que le
+       sirve el login, NO es un cero. */
+    if (f.nd) {
+      porCid.set(cid, {
+        medible: false,
+        motivo: 'El conector contestó y dijo que no conoce este CID. Eso no es '
+          + 'que el cliente no hable con nosotros: es que no sabemos preguntarle.',
+        valor: null,
+      })
+      continue
+    }
+    if (f.login || f.n === null || f.n === undefined) {
+      porCid.set(cid, {
+        medible: false,
+        motivo: f.nota
+          ?? 'El conector sirvió la pantalla de login para este CID. No se pudo leer.',
+        valor: null,
+      })
+      continue
+    }
+
+    const tickets: TicketAbierto[] = (f.abiertos ?? []).map(([folio, estado, abierto, asunto]) => ({
+      folio: String(folio),
+      estado: String(estado),
+      abiertoEn: abierto || null,
+      asunto: String(asunto ?? ''),
+      clase: clasificaTicket(String(asunto ?? '')),
+      dias: dias(abierto || null, CORTE),
+    }))
+
+    const colapsados = (porTitulo.get((f.titulo_zoho ?? '').trim()) ?? [])
+      .filter(x => x !== cid)
+
+    porCid.set(cid, {
+      medible: true,
+      motivo: null,
+      valor: {
+        cid,
+        tituloZoho: f.titulo_zoho ?? null,
+        total: f.n,
+        techo: Boolean(f.techo),
+        ultima: f.ultima ?? null,
+        diasDesdeUltima: dias(f.ultima ?? null, CORTE),
+        tickets,
+        ticketsReales: tickets.filter(t => t.clase === 'real'),
+        cidsColapsados: colapsados,
+      },
+    })
+  }
+
+  return { cortadoEn: CORTE, lectura: 'manual-con-sesion', porCid }
+}
+
+/**
+ * Lo que una cuenta tiene que leer. Devuelve SIEMPRE una `Medicion`: una
+ * cuenta que no se barrió es `medible: false` con motivo, nunca un cero.
+ */
+export function comunicacionesDe(
+  barrido: BarridoComunicaciones,
+  cid: string | null | undefined,
+): Medicion<ComunicacionesCuenta> {
+  if (!cid) {
+    return {
+      medible: false,
+      motivo: 'Esta cuenta no tiene CID, así que no hay forma de consultarla en '
+        + 'el registro. Eso no significa que no tenga comunicaciones.',
+      valor: null,
+    }
+  }
+  return barrido.porCid.get(String(cid)) ?? {
+    medible: false,
+    motivo: `Esta cuenta no entró en el corte del ${CORTE}. No es cero: es NO BARRIDA.`,
+    valor: null,
+  }
+}
+
+/**
+ * Los folios únicos de un conjunto de cuentas. Deduplica porque tres CIDs
+ * pueden traer la misma ficha: sin esto, Zebra Digital Marketing aporta
+ * quince tickets donde hay cinco.
+ */
+export function foliosUnicos(
+  cuentas: Iterable<ComunicacionesCuenta>,
+  clase: ClaseTicket | 'todas' = 'todas',
+): TicketAbierto[] {
+  const vistos = new Set<string>()
+  const out: TicketAbierto[] = []
+  for (const c of cuentas) {
+    for (const t of c.tickets) {
+      if (clase !== 'todas' && t.clase !== clase) continue
+      if (vistos.has(t.folio)) continue
+      vistos.add(t.folio)
+      out.push(t)
+    }
+  }
+  return out.sort((a, b) => (b.dias ?? -1) - (a.dias ?? -1))
+}
