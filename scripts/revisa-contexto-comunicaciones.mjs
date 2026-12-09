@@ -103,9 +103,35 @@ const CONECTOR = liga.CONECTOR_COMUNICACIONES ?? liga.default?.CONECTOR_COMUNICA
 
 /* ── Lo que TIENE que estar ───────────────────────────────────────────────── */
 
+/* ── ESTE DETECTOR SE ACTUALIZÓ EL 9 DIC 2026, Y HAY QUE DECIR POR QUÉ ──────
+ *
+ * Nació cuando Atlas NO podía leer el registro, y exigía la frase «NO PUEDES
+ * LEERLO». El 9 dic se barrieron las 227 cuentas de cartera y el bloque pasó a
+ * entregarle cifras MEDIDAS. El detector se quedó rojo exigiendo una
+ * prohibición que ya era falsa.
+ *
+ * LA TENTACIÓN ERA BORRAR ESAS COMPROBACIONES. Sería el error: el riesgo no
+ * desapareció, CAMBIÓ DE SITIO. Antes era que Atlas inventara un registro que
+ * no podía abrir; ahora es que dé una cifra del corte sin decir de cuándo es
+ * —y se lea como de hoy—, que confunda un TOPE con un total, o que convierta
+ * un NO MEDIBLE en un cero. Así que las exigencias no se quitan: se cambian
+ * por las del mundo nuevo, y son MÁS, no menos.
+ *
+ * Y la lección de fondo, que es la que costó: cambié `lib/atlas-context.ts` en
+ * tres commits y no corrí ni una vez el detector que guarda ese archivo. El
+ * rojo llevaba tres commits desplegado. [[feedback-verificar-antes-asegurar]]
+ */
 const EXIGIDO_GENERAL = [
-  [/NO PUEDES LEERLO/i,
-   'el bloque debe decirle al modelo, con esas palabras, que no puede abrirlo'],
+  [/CORTE del \d{4}-\d{2}-\d{2}/i,
+   'toda cifra del corte tiene que venir con su FECHA, o se lee como de hoy'],
+  [/NO MEDIBLE/i,
+   'las cuentas que el conector no supo leer se nombran asi, no como cero'],
+  [/EL TECHO|es un TOPE/i,
+   'el rotulo «las mas recientes» es un tope y el modelo tiene que saberlo'],
+  [/El CONTENIDO/i,
+   'lo que se DIJO sigue sin saberse: esa frontera es la que queda'],
+  [/resumir, citar o caracterizar/i,
+   'debe prohibir expresamente resumir una llamada, un correo o un WhatsApp'],
   [/PROHIBIDO/i,
    'debe traer la lista de lo que no puede afirmar'],
   [/no tiene comunicaciones/i,
@@ -233,7 +259,11 @@ if (!dossier) {
     [/REGISTRO DE COMUNICACIONES de esta cuenta/i, 'el dossier trae su propia sección'],
     [new RegExp(CONECTOR.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?q=\\d+'),
      'la liga viene ARMADA con el CID, no como plantilla'],
-    [/NO PUEDES LEER ESE REGISTRO/i, 'repite la prohibición donde el modelo va a estar mirando'],
+    /* El dossier es donde el modelo va a estar mirando cuando conteste por una
+       cuenta, así que la fecha del corte tiene que viajar AHÍ, no sólo en el
+       bloque general: una cifra sin fecha a pie de cuenta se lee como de hoy. */
+    [/corte del \d{4}-\d{2}-\d{2}|no entró en el corte del \d{4}-\d{2}-\d{2}/i,
+     'la seccion de la cuenta trae la FECHA del corte, no solo el bloque general'],
   ]
   revisa(`dossier · ${dossier.empresa}`, dossier.text, EXIGIDO_CUENTA)
 }

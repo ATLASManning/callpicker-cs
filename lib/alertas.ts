@@ -106,6 +106,39 @@ export type TipoAlerta =
   | 'sac_fuera_sla'
   | 'sac_atraso_cronico'
   | 'sac_fallas_recurrentes'
+  /* ── EL FOLIO QUE SIGUE ABIERTO Y QUE NUESTRA FUENTE NO PUEDE VER ───────
+   *
+   * Autorizado por dirección el 9 dic 2026, después del barrido completo del
+   * Registro de comunicaciones (227 de 227 cuentas asignadas).
+   *
+   * POR QUÉ NO LO CUBRÍAN LOS TRES DE ARRIBA. Los `sac_*` salen de
+   * `lib/mesa-ayuda.ts` y de `lib/tickets-cuenta.ts`, y **el export semanal de
+   * Zoho Desk sólo trae tickets CERRADOS**: 7,914 de 7,916 filas con fecha de
+   * cierre y ni un campo `estado`. «Abierto» era literalmente NO MEDIBLE para
+   * este motor. [[tickets-fuente]]
+   *
+   * El conector sí los ve, y el barrido los trajo. Medido antes de elegir el
+   * umbral, con `npm run mide:umbral-ticket`:
+   *
+   *     > 15 d    29 cuentas (12.8%)   $377,431
+   *     > 30 d    16 cuentas ( 7.0%)   $275,124   <-- el elegido
+   *     > 45 d     7 cuentas ( 3.1%)    $78,670
+   *
+   * 30 días deja una lista que alguien puede trabajar, y es el MISMO número
+   * que ya usan la mesa de `/comunicacion` y el panel de la ficha: un umbral,
+   * un significado.
+   *
+   * SEVERIDAD `alta` Y NO `critica`, a diferencia de `sac_fuera_sla`. Aquélla
+   * es crítica porque **la mesa declaró** el folio fuera de SLA; de éste sólo
+   * sabemos la EDAD. Ponerle la misma severidad sería afirmar un compromiso
+   * incumplido que nadie ha medido. La antigüedad viaja en `dias` y ordena
+   * dentro de su severidad.
+   *
+   * Lo que hay ahí arriba hoy: Polak #114944 «Cancelación de servicio y
+   * migración de líneas», 91 días; Petroil #116039 «Solicitud de baja del
+   * servicio omnicanal», 76; REJAMEX #119068 «Cancelación de servicio», 36.
+   * Tres peticiones de baja por escrito, abiertas, sin una sola alerta. */
+  | 'ticket_abierto_sin_cierre'
   /* La octava fuente era la única que se medía, se publicaba en la tabla de
      huecos del tablero y no encendía ninguna luz. */
   | 'sin_importe'
@@ -517,6 +550,15 @@ export const CATALOGO: Record<TipoAlerta, DefinicionAlerta> = {
           + 'el diagnóstico, no una disculpa.',
     enlaceEtiqueta: 'Ver sus tickets',
   },
+  ticket_abierto_sin_cierre: {
+    tipo: 'ticket_abierto_sin_cierre', familia: 'riesgo', severidad: 'alta', dueno: 'asesor',
+    titulo: 'Tiene un folio abierto que nadie ha cerrado',
+    accion: 'Leer el folio ANTES de llamar y entrar hablando de él. El cliente '
+          + 'escribió y sigue esperando: si marcas sin mencionarlo, le confirmas '
+          + 'que no lo estábamos viendo. Si pide baja o ajuste, eso manda sobre '
+          + 'cualquier otro guion de la ficha.',
+    enlaceEtiqueta: 'Abrir el registro de comunicaciones',
+  },
 
   // ── LA OCTAVA FUENTE ───────────────────────────────────────────────────
   sin_importe: {
@@ -626,6 +668,11 @@ export const CONDICION: Record<TipoAlerta, Condicion> = {
   sin_datos_auditables: 'ficha',
   baja_declarada: 'escrito', riesgo_escrito: 'escrito', reduccion_declarada: 'escrito',
   sac_atraso_cronico: 'mesa', sac_fuera_sla: 'mesa', sac_fallas_recurrentes: 'mesa',
+  /* MISMO GRUPO que los `sac_*`, y por eso el detector los levanta en un único
+     if/else: dentro de un grupo de episodio los tipos tienen que ser
+     excluyentes, o el episodio se daría por cerrado el día que la cuenta
+     cambia de tipo y el contador de días volvería a cero. */
+  ticket_abierto_sin_cierre: 'mesa',
   sin_importe: 'importe',
   llamadas_sin_contestar: 'atencion', llamadas_perdidas_masivas: 'atencion',
   downgrade_repetido: 'facturacion', churn_facturado: 'facturacion',
@@ -677,19 +724,29 @@ export const LO_QUE_LA_APAGA: Record<Condicion, string> = {
   trabajo:   'nada: este tipo de alerta se retiró',
 }
 
-/* ── PENDIENTE EN SUPABASE, Y NO ES OPCIONAL ───────────────────────────────
+/* ── YA NO HAY NADA PENDIENTE EN SUPABASE · medido el 9 dic 2026 ───────────
  *
- * El CHECK de `alertas_episodios.condicion` sigue con los siete valores
- * originales: ya rechaza `mesa` e `importe`, y ahora también `atencion`. Esas
- * alertas se detectan, se ordenan y se pintan, pero NO ABREN EPISODIO — o sea
- * que de ellas no se puede decir «lleva 47 días así», que es la única forma de
- * anticipar en vez de contar.
+ * Aquí decía que el CHECK de `alertas_episodios.condicion` «sigue con los
+ * siete valores originales» y que rechazaba `mesa`, `importe` y `atencion`.
+ * **Era falso**, y llevaba meses siéndolo: las migraciones se corrieron y el
+ * comentario se quedó.
  *
- * El `ALTER TABLE` está en `scripts/migracion-alertas-episodios.sql` y hay que
- * correrlo a mano en el editor de Supabase. Mientras no se corra, `diasAbierta`
- * y `recurrencia` llegan en `undefined` para estas cinco, y la pantalla dice
- * que la antigüedad no se está midiendo — que es lo correcto: un 0 ahí diría
- * «acaba de empezar» sobre una cuenta que lleva meses. [[alertas-movimiento]]
+ * Se midió con `scripts/sonda-check-condicion.py`, que lo pregunta AL REVÉS
+ * —intenta insertar cada valor y mira si el código es 23514, el del CHECK—.
+ * Resultado: **las DOCE condiciones se aceptan, cero rechazos.** Y los
+ * episodios guardados lo confirman por otro camino: `mesa` 27, `importe` 44,
+ * `atencion` 26, `facturacion` 20.
+ *
+ * NO ES UN DETALLE DE DOCUMENTACIÓN. Un comentario así manda a escribir una
+ * migración que ya existe y a pedirle a dirección un paso manual que no hace
+ * falta; y en la otra dirección, hace creer que cinco condiciones no miden su
+ * antigüedad cuando sí la miden. Por eso la corrección va aquí, donde estaba
+ * el daño, y no en una nota de cabecera. [[feedback-auditorias-verificar]]
+ *
+ * La sonda falló tres veces antes de concluir —columna inventada, dos NOT NULL
+ * y un índice único— y en las tres se declaró «sin concluir» en vez de contar
+ * su propio fallo como un rechazo de la base. Ésa es la rama que la hace
+ * servir para algo. [[feedback-probar-al-reves]]
  */
 
 /** Para ordenar. La ceguera pesa como el riesgo: una cuenta que no se ve es peor. */

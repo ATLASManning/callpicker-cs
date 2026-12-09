@@ -10,6 +10,7 @@ import { CANALES_CONTACTO, llegoAlCliente, llegoAlClienteActividad } from '@/lib
 import { senalesEscritas, type TextoCuenta } from '@/lib/senal-escrita'
 import { mesaDeCuenta } from '@/lib/mesa-ayuda'
 import { ticketStatsCuenta } from '@/lib/tickets-cuenta'
+import { barridoCacheado, comunicacionesDe } from '@/lib/comunicaciones-barrido'
 /* LAS LLAMADAS, QUE ESTE ARCHIVO NO ABRÍA NUNCA (14 oct 2026).
    Se usa `llamadas-resumen` y no `llamadas-cuenta`: el segundo arma la lectura
    completa que pinta una ficha —series por mes, matriz día×hora, destinos—, y
@@ -53,6 +54,26 @@ export const MESA = {
   /** Fallas en el histórico para hablar de recurrencia. */
   fallas: 3,
 }
+
+/**
+ * DÍAS QUE UN FOLIO PUEDE LLEVAR ABIERTO ANTES DE SER UNA ALERTA.
+ *
+ * Medido con `npm run mide:umbral-ticket` ANTES de escribir el `if`, sobre las
+ * 227 cuentas asignadas y con el MRR del GRC —no `cuentas.facturacion`, que da
+ * $0 en cuentas que el motor valora en miles—:
+ *
+ *      >  0 d    52 cuentas (22.9%)   $659,264
+ *      >  7 d    44 cuentas (19.4%)   $581,251
+ *      > 15 d    29 cuentas (12.8%)   $377,431
+ *      > 30 d    16 cuentas ( 7.0%)   $275,124   ← éste
+ *      > 45 d     7 cuentas ( 3.1%)   $ 78,670
+ *      > 60 d     5 cuentas ( 2.2%)   $ 49,461
+ *
+ * A 15 días la lista deja de ser trabajable y a 45 se cae a siete cuentas. Y
+ * 30 es el MISMO número que ya usan la mesa de `/comunicacion` y el panel de
+ * la ficha: un umbral, un significado, en vez de tres cifras que discutir.
+ */
+export const UMBRAL_TICKET_ABIERTO = 30
 
 /**
  * LA ATENCIÓN TELEFÓNICA. Medida con `scripts/mide-fuentes-sin-alerta.py`
@@ -210,6 +231,11 @@ export async function detectarAlertas(
   if (!cuentas.length) return []
 
   const ids = cuentas.map(c => c.id)
+
+  /* El corte del Registro de comunicaciones. Es un `import` del repositorio,
+     así que no suma ni una consulta ni latencia a este detector; se resuelve
+     una vez y no dentro del bucle de cuentas. */
+  const barrido = barridoCacheado()
 
   const [radarRows, segRows, actRows, cortes] = await Promise.all([
     traerPorPaginas<{ cuenta_id: string }>((d, h) =>
@@ -665,6 +691,28 @@ export async function detectarAlertas(
      * vencido porque arrastrarlo veinte cortes dice más que tenerlo hoy. */
     const mesa = mesaDeCuenta(c.cid)
     const peor = mesa.peor
+
+    /* El folio ABIERTO más viejo que vio el conector, si la cuenta entró en el
+       barrido. Una cuenta NO barrida no es una cuenta sin tickets: por eso se
+       pregunta por `medible` y, si no lo es, aquí no se enciende nada — el
+       panel de la ficha ya dice con palabras por qué no se midió.
+       [[feedback-cero-sin-medicion]] */
+    const ticketViejo = (() => {
+      const m = comunicacionesDe(barrido, c.cid)
+      if (!m.medible || !m.valor) return null
+      let top: { folio: string; dias: number; estado: string; asunto: string } | null = null
+      for (const t of m.valor.ticketsReales) {
+        /* Un folio sin fecha NO vale 0 días: se deja fuera del cálculo de
+           antigüedad en vez de contarlo como abierto hoy. */
+        if (t.dias === null) continue
+        if (!top || t.dias > top.dias) {
+          top = { folio: t.folio, dias: t.dias, estado: t.estado, asunto: t.asunto }
+        }
+      }
+      return top
+        ? { ...top, otros: m.valor.ticketsReales.length - 1 }
+        : null
+    })()
     if (mesa.cortesConVencidos >= MESA.cortesCronico && mesa.cortesTotales > 0) {
       add('sac_atraso_cronico', c,
           `Aparece con tickets vencidos en ${mesa.cortesConVencidos} de los `
@@ -682,6 +730,40 @@ export async function detectarAlertas(
         + (peor.responsable ? `, ${peor.responsable}` : '') + `). `
         + `«${peor.asunto}». Corte del ${mesa.fechaCorte}`,
           peor.diasSLA)
+    } else if (ticketViejo && ticketViejo.dias > UMBRAL_TICKET_ABIERTO) {
+      /* ── EL FOLIO ABIERTO QUE NUESTRA FUENTE NO PUEDE VER ───────────────
+       *
+       * Va DESPUÉS de los dos de SLA porque aquéllos traen una medición de la
+       * mesa —cuántos días fuera de compromiso— y éste sólo trae la EDAD. Y va
+       * ANTES de `sac_fallas_recurrentes` porque un folio abierto HOY pesa más
+       * que un conteo del histórico.
+       *
+       * El dato sale del barrido del Registro de comunicaciones, que es un
+       * `import` del repositorio: ni una consulta más en el detector. */
+      add('ticket_abierto_sin_cierre', c,
+          `Folio ${ticketViejo.folio} abierto desde hace ${ticketViejo.dias} días `
+        + `(${ticketViejo.estado}). «${ticketViejo.asunto}»`
+        + (ticketViejo.otros > 0
+            ? `. Y ${ticketViejo.otros} folio${ticketViejo.otros === 1 ? '' : 's'} `
+              + `abierto${ticketViejo.otros === 1 ? '' : 's'} más`
+            : '')
+        + `. El export semanal de Zoho no lo ve: sólo trae tickets cerrados. `
+        + `Registro de comunicaciones, corte del ${barrido.cortadoEn}`
+        /* ESTA RAMA DESPLAZA A `sac_fallas_recurrentes` —medido: 4 de las 16,
+           entre ellas Polak y Tech People— porque son excluyentes dentro del
+           grupo `mesa`. El orden es el correcto: una petición de baja abierta
+           91 días pesa más que un conteo del histórico. Pero si la evidencia
+           no dijera lo de las fallas, esa información desaparecería de la
+           pantalla sin que nadie lo notara, que es exactamente como se pierde
+           un dato en este proyecto. Así que se conserva aquí dentro. */
+        + (() => {
+            const tk = ticketStatsCuenta(c.cid ?? null, c.empresa)
+            return tk.fallas >= MESA.fallas
+              ? `. Además arrastra ${tk.fallas} fallas del servicio en el `
+                + `histórico de la mesa, sobre ${tk.total} tickets atendidos`
+              : ''
+          })(),
+          ticketViejo.dias)
     } else {
       /* Las fallas son del histórico de la mesa, NO de una ventana de 60 días:
          `ticketStatsCuenta` no la publica. Se dice así en la evidencia, porque
