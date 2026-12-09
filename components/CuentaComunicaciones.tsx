@@ -122,10 +122,19 @@ export default function CuentaComunicaciones({
 
   /* LA CONTRADICCIÓN, QUE ES LO QUE PREVIENE ALGO.
      Si Callpicker habló DESPUÉS de lo que la alerta cree, el asesor tiene que
-     saberlo antes de descolgar el teléfono. */
+     saberlo antes de descolgar el teléfono.
+
+     SON DOS CASOS, no uno. El primero que escribí sólo cubría el de la fecha
+     posterior, y medido sobre las 227 el OTRO es más grande: 108 cuentas no
+     tienen NI UN contacto de la mesa registrado jamás, y a muchas de ellas
+     Callpicker sí les habló. Ésa es la contradicción más fuerte que hay
+     —«nadie de la mesa ha hablado nunca con este cliente, y la empresa sí»—
+     y se me estaba cayendo al cubo mudo porque `ultimoContactoKam` es null y
+     null no es mayor que nada. [[feedback-proactividad-jose-manuel]] */
   const sep = (ultimoContactoKam && v.ultima && v.ultima > ultimoContactoKam)
     ? dias(ultimoContactoKam, v.ultima)
     : null
+  const nuncaKam = !ultimoContactoKam && !!v.ultima
 
   const pAviso = pastillaClara('#D97706', 0.12)
   const pViejo = pastillaClara('#DC2626', 0.12)
@@ -136,7 +145,7 @@ export default function CuentaComunicaciones({
     <div style={marco}>
       {titulo}
 
-      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center', marginBottom: sep !== null ? 10 : 0 }}>
+      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center', marginBottom: (sep !== null || nuncaKam) ? 10 : 0 }}>
         <span style={{ fontSize: 12.5, color: INK_M }}>
           <strong><span style={{ background: 'transparent', color: INK }}>
             {v.techo ? `al menos ${v.total}` : v.total}
@@ -194,6 +203,32 @@ export default function CuentaComunicaciones({
             habló con esta cuenta{' '}
             <strong><span style={{ background: 'transparent', color: INK }}>{sep} días después</span></strong>,
             el {v.ultima}. No entres diciendo que llevamos meses sin saber de ellos.
+          </div>
+        </div>
+      )}
+
+      {/* ── LA OTRA CONTRADICCIÓN, Y ES LA MÁS FUERTE ─────────────────────
+          La mesa no tiene NI UN contacto registrado con este cliente, y la
+          empresa sí le habló. */}
+      {nuncaKam && (
+        <div
+          style={{
+            background: pViejo.background, border: `1px solid ${pViejo.borderColor}`,
+            borderRadius: 8, padding: '10px 12px', marginBottom: 10,
+          }}
+        >
+          <div style={{ fontSize: 12.5, color: INK, fontWeight: 600, marginBottom: 3 }}>
+            La mesa no ha hablado NUNCA con este cliente. Callpicker sí.
+          </div>
+          <div style={{ fontSize: 12, color: INK_M, lineHeight: 1.7 }}>
+            No hay ni un seguimiento del KAM que haya llegado a esta cuenta, y el
+            registro de la empresa tiene{' '}
+            <strong><span style={{ background: 'transparent', color: INK }}>
+              {v.techo ? `al menos ${v.total}` : v.total}
+            </span></strong>{' '}
+            {v.total === 1 ? 'comunicación' : 'comunicaciones'}, la última el{' '}
+            <strong><span style={{ background: 'transparent', color: INK }}>{v.ultima}</span></strong>.
+            El cliente ya tiene una relación con Callpicker: léela antes de presentarte.
           </div>
         </div>
       )}
