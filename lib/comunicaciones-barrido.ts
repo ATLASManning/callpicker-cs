@@ -47,8 +47,9 @@
  * `techo: true` viaja con el número y las pantallas lo rotulan.
  */
 
-import fs from 'node:fs'
-import path from 'node:path'
+/* Sin `node:fs` ni `node:path` a propósito: los lotes entran por `import`
+   —ver LOTES, más abajo— y así este módulo no depende del sistema de
+   archivos del servidor que lo ejecute. */
 
 import type { Cid, Medicion } from './comunicaciones-tipos'
 
@@ -171,10 +172,31 @@ export function clasificaTicket(asunto: string): ClaseTicket {
 
 /* ── Lectura ──────────────────────────────────────────────────────────────── */
 
-const LOTES = [
-  'barrido-comunicaciones-2026-12-09.json',
-  'barrido-comunicaciones-2026-12-09-lote2.json',
-  'barrido-comunicaciones-2026-12-09-lote3.json',
+/**
+ * LOS TRES LOTES, POR `import` Y NO POR `fs`.
+ *
+ * El primer intento los leía con `fs.readFileSync(path.join(raiz, 'data', …))`
+ * y **saltaba en silencio el lote que no encontrara**. En local los tres
+ * estaban; en Vercel NINGUNO, porque el rastreo de archivos no mete un
+ * `data/*.json` que sólo se nombra dentro de una plantilla de ruta. Resultado
+ * medido en producción: las 227 fichas publicaron «NO BARRIDA», que es una
+ * lectura fallida disfrazada de dato — exactamente la frase que este módulo
+ * existe para evitar.
+ *
+ * Con `import` el archivo entra en el grafo de módulos: si falta, **no
+ * compila**. Un fallo en build es infinitamente mejor que un cero en
+ * pantalla. Pesan 54 KB entre los tres y hay precedente en el repositorio
+ * (`lib/planes-pago.ts`, `app/api/contratos/route.ts`).
+ * [[feedback-verificar-antes-asegurar]] [[feedback-cero-sin-medicion]]
+ */
+import lote1 from '@/data/barrido-comunicaciones-2026-12-09.json'
+import lote2 from '@/data/barrido-comunicaciones-2026-12-09-lote2.json'
+import lote3 from '@/data/barrido-comunicaciones-2026-12-09-lote3.json'
+
+const LOTES: ReadonlyArray<{ nombre: string; datos: { cuentas?: unknown[] } }> = [
+  { nombre: 'barrido-comunicaciones-2026-12-09.json', datos: lote1 },
+  { nombre: 'barrido-comunicaciones-2026-12-09-lote2.json', datos: lote2 },
+  { nombre: 'barrido-comunicaciones-2026-12-09-lote3.json', datos: lote3 },
 ]
 
 const CORTE = '2026-12-09'
@@ -208,19 +230,36 @@ const SIN_DESGLOSE =
   + 'comunicaciones de esos canales: es que ese día no se desglosó.'
 
 /**
- * Carga el corte. Lee de `data/`, que es parte del repositorio: este dato ya
+ * Carga el corte desde `data/`, que es parte del repositorio: este dato ya
  * está committeado y no sale de `public/` — nada con información de cliente
  * se sirve estáticamente. Ver [[pwa-documentos-cliente]].
+ *
+ * `raiz` se conserva por compatibilidad con los guiones que la pasaban; ya no
+ * se usa, porque los lotes entran por `import`.
  */
-export function cargarBarrido(raiz = process.cwd()): BarridoComunicaciones {
+export function cargarBarrido(_raiz?: string): BarridoComunicaciones {
   const porCid = new Map<Cid, Medicion<ComunicacionesCuenta>>()
   const filas: FilaLote[] = []
 
-  for (const nombre of LOTES) {
-    const ruta = path.join(raiz, 'data', nombre)
-    if (!fs.existsSync(ruta)) continue
-    const j = JSON.parse(fs.readFileSync(ruta, 'utf8')) as { cuentas?: FilaLote[] }
-    for (const f of j.cuentas ?? []) filas.push(f)
+  const vacios: string[] = []
+  for (const { nombre, datos } of LOTES) {
+    const cuentas = (datos?.cuentas ?? []) as FilaLote[]
+    if (!cuentas.length) vacios.push(nombre)
+    for (const f of cuentas) filas.push(f)
+  }
+
+  /* UN LOTE VACÍO NO SE SALTA EN SILENCIO. Si el corte llega mermado, cada
+     ficha que consulte un CID ausente va a publicar «NO BARRIDA», y eso se
+     lee como un hecho sobre el cliente cuando es un fallo nuestro. Reventar
+     aquí es lo correcto: la ficha ya envuelve esta llamada en try/catch y
+     pinta el motivo en vez de un dato falso. */
+  if (vacios.length) {
+    throw new Error(
+      `el corte de comunicaciones llegó incompleto: ${vacios.join(', ')} `
+      + `sin filas. No se publica un barrido parcial: cada CID ausente se `
+      + `leería como «esta cuenta no habla con Callpicker», que es lo `
+      + `contrario de lo que pasa.`,
+    )
   }
 
   /* Los CIDs que el conector colapsa se detectan MIDIENDO, no a mano: misma
