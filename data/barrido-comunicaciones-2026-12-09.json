@@ -1,0 +1,35 @@
+{
+  "generado": "2026-12-09",
+  "fuente": "Registro de comunicaciones (conector com-contexto de n8n)",
+  "metodo": "navegacion cuenta por cuenta con sesion de Google de @callpicker.com; sonda scripts/sonda-comunicaciones.js",
+  "por_que_no_es_automatico": "El contexto de ejecucion del script esta sandboxed sin allow-same-origin, asi que tiene origen opaco: fetch no manda la cookie y el servidor devuelve la pantalla de login con HTTP 200 y ~713 bytes. Un barrido por fetch produce 227 silencios falsos.",
+  "lote": "las 20 cuentas de mayor MRR con alerta de silencio abierta, mas ABRL como control positivo",
+  "rotulo_crudo_importa": "«Comunicaciones (21)» es un TOTAL. «Comunicaciones (60, las mas recientes)» es un TECHO: son al menos 60. No se deben leer igual.",
+  "no_capturado_a_proposito": [
+    "El «Riesgo de cancelacion %» del analisis IA: es la etiqueta que un modelo puso a UNA llamada, no conocemos su formula, y ya hay health_score y el motor de Alertas.",
+    "El contenido de las conversaciones: los <details> solo traen su propio <summary>."
+  ],
+  "cuentas": [
+    {"cid":"130723","cons":"D1","empresa":"GTC Contact Center","asesor":"Dan","n":60,"techo":true,"ultima":"2026-12-09","meses":{"2026-11":16,"2026-12":44},"tipos":{"Correo":43,"Ticket":14,"WhatsApp":2,"Llamada":1},"abiertos":[["122304","Pendiente","2026-12-09","Rechazo en Display Name WA API"]]},
+    {"cid":"12526","cons":"F3","empresa":"Seccion Amarilla","asesor":"Fátima","n":1,"techo":false,"ultima":"2026-11-12","meses":{"2026-11":1},"tipos":{"Correo":1},"abiertos":[]},
+    {"cid":"139590","cons":"F1","empresa":"Finsus Growth","asesor":"Fátima","n":14,"techo":false,"ultima":"2026-11-24","meses":{"2026-09":2,"2026-10":4,"2026-11":8},"tipos":{"Correo":10,"Ticket":1,"WhatsApp":3},"abiertos":[]},
+    {"cid":"180969","cons":"C","empresa":"LINEACEL","asesor":"Erick","n":7,"techo":false,"ultima":"2026-11-03","meses":{"2026-07":1,"2026-09":1,"2026-10":3,"2026-11":2},"tipos":{"Correo":2,"WhatsApp":4,"Ticket":1},"abiertos":[]},
+    {"cid":"74943","cons":"F5","empresa":"Polak Grupo","asesor":"Fátima","titulo_zoho":"Extmet","n":6,"techo":false,"ultima":"2026-12-03","meses":{"2026-09":1,"2026-11":1,"2026-12":4},"tipos":{"Correo":5,"Ticket":1},"abiertos":[["114944","Pendiente","2026-09-09","Cancelacion de servicio y migracion de lineas"]]},
+    {"cid":"134571","cons":"C3","empresa":"Gas Economico Metropolitano","asesor":"Erick","n":0,"techo":false,"ultima":null,"meses":{},"tipos":{},"abiertos":[]},
+    {"cid":"162499","cons":"F6","empresa":"Azyco Guadalajara","asesor":"Fátima","n":10,"techo":false,"ultima":"2026-11-25","meses":{"2026-09":1,"2026-11":9},"tipos":{"Correo":8,"Ticket":2},"abiertos":[]},
+    {"cid":"112478","cons":"F7","empresa":"Probemedic Distribuciones","asesor":"Fátima","n":20,"techo":false,"ultima":"2026-12-07","meses":{"2026-02":1,"2026-11":18,"2026-12":1},"tipos":{"Correo":9,"Ticket":7,"Llamada":3,"Chat web":1},"abiertos":[["120432","Pendiente","2026-11-17","Seguimiento a revision del reporte de motivos de inactividad"]]},
+    {"cid":"24924","cons":"F4","empresa":"Ancona Autopartes","asesor":"Fátima","n":4,"techo":false,"ultima":"2026-12-01","meses":{"2023-04":1,"2026-11":2,"2026-12":1},"tipos":{"Correo":2,"Ticket":1,"WhatsApp":1},"abiertos":[["121382","Pendiente","2026-11-26","Importante: El cobro de Meta por mensajes de atencion en WhatsApp"]]},
+    {"cid":"7","cons":"F20","empresa":"ETICKET","asesor":"Fátima","n":6,"techo":false,"ultima":"2026-12-01","meses":{"2024-08":1,"2026-11":3,"2026-12":2},"tipos":{"Correo":3,"WhatsApp":2,"Llamada":1},"abiertos":[]},
+    {"cid":"60271","cons":"D9","empresa":"FabricAir Latin America","asesor":"Dan","n":5,"techo":false,"ultima":"2026-12-03","meses":{"2026-11":4,"2026-12":1},"tipos":{"Ticket":2,"Correo":3},"abiertos":[]},
+    {"cid":"4987","cons":"F17","empresa":"PUBLICIDAD EN BUSCADORES","asesor":"Fátima","n":9,"techo":false,"ultima":"2026-12-01","meses":{"2026-09":1,"2026-11":5,"2026-12":3},"tipos":{"Correo":7,"Ticket":2},"abiertos":[["119338","Pendiente","2026-11-05","Re: Ajuste de plan Callpicker | Publicidad en Buscadores"]]},
+    {"cid":"261","cons":"C7","empresa":"Power Street","asesor":"Erick","n":7,"techo":false,"ultima":"2026-12-08","meses":{"2026-07":1,"2026-09":1,"2026-11":1,"2026-12":4},"tipos":{"Correo":3,"Ticket":2,"Llamada":1,"Chat web":1},"abiertos":[["122221","Abierto","2026-12-08","Seguimiento de tu nuevo KAM en Callpicker | Power Street"]]},
+    {"cid":"147935","cons":"D8","empresa":"EHI GLOBAL","asesor":"Dan","n":0,"techo":false,"ultima":null,"meses":{},"tipos":{},"abiertos":[]},
+    {"cid":"134358","cons":"F24","empresa":"CBS Compresores","asesor":"Fátima","n":2,"techo":false,"ultima":"2026-09-29","meses":{"2023-04":1,"2026-09":1},"tipos":{"Chat web":1,"WhatsApp":1},"abiertos":[]},
+    {"cid":"124928","cons":"C12","empresa":"SW Sapien","asesor":"Erick","n":0,"techo":false,"ultima":null,"meses":{},"tipos":{},"abiertos":[]},
+    {"cid":"17297","cons":"D10","empresa":"SAN-SON","asesor":"Dan","titulo_zoho":"Sanson - Cocitec","n":1,"techo":false,"ultima":"2026-10-23","meses":{"2026-10":1},"tipos":{"Ticket":1},"abiertos":[]},
+    {"cid":"144165","cons":"F18","empresa":"Auto Ideal Chevrolet","asesor":"Fátima","n":19,"techo":false,"ultima":"2026-12-03","meses":{"2026-09":2,"2026-10":2,"2026-11":11,"2026-12":4},"tipos":{"Correo":9,"Ticket":7,"Llamada":1,"Chat web":2},"abiertos":[["119149","Pendiente","2026-11-04","Nuevo contacto Callpicker 8332300400"],["118992","Pendiente","2026-11-02","Solicitud de validacion de requerimientos tecnicos - Call Picker"]]},
+    {"cid":"79648","cons":"F42","empresa":"IML","asesor":"Fátima","n":11,"techo":false,"ultima":"2026-12-03","meses":{"2026-10":1,"2026-11":8,"2026-12":2},"tipos":{"Correo":7,"Meet":1,"Llamada":1,"Ticket":2},"abiertos":[["119167","Pendiente","2026-11-04","Cuenta IML (ID 34): solicitud para incluir el ad id de anuncio"]]},
+    {"cid":"123860","cons":"F30","empresa":"GATEWAY FABRICATION","asesor":"Fátima","titulo_zoho":"CORPORATIVO INDUSTRIAL GUCE SA DE CV","n":0,"techo":false,"ultima":null,"meses":{},"tipos":{},"abiertos":[]},
+    {"cid":"26654","cons":"C11","empresa":"ABRL SISTEMAS & PROYECTOS","asesor":"Erick","control":"positivo — sin alerta de silencio","n":21,"techo":false,"ultima":"2026-11-20","meses":{"2026-11":21},"tipos":{"Correo":8,"Ticket":8,"Chat web":2,"Llamada":3},"abiertos":[["119326","Pendiente","2026-11-05","Nuevo contacto Callpicker 9982893688"],["119325","Pendiente","2026-11-05","Nuevo contacto Callpicker 9982893688"],["119317","Abierto","2026-11-05","PROBLEMA con la llamadas entrantes."],["120261","Abierto","2026-11-13","Respuesta automatica: 1 Llamada Abandonada"],["120690","Pendiente","2026-11-19","Apoyo en configuracion de telefono IP"]]}
+  ]
+}
