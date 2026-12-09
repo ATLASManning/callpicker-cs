@@ -1,0 +1,2044 @@
+{
+ "generado": "2026-12-09",
+ "fuente": "conector de comunicaciones (n8n) · lectura por navegacion con sesion del usuario",
+ "nota": "Tercer lote: las 154 cuentas de cartera que NO tenian alerta de silencio abierta. Solo trae lo MEDIDO. cons/empresa/asesor los rellena el cruce desde la tabla, para no transcribir nombres a mano. 'techo' = el rotulo decia 'las mas recientes', asi que n es un TOPE, no un total. 'nd' = el conector contesto y dijo que no conoce ese CID: eso NO es cero, es que el identificador no existe para el.",
+ "cuentas": [
+  {
+   "cid": "27954",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-11-06",
+   "titulo_zoho": "Super Llantas Sato",
+   "abiertos": [
+    [
+     "119425",
+     "Abierto",
+     "2026-11-06",
+     "Super Llantas Sato [27954]: Canceled, Tags: API Llamada"
+    ]
+   ]
+  },
+  {
+   "cid": "149651",
+   "n": 10,
+   "techo": false,
+   "ultima": "2026-12-01",
+   "titulo_zoho": "Alianza Multimarca",
+   "abiertos": [
+    [
+     "121565",
+     "Escalado",
+     "2026-11-30",
+     "Cambio de administrador"
+    ]
+   ]
+  },
+  {
+   "cid": "152037",
+   "n": 40,
+   "techo": false,
+   "ultima": "2026-12-03",
+   "titulo_zoho": "Andres y Cia",
+   "abiertos": []
+  },
+  {
+   "cid": "25185",
+   "n": 1,
+   "techo": false,
+   "ultima": "2023-07-21",
+   "titulo_zoho": "Bolt Durango",
+   "abiertos": []
+  },
+  {
+   "cid": "79682",
+   "n": 49,
+   "techo": false,
+   "ultima": "2026-12-07",
+   "titulo_zoho": "Bufette de servicios al Migrante",
+   "abiertos": [
+    [
+     "121235",
+     "Pendiente",
+     "2026-11-25",
+     "Nuevo contacto Callpicker 4434569038"
+    ],
+    [
+     "121232",
+     "Pendiente",
+     "2026-11-25",
+     "Nuevo contacto Callpicker 4434569038"
+    ],
+    [
+     "121230",
+     "Pendiente",
+     "2026-11-25",
+     "Nuevo contacto Callpicker 4434569038"
+    ],
+    [
+     "121227",
+     "Pendiente",
+     "2026-11-25",
+     "Nuevo contacto Callpicker 4434569038"
+    ],
+    [
+     "120012",
+     "Escalado",
+     "2026-11-12",
+     "Campanas"
+    ]
+   ]
+  },
+  {
+   "cid": "161171",
+   "n": 7,
+   "techo": false,
+   "ultima": "2026-11-11",
+   "titulo_zoho": "Candy Cami",
+   "abiertos": []
+  },
+  {
+   "cid": "13885",
+   "n": 15,
+   "techo": false,
+   "ultima": "2026-11-27",
+   "titulo_zoho": "Casa Galvan",
+   "abiertos": []
+  },
+  {
+   "cid": "176567",
+   "n": 18,
+   "techo": false,
+   "ultima": "2026-12-04",
+   "titulo_zoho": "CP 176724 - Amevie",
+   "abiertos": [
+    [
+     "121528",
+     "Pendiente",
+     "2026-11-29",
+     "CENTRO DE ESTUDIOS DE POSGRADO [176567]: Canceled, Tags"
+    ]
+   ]
+  },
+  {
+   "cid": "97357",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-09-03",
+   "titulo_zoho": "Clinica Digital",
+   "abiertos": []
+  },
+  {
+   "cid": "163136",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-12-03",
+   "titulo_zoho": "CLUB DE BANQUEROS",
+   "abiertos": []
+  },
+  {
+   "cid": "23654",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Crossmotion Logistic",
+   "abiertos": []
+  },
+  {
+   "cid": "140926",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Caprioli Contadores",
+   "abiertos": []
+  },
+  {
+   "cid": "439",
+   "n": 4,
+   "techo": false,
+   "ultima": "2026-12-07",
+   "titulo_zoho": "Cargo Lift",
+   "abiertos": []
+  },
+  {
+   "cid": "23870",
+   "n": 9,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Cintas Cove",
+   "abiertos": []
+  },
+  {
+   "cid": "964",
+   "n": 6,
+   "techo": false,
+   "ultima": "2026-12-03",
+   "titulo_zoho": "Colegio Banting",
+   "abiertos": [
+    [
+     "119515",
+     "Pendiente",
+     "2026-11-06",
+     "Importante: actualiza a plantillas MM Lite - Colegio Ba"
+    ],
+    [
+     "118181",
+     "Pendiente",
+     "2026-10-21",
+     "Soporte Linea"
+    ]
+   ]
+  },
+  {
+   "cid": "135258",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Coristylo",
+   "abiertos": []
+  },
+  {
+   "cid": "114019",
+   "n": 47,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "EMPODERA SALUD",
+   "abiertos": [
+    [
+     "122247",
+     "Escalado",
+     "2026-12-08",
+     "Seguimiento de cuenta | Empodera Salud"
+    ]
+   ]
+  },
+  {
+   "cid": "181577",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "EURO STERN",
+   "abiertos": []
+  },
+  {
+   "cid": "173484",
+   "n": 4,
+   "techo": false,
+   "ultima": "2026-11-05",
+   "titulo_zoho": "Bliss credito libre",
+   "abiertos": [
+    [
+     "119218",
+     "Pendiente",
+     "2026-11-05",
+     "Burs AI [163432]: Canceled, Tags: SIP, API Llamadas"
+    ]
+   ]
+  },
+  {
+   "cid": "174645",
+   "n": 3,
+   "techo": false,
+   "ultima": "2026-11-06",
+   "titulo_zoho": "CP 174645 - Foster Wheeler Mexicana",
+   "abiertos": []
+  },
+  {
+   "cid": "97003",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-27",
+   "titulo_zoho": "cp59235",
+   "abiertos": []
+  },
+  {
+   "cid": "157382",
+   "n": null,
+   "techo": null,
+   "ultima": null,
+   "nd": true,
+   "abiertos": []
+  },
+  {
+   "cid": "130058",
+   "n": null,
+   "techo": null,
+   "ultima": null,
+   "nd": true,
+   "abiertos": []
+  },
+  {
+   "cid": "160755",
+   "n": 16,
+   "techo": false,
+   "ultima": "2026-11-23",
+   "titulo_zoho": "rizo",
+   "abiertos": []
+  },
+  {
+   "cid": "103586",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-04",
+   "titulo_zoho": "GRUPO VERTICE",
+   "abiertos": []
+  },
+  {
+   "cid": "164875",
+   "n": 4,
+   "techo": false,
+   "ultima": "2026-11-19",
+   "titulo_zoho": "GVA - Mexico",
+   "abiertos": [
+    [
+     "120180",
+     "Pendiente",
+     "2026-11-13",
+     "Cancelacion de servicio"
+    ]
+   ]
+  },
+  {
+   "cid": "146201",
+   "n": 43,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "OCEANICA",
+   "abiertos": []
+  },
+  {
+   "cid": "167954",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Towersoft",
+   "abiertos": []
+  },
+  {
+   "cid": "51949",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-11-30",
+   "titulo_zoho": "Hound Express",
+   "abiertos": []
+  },
+  {
+   "cid": "142800",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "ICUSMEX",
+   "abiertos": []
+  },
+  {
+   "cid": "177810",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-09-11",
+   "titulo_zoho": "IMPAS Municipio Chihuahua",
+   "abiertos": []
+  },
+  {
+   "cid": "127865",
+   "n": 8,
+   "techo": false,
+   "ultima": "2026-11-23",
+   "titulo_zoho": "cp127599",
+   "abiertos": []
+  },
+  {
+   "cid": "28065",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "JAD Suministros",
+   "abiertos": []
+  },
+  {
+   "cid": "168142",
+   "n": 7,
+   "techo": false,
+   "ultima": "2026-11-20",
+   "titulo_zoho": "Jazak Trucks",
+   "abiertos": []
+  },
+  {
+   "cid": "135582",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Jason de Mexico",
+   "abiertos": []
+  },
+  {
+   "cid": "42184",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "KOMBITEC",
+   "abiertos": []
+  },
+  {
+   "cid": "306",
+   "n": 60,
+   "techo": true,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "City HUB",
+   "abiertos": [
+    [
+     "122279",
+     "Pendiente",
+     "2026-12-09",
+     "Re: Tienes un saldo pendiente"
+    ],
+    [
+     "121476",
+     "Pendiente",
+     "2026-11-27",
+     "Nuevo contacto Callpicker 5566924016"
+    ],
+    [
+     "121349",
+     "Pendiente",
+     "2026-11-26",
+     "Nuevo contacto Callpicker 5566924016"
+    ]
+   ]
+  },
+  {
+   "cid": "176219",
+   "n": 21,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "LI FINANCIERA",
+   "abiertos": [
+    [
+     "120256",
+     "Escalado",
+     "2026-11-13",
+     "Seguimiento a tu cuenta | Li Financiera"
+    ]
+   ]
+  },
+  {
+   "cid": "168204",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-07-08",
+   "titulo_zoho": "Mil Luces",
+   "abiertos": []
+  },
+  {
+   "cid": "114118",
+   "n": 6,
+   "techo": false,
+   "ultima": "2026-11-09",
+   "titulo_zoho": "MedScan",
+   "abiertos": []
+  },
+  {
+   "cid": "162474",
+   "n": 6,
+   "techo": false,
+   "ultima": "2026-11-26",
+   "titulo_zoho": "Medexp",
+   "abiertos": [
+    [
+     "120744",
+     "Pendiente",
+     "2026-11-20",
+     "Acompanamiento Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "164794",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "cp164419",
+   "abiertos": []
+  },
+  {
+   "cid": "10418",
+   "n": 7,
+   "techo": false,
+   "ultima": "2026-11-27",
+   "titulo_zoho": "Punto Destino",
+   "abiertos": []
+  },
+  {
+   "cid": "80217",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Padecu SA de CV",
+   "abiertos": []
+  },
+  {
+   "cid": "148385",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-09-24",
+   "titulo_zoho": "Petroil - Prebiem Oceanica",
+   "abiertos": [
+    [
+     "116039",
+     "Pendiente",
+     "2026-09-24",
+     "Solicitud de baja del servicio omnicanal Chatpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "31486",
+   "n": 12,
+   "techo": false,
+   "ultima": "2026-11-19",
+   "titulo_zoho": "RE/MAX Satelite",
+   "abiertos": [
+    [
+     "120668",
+     "Pendiente",
+     "2026-11-19",
+     "Informacion de planes"
+    ],
+    [
+     "119333",
+     "Pendiente",
+     "2026-11-05",
+     "Nuevo contacto Callpicker 5539770705"
+    ],
+    [
+     "119332",
+     "Pendiente",
+     "2026-11-05",
+     "Nuevo contacto Callpicker 5539770705"
+    ]
+   ]
+  },
+  {
+   "cid": "163784",
+   "n": 6,
+   "techo": false,
+   "ultima": "2026-11-03",
+   "titulo_zoho": "cp139593",
+   "abiertos": [
+    [
+     "119068",
+     "Pendiente",
+     "2026-11-03",
+     "Cancelacion de servicio"
+    ]
+   ]
+  },
+  {
+   "cid": "1743",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Remax Homelife",
+   "abiertos": []
+  },
+  {
+   "cid": "13251",
+   "n": 13,
+   "techo": false,
+   "ultima": "2026-12-02",
+   "titulo_zoho": "SERVICIO TECNICO MORELIA",
+   "abiertos": [
+    [
+     "121767",
+     "Pendiente",
+     "2026-12-02",
+     "Cambio de plan"
+    ],
+    [
+     "120742",
+     "Abierto",
+     "2026-11-20",
+     "Cambio de plan"
+    ]
+   ]
+  },
+  {
+   "cid": "3990",
+   "n": null,
+   "techo": null,
+   "ultima": null,
+   "nd": true,
+   "abiertos": []
+  },
+  {
+   "cid": "946",
+   "n": 28,
+   "techo": false,
+   "ultima": "2026-12-07",
+   "titulo_zoho": "Salud y Hogar",
+   "abiertos": []
+  },
+  {
+   "cid": "32734",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Schettino Hermanos",
+   "abiertos": []
+  },
+  {
+   "cid": "43584",
+   "n": 13,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "Sellomatic Impresores",
+   "abiertos": [
+    [
+     "121864",
+     "Pendiente",
+     "2026-12-02",
+     "Apoyo Whatsapp Business y Softphone"
+    ]
+   ]
+  },
+  {
+   "cid": "31510",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-12",
+   "titulo_zoho": "Supreme Resources Mexico",
+   "abiertos": []
+  },
+  {
+   "cid": "186042",
+   "n": null,
+   "techo": null,
+   "ultima": null,
+   "login": true,
+   "abiertos": [],
+   "nota": "El conector sirve la pantalla de login SOLO para este CID; las vecinas de la misma tanda respondieron ficha. Dos intentos. NO MEDIBLE."
+  },
+  {
+   "cid": "167602",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "TRANSPORTES FEMA",
+   "abiertos": []
+  },
+  {
+   "cid": "47247",
+   "n": 3,
+   "techo": false,
+   "ultima": "2026-11-24",
+   "titulo_zoho": "TUNALI TEC",
+   "abiertos": []
+  },
+  {
+   "cid": "180839",
+   "n": 34,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "University 4 People",
+   "abiertos": [
+    [
+     "121748",
+     "Escalado",
+     "2026-12-01",
+     "Solicitud de revision - Enrutamiento de llamadas"
+    ],
+    [
+     "121479",
+     "Abierto",
+     "2026-11-27",
+     "Llamadas cruzadas - Callpicker"
+    ],
+    [
+     "118508",
+     "Pendiente",
+     "2026-10-27",
+     "Nuevo contacto Callpicker 8124749932"
+    ],
+    [
+     "118505",
+     "Pendiente",
+     "2026-10-27",
+     "Nuevo contacto Callpicker 8124749932"
+    ],
+    [
+     "118504",
+     "Pendiente",
+     "2026-10-27",
+     "Nuevo contacto Callpicker 8124749932"
+    ]
+   ]
+  },
+  {
+   "cid": "52947",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-14",
+   "titulo_zoho": "Vanzar Link",
+   "abiertos": []
+  },
+  {
+   "cid": "472",
+   "n": 38,
+   "techo": false,
+   "ultima": "2026-11-24",
+   "titulo_zoho": "Virket",
+   "abiertos": []
+  },
+  {
+   "cid": "164443",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Velfare",
+   "abiertos": []
+  },
+  {
+   "cid": "125645",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Origin by Wolf",
+   "abiertos": []
+  },
+  {
+   "cid": "78861",
+   "n": 13,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "World Vision, Por los ninos",
+   "abiertos": [
+    [
+     "122054",
+     "Escalado",
+     "2026-12-04",
+     "Solicitud de analisis de llamadas"
+    ]
+   ]
+  },
+  {
+   "cid": "137690",
+   "n": 9,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "ALARMAS GUARDIAN",
+   "abiertos": [
+    [
+     "122261",
+     "Abierto",
+     "2026-12-08",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "122421",
+   "n": 7,
+   "techo": false,
+   "ultima": "2026-11-30",
+   "titulo_zoho": "ALTERNET",
+   "abiertos": [
+    [
+     "121640",
+     "Abierto",
+     "2026-11-30",
+     "Seguimiento reunion Alternet | Documentacion API"
+    ],
+    [
+     "121375",
+     "Abierto",
+     "2026-11-26",
+     "Contacto KAM Callpicker | ALTERNET"
+    ]
+   ]
+  },
+  {
+   "cid": "162131",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-25",
+   "titulo_zoho": "CP 162131 - ATP Sofom",
+   "abiertos": [
+    [
+     "121228",
+     "Abierto",
+     "2026-11-25",
+     "Contacto Callpicker KAM | ATP Sofom"
+    ]
+   ]
+  },
+  {
+   "cid": "333",
+   "n": 31,
+   "techo": false,
+   "ultima": "2026-12-01",
+   "titulo_zoho": "Agua Inmaculada CID. 333",
+   "abiertos": [
+    [
+     "121693",
+     "Pendiente",
+     "2026-12-01",
+     "Nuevo contacto Callpicker 2226360096"
+    ],
+    [
+     "121690",
+     "Pendiente",
+     "2026-12-01",
+     "Nuevo contacto Callpicker 2226360096"
+    ],
+    [
+     "121689",
+     "Pendiente",
+     "2026-12-01",
+     "Nuevo contacto Callpicker 2226360096"
+    ],
+    [
+     "121218",
+     "Pendiente",
+     "2026-11-25",
+     "Solicitud Info Funcionalidad Premium"
+    ],
+    [
+     "121135",
+     "Abierto",
+     "2026-11-24",
+     "Nuevo contacto KAM Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "24520",
+   "n": 7,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Baterias LTH",
+   "abiertos": [
+    [
+     "122287",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "6846",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Besser Vacuum",
+   "abiertos": []
+  },
+  {
+   "cid": "98635",
+   "n": 9,
+   "techo": false,
+   "ultima": "2026-11-25",
+   "titulo_zoho": "Biolaboratorio Sadat",
+   "abiertos": []
+  },
+  {
+   "cid": "161610",
+   "n": 4,
+   "techo": false,
+   "ultima": "2026-11-05",
+   "titulo_zoho": "Bliss credito libre",
+   "abiertos": [
+    [
+     "119218",
+     "Pendiente",
+     "2026-11-05",
+     "Burs AI [163432]: Canceled, Tags: SIP, API Llamadas"
+    ]
+   ],
+   "nota": "MISMA ficha que 173484 y 161499: el conector resuelve tres CIDs al mismo registro de Zoho."
+  },
+  {
+   "cid": "52196",
+   "n": 14,
+   "techo": false,
+   "ultima": "2026-11-26",
+   "titulo_zoho": "CH Desarrollos",
+   "abiertos": [
+    [
+     "121225",
+     "Abierto",
+     "2026-11-25",
+     "Contacto KAM Callpicker | CH Desarrollos"
+    ]
+   ]
+  },
+  {
+   "cid": "148775",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "CS7",
+   "abiertos": []
+  },
+  {
+   "cid": "140527",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-11-05",
+   "titulo_zoho": "Centinela Property",
+   "abiertos": []
+  },
+  {
+   "cid": "29132",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "CEMEPI",
+   "abiertos": []
+  },
+  {
+   "cid": "117416",
+   "n": 20,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "ClickBalance",
+   "abiertos": [
+    [
+     "122315",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ],
+    [
+     "119130",
+     "Pendiente",
+     "2026-11-04",
+     "Nuevo contacto Callpicker 5589505423"
+    ],
+    [
+     "119129",
+     "Pendiente",
+     "2026-11-04",
+     "Nuevo contacto Callpicker 5589505423"
+    ],
+    [
+     "119128",
+     "Pendiente",
+     "2026-11-04",
+     "Nuevo contacto Callpicker 5589505423"
+    ]
+   ]
+  },
+  {
+   "cid": "166742",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "KERN LIEBERS",
+   "abiertos": [
+    [
+     "122258",
+     "Abierto",
+     "2026-12-08",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "31044",
+   "n": 34,
+   "techo": false,
+   "ultima": "2026-12-01",
+   "titulo_zoho": "EASO",
+   "abiertos": [
+    [
+     "121314",
+     "Abierto",
+     "2026-11-26",
+     "Cancelacion de Extensiones"
+    ]
+   ]
+  },
+  {
+   "cid": "164581",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-10-30",
+   "titulo_zoho": "ECODELI",
+   "abiertos": [
+    [
+     "118845",
+     "Pendiente",
+     "2026-10-30",
+     "Revision conmutador"
+    ]
+   ]
+  },
+  {
+   "cid": "26924",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Desarrollo y Disciplinas de Vanguardia SC",
+   "abiertos": []
+  },
+  {
+   "cid": "85220",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-23",
+   "titulo_zoho": "Elery",
+   "abiertos": []
+  },
+  {
+   "cid": "169229",
+   "n": 4,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "GRUPO CENSERE",
+   "abiertos": [
+    [
+     "122265",
+     "Abierto",
+     "2026-12-08",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ],
+    [
+     "115633",
+     "Pendiente",
+     "2026-09-18",
+     "Integracion de Callpicker con Freshdesk"
+    ]
+   ]
+  },
+  {
+   "cid": "56655",
+   "n": 6,
+   "techo": false,
+   "ultima": "2026-10-28",
+   "titulo_zoho": "GS Trackme",
+   "abiertos": []
+  },
+  {
+   "cid": "164410",
+   "n": 23,
+   "techo": false,
+   "ultima": "2026-12-01",
+   "titulo_zoho": "Gigacable",
+   "abiertos": []
+  },
+  {
+   "cid": "100591",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Gruas el Toques",
+   "abiertos": [
+    [
+     "122314",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "180111",
+   "n": 8,
+   "techo": false,
+   "ultima": "2026-11-26",
+   "titulo_zoho": "Incatefo",
+   "abiertos": [
+    [
+     "121222",
+     "Abierto",
+     "2026-11-25",
+     "Contacto KAM Callpicker Grupo DC Mexico"
+    ],
+    [
+     "121082",
+     "Abierto",
+     "2026-11-24",
+     "Grupo DC Mexico [180111]: Canceled, Tags: PickupGroups"
+    ]
+   ]
+  },
+  {
+   "cid": "81735",
+   "n": 11,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "HOSPITAL SANTA ROSA DE VITERBO",
+   "abiertos": []
+  },
+  {
+   "cid": "170333",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-11-21",
+   "titulo_zoho": "HOTEL REAL DE MINAS SAN MIGUEL DE ALLENDE",
+   "abiertos": []
+  },
+  {
+   "cid": "161499",
+   "n": 4,
+   "techo": false,
+   "ultima": "2026-11-05",
+   "titulo_zoho": "Bliss credito libre",
+   "abiertos": [
+    [
+     "119218",
+     "Pendiente",
+     "2026-11-05",
+     "Burs AI [163432]: Canceled, Tags: SIP, API Llamadas"
+    ]
+   ],
+   "nota": "MISMA ficha que 173484 y 161610."
+  },
+  {
+   "cid": "189819",
+   "n": 8,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "iShop/Mixup",
+   "abiertos": [
+    [
+     "122312",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "117127",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Innovacion Hidraulica",
+   "abiertos": [
+    [
+     "122290",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "475",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Inteligencia Canina",
+   "abiertos": [
+    [
+     "122311",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ],
+    [
+     "116901",
+     "Abierto",
+     "2026-10-06",
+     "Revision de cuenta Callpicker - Inteligencia Canina"
+    ]
+   ]
+  },
+  {
+   "cid": "31805",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Lean Tools",
+   "abiertos": []
+  },
+  {
+   "cid": "42843",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Linden",
+   "abiertos": [
+    [
+     "122295",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker"
+    ]
+   ]
+  },
+  {
+   "cid": "53964",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Mas Suites",
+   "abiertos": []
+  },
+  {
+   "cid": "164518",
+   "n": 12,
+   "techo": false,
+   "ultima": "2026-11-27",
+   "titulo_zoho": "Mint Cargo",
+   "abiertos": [
+    [
+     "121483",
+     "Abierto",
+     "2026-11-27",
+     "Cotizacion Extenciones"
+    ]
+   ]
+  },
+  {
+   "cid": "162545",
+   "n": 60,
+   "techo": true,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Odontoprev",
+   "abiertos": [
+    [
+     "122268",
+     "Pendiente",
+     "2026-12-08",
+     "Bases - Usabilidad | Diciembre 26"
+    ],
+    [
+     "122238",
+     "Pendiente",
+     "2026-12-08",
+     "Plantillas de Respuesta Automatica Callpicker"
+    ],
+    [
+     "122074",
+     "Abierto",
+     "2026-12-05",
+     "Respuesta automatica: [Odontoprev] Bradescard"
+    ],
+    [
+     "121490",
+     "Abierto",
+     "2026-11-27",
+     "Actualizacion de costos/tarifas de WhatsApp Callpicker"
+    ],
+    [
+     "120144",
+     "Abierto",
+     "2026-11-13",
+     "Respuesta automatica: [Odontoprev] Generic"
+    ]
+   ]
+  },
+  {
+   "cid": "63382",
+   "n": 11,
+   "techo": false,
+   "ultima": "2026-12-07",
+   "titulo_zoho": "Omnitracs",
+   "abiertos": [
+    [
+     "121341",
+     "Abierto",
+     "2026-11-26",
+     "Contacto nuevo KAM Callpicker | Omnitracs"
+    ]
+   ]
+  },
+  {
+   "cid": "35312",
+   "n": 3,
+   "techo": false,
+   "ultima": "2026-11-05",
+   "titulo_zoho": "Pasteleria Antares",
+   "abiertos": []
+  },
+  {
+   "cid": "162029",
+   "n": 6,
+   "techo": false,
+   "ultima": "2026-11-20",
+   "titulo_zoho": "portalia",
+   "abiertos": []
+  },
+  {
+   "cid": "126",
+   "n": null,
+   "techo": null,
+   "ultima": null,
+   "nd": true,
+   "abiertos": []
+  },
+  {
+   "cid": "56252",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "RODAC SOLUCIONES INTEGRALES",
+   "abiertos": []
+  },
+  {
+   "cid": "147351",
+   "n": 28,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "GRUPO CONCORDIA AUTOMOTRIZ",
+   "abiertos": [
+    [
+     "118193",
+     "Abierto",
+     "2026-10-21",
+     "Concordia Automotriz CID 147351"
+    ]
+   ]
+  },
+  {
+   "cid": "178523",
+   "n": 17,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "Soberani",
+   "abiertos": [
+    [
+     "118943",
+     "Escalado",
+     "2026-11-01",
+     "SOBERANI [178523]: Canceled, Tags: PickupGroups, Stripe"
+    ]
+   ]
+  },
+  {
+   "cid": "178020",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Servidiesel",
+   "abiertos": []
+  },
+  {
+   "cid": "178011",
+   "n": 60,
+   "techo": true,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "Zebra Digital Marketing",
+   "abiertos": [
+    [
+     "122250",
+     "Pendiente",
+     "2026-12-08",
+     "LIVORA | ACTIVACION DE API"
+    ],
+    [
+     "122202",
+     "Pendiente",
+     "2026-12-08",
+     "Catamundi | accesos"
+    ],
+    [
+     "122161",
+     "Pendiente",
+     "2026-12-07",
+     "Codigos de verificacion"
+    ],
+    [
+     "121876",
+     "Pendiente",
+     "2026-12-02",
+     "Nueva Cuenta - [190913] Cateringxcatamundi"
+    ],
+    [
+     "121280",
+     "Abierto",
+     "2026-11-25",
+     "Creacion de cuentas | Livora"
+    ]
+   ],
+   "nota": "MISMA ficha que 172730 y 160374: tres CIDs, un solo registro de Zoho."
+  },
+  {
+   "cid": "23381",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "TAQUERIA EL PARIENTE",
+   "abiertos": []
+  },
+  {
+   "cid": "2094",
+   "n": 47,
+   "techo": false,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "Tech People",
+   "abiertos": [
+    [
+     "120091",
+     "Pendiente",
+     "2026-11-12",
+     "Jonathan Rodriguez"
+    ],
+    [
+     "120090",
+     "Pendiente",
+     "2026-11-12",
+     "Jonathan Rodriguez"
+    ],
+    [
+     "118872",
+     "Abierto",
+     "2026-10-30",
+     "Seguimiento Tech People"
+    ]
+   ]
+  },
+  {
+   "cid": "155537",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-03",
+   "titulo_zoho": "Torre 2 - Via Montejo",
+   "abiertos": [
+    [
+     "115950",
+     "Pendiente",
+     "2026-09-23",
+     "Respuesta automatica: Reporte diario Llamadas pendiente"
+    ]
+   ]
+  },
+  {
+   "cid": "176205",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-11-05",
+   "titulo_zoho": "Consultor Independiente",
+   "abiertos": []
+  },
+  {
+   "cid": "178812",
+   "n": 15,
+   "techo": false,
+   "ultima": "2026-12-04",
+   "titulo_zoho": "Univer Milenium",
+   "abiertos": [
+    [
+     "122038",
+     "Pendiente",
+     "2026-12-04",
+     "Nuevo contacto Callpicker 5581350956"
+    ],
+    [
+     "122024",
+     "Pendiente",
+     "2026-12-04",
+     "Nuevo contacto Callpicker 5581350956"
+    ],
+    [
+     "121968",
+     "Pendiente",
+     "2026-12-03",
+     "Nuevo contacto Callpicker 5581350956"
+    ]
+   ]
+  },
+  {
+   "cid": "180631",
+   "n": 5,
+   "techo": false,
+   "ultima": "2026-11-26",
+   "titulo_zoho": "VAEO Business Club",
+   "abiertos": []
+  },
+  {
+   "cid": "410",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "99 MINUTOS",
+   "abiertos": []
+  },
+  {
+   "cid": "144728",
+   "n": 12,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Alex Lyon Mexico",
+   "abiertos": []
+  },
+  {
+   "cid": "48866",
+   "n": 60,
+   "techo": true,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "BATTERY MART",
+   "abiertos": [
+    [
+     "121756",
+     "Pendiente",
+     "2026-12-01",
+     "Llamadas perdidas que no sonaron"
+    ],
+    [
+     "121743",
+     "Pendiente",
+     "2026-12-01",
+     "Fila SIP no ofrecio llamada a extension disponible"
+    ],
+    [
+     "121478",
+     "Pendiente",
+     "2026-11-27",
+     "Marycarmen"
+    ],
+    [
+     "120999",
+     "Pendiente",
+     "2026-11-23",
+     "Marycarmen"
+    ]
+   ]
+  },
+  {
+   "cid": "23220",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Conaip",
+   "abiertos": []
+  },
+  {
+   "cid": "176685",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Campus Residencias",
+   "abiertos": []
+  },
+  {
+   "cid": "148520",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Corporativo Fenix",
+   "abiertos": []
+  },
+  {
+   "cid": "180032",
+   "n": 26,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "DALE DESARROLLOS",
+   "abiertos": [
+    [
+     "121941",
+     "Pendiente",
+     "2026-12-03",
+     "Problemas con respuestas de agente IA"
+    ]
+   ]
+  },
+  {
+   "cid": "6856",
+   "n": 3,
+   "techo": false,
+   "ultima": "2026-11-12",
+   "titulo_zoho": "El surtidor",
+   "abiertos": []
+  },
+  {
+   "cid": "168973",
+   "n": 60,
+   "techo": true,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "Acciona.com",
+   "abiertos": [
+    [
+     "122225",
+     "Pendiente",
+     "2026-12-08",
+     "Integracion con Pipedrive demo CAPITAL C"
+    ],
+    [
+     "122187",
+     "Pendiente",
+     "2026-12-08",
+     "Consumo Promedio AV FRISA"
+    ],
+    [
+     "122145",
+     "Pendiente",
+     "2026-12-07",
+     "Agente proactivo FRISA - Resultados de pruebas"
+    ],
+    [
+     "122118",
+     "Pendiente",
+     "2026-12-07",
+     "Autorizacion De numero Whatsapp meta NYIT"
+    ],
+    [
+     "121741",
+     "Pendiente",
+     "2026-12-01",
+     "Integracion Callpicker-Salesforce: leads"
+    ],
+    [
+     "121672",
+     "Escalado",
+     "2026-12-01",
+     "Agente virtual: nueva tipificacion"
+    ],
+    [
+     "121125",
+     "Pendiente",
+     "2026-11-24",
+     "Incidencia CallPicker Chat"
+    ],
+    [
+     "120997",
+     "Pendiente",
+     "2026-11-23",
+     "Integracion con Monday"
+    ],
+    [
+     "119932",
+     "Abierto",
+     "2026-11-11",
+     "[#50266] Transcripcion de la conversacion"
+    ],
+    [
+     "119078",
+     "Pendiente",
+     "2026-11-03",
+     "Jose Antonio Romero Reyes"
+    ]
+   ]
+  },
+  {
+   "cid": "4718",
+   "n": null,
+   "techo": null,
+   "ultima": null,
+   "nd": true,
+   "abiertos": []
+  },
+  {
+   "cid": "150369",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "GVA",
+   "abiertos": []
+  },
+  {
+   "cid": "163915",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "CP 163915 - Global marketing solutions",
+   "abiertos": []
+  },
+  {
+   "cid": "176345",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Global Trust Solutions EZQ",
+   "abiertos": []
+  },
+  {
+   "cid": "168",
+   "n": 18,
+   "techo": false,
+   "ultima": "2026-11-06",
+   "titulo_zoho": "Grupo Garmo",
+   "abiertos": [
+    [
+     "119532",
+     "Pendiente",
+     "2026-11-06",
+     "Nuevo contacto Callpicker 8110605499"
+    ],
+    [
+     "119526",
+     "Pendiente",
+     "2026-11-06",
+     "Nuevo contacto Callpicker 8110605499"
+    ],
+    [
+     "118698",
+     "Pendiente",
+     "2026-10-28",
+     "Nuevo contacto Callpicker 8110605499"
+    ],
+    [
+     "118697",
+     "Pendiente",
+     "2026-10-28",
+     "Nuevo contacto Callpicker 8110605499"
+    ]
+   ]
+  },
+  {
+   "cid": "112607",
+   "n": 17,
+   "techo": false,
+   "ultima": "2026-11-23",
+   "titulo_zoho": "HomiRent",
+   "abiertos": [
+    [
+     "120757",
+     "Abierto",
+     "2026-11-20",
+     "[#50040] Transcripcion de la conversacion"
+    ],
+    [
+     "120756",
+     "Abierto",
+     "2026-11-20",
+     "[#50040] Transcripcion de la conversacion"
+    ]
+   ]
+  },
+  {
+   "cid": "130197",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-08-11",
+   "titulo_zoho": "Hotel Singular Mexico",
+   "abiertos": []
+  },
+  {
+   "cid": "97886",
+   "n": 20,
+   "techo": false,
+   "ultima": "2026-12-03",
+   "titulo_zoho": "IMAGEN DENTAL AMT",
+   "abiertos": []
+  },
+  {
+   "cid": "129593",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-08-10",
+   "titulo_zoho": "INBROTEK SERVICIOS",
+   "abiertos": []
+  },
+  {
+   "cid": "30023",
+   "n": 14,
+   "techo": false,
+   "ultima": "2026-12-09",
+   "titulo_zoho": "JUSTO",
+   "abiertos": [
+    [
+     "122306",
+     "Abierto",
+     "2026-12-09",
+     "Seguimiento de tu nuevo KAM en Callpicker | Not Just"
+    ],
+    [
+     "120401",
+     "Pendiente",
+     "2026-11-17",
+     "Baja de Lineas"
+    ]
+   ],
+   "nota": "MISMA ficha que la cuenta Not Just del primer lote: el ticket 120401 es el mismo."
+  },
+  {
+   "cid": "127502",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "cp126871",
+   "abiertos": []
+  },
+  {
+   "cid": "157128",
+   "n": 2,
+   "techo": false,
+   "ultima": "2026-11-13",
+   "titulo_zoho": "Logymex",
+   "abiertos": []
+  },
+  {
+   "cid": "166495",
+   "n": 7,
+   "techo": false,
+   "ultima": "2026-11-20",
+   "titulo_zoho": "Latinx",
+   "abiertos": []
+  },
+  {
+   "cid": "163934",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "CP 163934 - MB Signature Properties",
+   "abiertos": []
+  },
+  {
+   "cid": "213",
+   "n": 7,
+   "techo": false,
+   "ultima": "2026-12-01",
+   "titulo_zoho": "MKG",
+   "abiertos": [
+    [
+     "121684",
+     "Pendiente",
+     "2026-12-01",
+     "Cotizacion transcripcion de llamadas - MKG"
+    ]
+   ]
+  },
+  {
+   "cid": "145071",
+   "n": 1,
+   "techo": false,
+   "ultima": "2026-11-05",
+   "titulo_zoho": "Maim",
+   "abiertos": []
+  },
+  {
+   "cid": "10546",
+   "n": 12,
+   "techo": false,
+   "ultima": "2026-11-13",
+   "titulo_zoho": "Mas clic",
+   "abiertos": []
+  },
+  {
+   "cid": "35133",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Neopraxis",
+   "abiertos": []
+  },
+  {
+   "cid": "924",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Octhopus",
+   "abiertos": []
+  },
+  {
+   "cid": "172782",
+   "n": 30,
+   "techo": false,
+   "ultima": "2026-12-01",
+   "titulo_zoho": "PULPI",
+   "abiertos": [
+    [
+     "121385",
+     "Pendiente",
+     "2026-11-26",
+     "El cobro de Meta por mensajes de atencion"
+    ]
+   ]
+  },
+  {
+   "cid": "138130",
+   "n": 3,
+   "techo": false,
+   "ultima": "2026-11-29",
+   "titulo_zoho": "Perfiles y aceros Cuajimalpa",
+   "abiertos": [
+    [
+     "121536",
+     "Abierto",
+     "2026-11-29",
+     "Tienes un Buzon de Voz de 8186026440"
+    ],
+    [
+     "119199",
+     "Abierto",
+     "2026-11-04",
+     "Tienes un Buzon de Voz de 5566204523"
+    ],
+    [
+     "118497",
+     "Abierto",
+     "2026-10-26",
+     "Tienes un Buzon de Voz de 5513925613"
+    ]
+   ]
+  },
+  {
+   "cid": "172730",
+   "n": 60,
+   "techo": true,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "Zebra Digital Marketing",
+   "abiertos": [
+    [
+     "122250",
+     "Pendiente",
+     "2026-12-08",
+     "LIVORA | ACTIVACION DE API"
+    ],
+    [
+     "122202",
+     "Pendiente",
+     "2026-12-08",
+     "Catamundi | accesos"
+    ],
+    [
+     "122161",
+     "Pendiente",
+     "2026-12-07",
+     "Codigos de verificacion"
+    ],
+    [
+     "121876",
+     "Pendiente",
+     "2026-12-02",
+     "Nueva Cuenta - [190913] Cateringxcatamundi"
+    ],
+    [
+     "121280",
+     "Abierto",
+     "2026-11-25",
+     "Creacion de cuentas | Livora"
+    ]
+   ],
+   "nota": "MISMA ficha que 178011 y 160374."
+  },
+  {
+   "cid": "171225",
+   "n": 10,
+   "techo": false,
+   "ultima": "2026-12-07",
+   "titulo_zoho": "plennia",
+   "abiertos": [
+    [
+     "121832",
+     "Pendiente",
+     "2026-12-02",
+     "Intermitencias en mensajeria"
+    ]
+   ]
+  },
+  {
+   "cid": "230",
+   "n": 33,
+   "techo": false,
+   "ultima": "2026-12-07",
+   "titulo_zoho": "Prevision Legal",
+   "abiertos": [
+    [
+     "122113",
+     "Abierto",
+     "2026-12-07",
+     "Respuesta automatica: 1 Missed call on Prevision Legal"
+    ]
+   ]
+  },
+  {
+   "cid": "154418",
+   "n": 8,
+   "techo": false,
+   "ultima": "2026-12-06",
+   "titulo_zoho": "son 3 diferentes",
+   "abiertos": [],
+   "nota": "El NOMBRE del registro en Zoho es literalmente 'son 3 diferentes'. No es un error de lectura."
+  },
+  {
+   "cid": "127457",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "SG LOCALIZACION",
+   "abiertos": []
+  },
+  {
+   "cid": "156135",
+   "n": 9,
+   "techo": false,
+   "ultima": "2026-12-07",
+   "titulo_zoho": "cp156135",
+   "abiertos": []
+  },
+  {
+   "cid": "82366",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Sommet Bienes Raices",
+   "abiertos": []
+  },
+  {
+   "cid": "177360",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Trustworthy Business Services Glz",
+   "abiertos": []
+  },
+  {
+   "cid": "180846",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "TURBODAYS",
+   "abiertos": []
+  },
+  {
+   "cid": "160374",
+   "n": 60,
+   "techo": true,
+   "ultima": "2026-12-08",
+   "titulo_zoho": "Zebra Digital Marketing",
+   "abiertos": [
+    [
+     "122250",
+     "Pendiente",
+     "2026-12-08",
+     "LIVORA | ACTIVACION DE API"
+    ],
+    [
+     "122202",
+     "Pendiente",
+     "2026-12-08",
+     "Catamundi | accesos"
+    ],
+    [
+     "122161",
+     "Pendiente",
+     "2026-12-07",
+     "Codigos de verificacion"
+    ],
+    [
+     "121876",
+     "Pendiente",
+     "2026-12-02",
+     "Nueva Cuenta - [190913] Cateringxcatamundi"
+    ],
+    [
+     "121280",
+     "Abierto",
+     "2026-11-25",
+     "Creacion de cuentas | Livora"
+    ]
+   ],
+   "nota": "MISMA ficha que 178011 y 172730."
+  },
+  {
+   "cid": "164238",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Zibahome",
+   "abiertos": []
+  },
+  {
+   "cid": "165190",
+   "n": 0,
+   "techo": false,
+   "ultima": null,
+   "titulo_zoho": "Capela",
+   "abiertos": []
+  }
+ ]
+}

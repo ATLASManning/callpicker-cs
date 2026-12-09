@@ -57,28 +57,62 @@ import urllib.request
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', line_buffering=True)
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BARRIDOS = [os.path.join(RAIZ, 'data', 'barrido-comunicaciones-2026-12-09.json'),
-            os.path.join(RAIZ, 'data', 'barrido-comunicaciones-2026-12-09-lote2.json')]
+            os.path.join(RAIZ, 'data', 'barrido-comunicaciones-2026-12-09-lote2.json'),
+            os.path.join(RAIZ, 'data', 'barrido-comunicaciones-2026-12-09-lote3.json')]
 HOY = '2026-12-09'
 
 # ── EL RUIDO QUE NO ES UN TICKET ─────────────────────────────────────────────
 #
 # Una condición de alerta construida sobre «tickets abiertos» a secas se
-# dispara con basura. Medido en las 73 cuentas de este barrido: de 86 tickets
-# abiertos, 31 son avisos que el propio sistema genera y nadie cierra.
+# dispara con basura. Las clases salieron de barrer las 227 cuentas, no de
+# imaginarlas: las dos últimas aparecieron SÓLO al pasar de 73 a 227, y si
+# hubiéramos cerrado el filtro con las primeras 73 se habrían colado.
 #
 #   «Nuevo contacto Callpicker 5550140326»  — un número que llamó. Colegio
 #       Newland tiene NUEVE, cinco de ellos del mismo teléfono y el mismo día.
 #   «Automatic reply:» / «Respuesta automática:» — el fuera-de-oficina del
-#       cliente contestándole a un aviso nuestro.
+#       cliente contestándole a un aviso nuestro. También cae aquí
+#       «Respuesta automática: 1 Missed call on …» (Previsión Legal).
 #   «[Service Desk #…] Fulano resolvió» / «Transcripción de la conversación»
 #       — notificaciones de otro sistema.
+#   «Tienes un Buzón de Voz de 8186026440» — aviso de buzón. Perfiles y Aceros
+#       Cuajimalpa tiene TRES abiertos y NADA más: sus tres «tickets abiertos»
+#       son tres buzones que nadie cerró. Sin esta clase, esa cuenta entraría
+#       al tablero como una cuenta con tres incidencias.
+#   «[cuenta] [CID]: Canceled, Tags: …» — volcado del sistema de provisión.
+#       NO es una cancelación de contrato: dice «Canceled» y eso es justo lo
+#       que lo hace peligroso de contar como riesgo. Seis cuentas lo traen.
 #
 # Se separan, no se borran: un conteo que esconde lo que descartó es el mismo
 # problema por el otro lado. [[feedback-tablas-deben-cerrar]]
 import re
 RUIDO = re.compile(
     u'^(nuevo contacto callpicker|automatic reply|respuesta autom|'
-    u'\\[service desk|\\[#\\d+\\] transcripci)', re.I)
+    u'\\[service desk|\\[#\\d+\\] transcripci|tienes un buz)', re.I)
+RUIDO_DENTRO = re.compile(u'\\]:\\s*canceled,\\s*tags', re.I)
+
+# ── EL RELEVO DE KAM VA APARTE ───────────────────────────────────────────────
+#
+# No es ruido: es trabajo real. Pero son 28 tickets abiertos EN MASA el 8 y el
+# 9 de diciembre, y medir su edad junto con los de servicio hundiría la
+# mediana a la que luego se le cuelga el umbral.
+KAM = re.compile(u'(nuevo kam|contacto kam|kam callpicker|contacto callpicker kam)', re.I)
+
+# ── LO QUE NO SE PUEDE CLASIFICAR SIN LEER EL HILO ───────────────────────────
+#
+# Hay tickets cuyo asunto es sólo un nombre de persona: «Marycarmen»,
+# «Jonathan Rodríguez», «Zoraida Vargas». Puede ser una escalación o puede
+# ser nada, y no hay forma de saberlo sin abrir el hilo.
+#
+# El primer intento fue una regex de «1 a 4 palabras capitalizadas», y SE
+# COMIÓ TICKETS REALES: «Nuevas Extensiones», «Cotización Extenciones»,
+# «Soporte Línea». Un filtro que manda una venta de extensiones al cubo de
+# «no clasificable» es peor que no tener filtro, porque la saca del conteo
+# sin que nada falle. Así que NO se separan: se quedan en C, donde se
+# cuentan, y sólo se SEÑALAN para que alguien los lea.
+# [[feedback-verificar-antes-asegurar]] [[feedback-cero-sin-medicion]]
+SENALA = re.compile(u'^(marycarmen|jonathan rodr|zoraida vargas|usuario$|'
+                    u'jesus diaz|jose antonio romero)', re.I)
 
 
 def env(clave):
@@ -138,11 +172,25 @@ def main():
         if c and c.get('cid'):
             silPorCid[str(c['cid'])] = a
 
-    A, B, C, ruido, sinAlerta = [], [], [], [], []
+    A, B, C, ruido, kam, nombre, sinAlerta, nomedible = [], [], [], [], [], [], [], []
     for cid, d in leido.items():
         a = silPorCid.get(cid)
         for t in d.get('abiertos') or []:
-            (ruido if RUIDO.match(t[3] or u'') else C).append((d, t))
+            asunto = t[3] or u''
+            if RUIDO.match(asunto) or RUIDO_DENTRO.search(asunto):
+                ruido.append((d, t))
+            elif KAM.search(asunto):
+                kam.append((d, t))
+            else:
+                C.append((d, t))
+                if SENALA.match(asunto.strip()):
+                    nombre.append((d, t))
+        # Un CID que el conector no conoce, o que le devuelve la pantalla de
+        # login, NO es un cero. Sale del cruce por su propia puerta.
+        if d.get('nd') or d.get('login') or d.get('n') is None:
+            nomedible.append((d, u'no conoce el CID' if d.get('nd')
+                                 else u'sirve la pantalla de login'))
+            continue
         if not a:
             sinAlerta.append(d)
             continue
@@ -185,23 +233,64 @@ def main():
               (d['cons'], d['empresa'][:30], d['asesor'],
                format(a.get('mrr_actual') or 0, ',.0f'), a['tipo'], por))
 
-    print(u'\n  C · TICKETS ABIERTOS / PENDIENTES QUE EL TABLERO NO MIDE  (%d reales'
-          u' + %d de ruido)' % (len(C), len(ruido)))
-    print(u'  ' + u'-' * 76)
-    C.sort(key=lambda x: -dias(x[1][2], HOY))
-    for d, t in C:
-        print(u'  %4d d  %-5s %-24s #%-7s %-10s %s' %
-              (dias(t[2], HOY), d['cons'], d['empresa'][:24], t[0], t[1], t[3][:52]))
+    # Una fecha vacía NO vale 0 días: se queda fuera del orden y del umbral,
+    # y se dice cuántas fueron.
+    def edad(t):
+        return dias(t[2], HOY) if t[2] else None
 
-    print(u'\n  ruido descartado (avisos que genera el propio sistema), por cuenta:')
+    print(u'\n  C · TICKETS ABIERTOS / PENDIENTES QUE EL TABLERO NO MIDE  (%d)' % len(C))
+    print(u'  ' + u'-' * 76)
+    C.sort(key=lambda x: -(edad(x[1]) if edad(x[1]) is not None else -1))
+    for d, t in C:
+        e = edad(t)
+        print(u'  %6s  %-5s %-24s #%-7s %-10s %s' %
+              (u'%d d' % e if e is not None else u's/f',
+               d['cons'], d['empresa'][:24], t[0], t[1], t[3][:52]))
+
+    print(u'\n  LO QUE SE SEPARÓ DE C, Y POR QUÉ  ' + u'-' * 42)
+    print(u'  %3d · ruido: avisos que genera el propio sistema y nadie cierra.' % len(ruido))
     porCuentaRuido = {}
     for d, t in ruido:
         porCuentaRuido[d['cons']] = porCuentaRuido.get(d['cons'], 0) + 1
-    print(u'    ' + u' · '.join(u'%s %d' % (k, v) for k, v in
-                                sorted(porCuentaRuido.items(), key=lambda x: -x[1])))
+    print(u'        ' + u' · '.join(u'%s %d' % (k, v) for k, v in
+                                    sorted(porCuentaRuido.items(), key=lambda x: -x[1])))
+    print(u'  %3d · relevo de KAM: campaña abierta en masa el 8 y 9 de diciembre.' % len(kam))
+    print(u'        Es trabajo REAL, pero medir su edad hundiría la mediana, así que')
+    print(u'        va aparte. Son %d cuentas.' % len(set(d['cons'] for d, _ in kam)))
+    print(u'  %3d · SEÑALADOS, no separados: el asunto es sólo un nombre de persona.' % len(nombre))
+    print(u'        Siguen CONTANDO dentro de los %d de arriba. Hay que leer el hilo' % len(C))
+    print(u'        para saber si son una escalación o nada; no se adivina.')
+    for d, t in nombre:
+        print(u'        %-5s %-24s #%-7s %-10s «%s»'
+              % (d['cons'], d['empresa'][:24], t[0], t[1], t[3][:40]))
+
+    # ASSERT DE CIERRE: los cubos tienen que sumar los tickets leídos.
+    leidosAb = sum(len(d.get('abiertos') or []) for d in leido.values())
+    # `nombre` NO entra en la suma: son un SUBCONJUNTO señalado dentro de C,
+    # no un cubo aparte. Sumarlo fue el primer intento y el assert lo cazó.
+    assert len(C) + len(ruido) + len(kam) == leidosAb, \
+        u'los cubos de tickets NO cierran: %d+%d+%d != %d' % (
+            len(C), len(ruido), len(kam), leidosAb)
+    print(u'\n  cierre de tickets: %d reales + %d ruido + %d KAM = %d leídos  OK'
+          % (len(C), len(ruido), len(kam), leidosAb))
+    assert len(A) + len(B) == len(sil), \
+        u'las alertas de silencio NO cierran: %d+%d != %d' % (len(A), len(B), len(sil))
+    print(u'  cierre de alertas: %d en A + %d en B = %d abiertas  OK'
+          % (len(A), len(B), len(sil)))
+    tot = len(A) + len(B) + len(sinAlerta) + len(nomedible)
+    assert tot == len(leido), \
+        u'las cuentas NO cierran: %d != %d barridas' % (tot, len(leido))
+    print(u'  cierre de cuentas: %d con alerta + %d sin alerta + %d no medible = %d  OK'
+          % (len(A) + len(B), len(sinAlerta), len(nomedible), len(leido)))
+
+    if nomedible:
+        print(u'\n  NO MEDIBLE  (%d)  ' % len(nomedible) + u'-' * 52)
+        print(u'  El conector contestó, pero no con una ficha. Esto NO es un cero.')
+        for d, por in nomedible:
+            print(u'    CID %-8s %-30s %s' % (d['cid'], d['empresa'][:30], por))
 
     # El umbral se MIDE, no se elige: la distribución de edades de los reales.
-    edades = sorted(dias(t[2], HOY) for _, t in C)
+    edades = sorted(e for e in (edad(t) for _, t in C) if e is not None)
     if edades:
         def pct(p):
             return edades[min(len(edades) - 1, int(len(edades) * p))]
