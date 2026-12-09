@@ -341,6 +341,19 @@ export default function ComunicacionPage() {
               <span style={{ background: 'transparent', color: INK, fontSize: 12, fontWeight: 700, letterSpacing: 0.3 }}>
                 TICKETS ABIERTOS QUE EL TABLERO NO MIDE
               </span>
+              {/* El submódulo de observaciones. La mesa enseña QUÉ hay abierto;
+                  el análisis enseña DÓNDE lo que concluye el tablero deja de
+                  sostenerse. Son dos preguntas distintas y dos pantallas. */}
+              <a
+                href="/comunicacion/analisis"
+                style={{
+                  marginLeft: 'auto', display: 'inline-flex', alignItems: 'center',
+                  gap: 5, fontSize: 12, fontWeight: 600, color: AZUL,
+                  textDecoration: 'none',
+                }}
+              >
+                Ver observaciones por cuenta →
+              </a>
             </div>
             <div style={{ fontSize: 11.5, color: INK_M, lineHeight: 1.6 }}>
               {/* LA FECHA DEL CORTE VA EN LA CARA, SIEMPRE. Un número sin fecha

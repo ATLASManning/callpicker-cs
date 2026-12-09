@@ -23,7 +23,8 @@
     "mide:distintivo": "ts-node --project tsconfig.import.json -r ./scripts/alias-ts.js scripts/mide-cuenta-o-cliente.ts",
     "mide:universo": "ts-node --project tsconfig.import.json -r ./scripts/alias-ts.js scripts/mide-universo-entregas.ts",
     "test:barrido": "ts-node --project tsconfig.import.json scripts/test-comunicaciones-barrido.ts",
-    "mide:pastillas-comunicacion": "ts-node --project tsconfig.import.json scripts/mide-pastillas-comunicacion.ts"
+    "mide:pastillas-comunicacion": "ts-node --project tsconfig.import.json scripts/mide-pastillas-comunicacion.ts",
+    "reanaliza:comunicaciones": "ts-node --project tsconfig.import.json -r ./scripts/ws-global.js -r ./scripts/alias-ts.js scripts/reanaliza-cuentas-comunicaciones.ts"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
