@@ -292,6 +292,108 @@ export function comunicacionesDe(
 }
 
 /**
+ * El corte, leído UNA vez por proceso. Son tres archivos del repositorio que
+ * no cambian en caliente, así que releerlos en cada cuenta de un dossier de
+ * 227 sería leer disco 227 veces para el mismo dato.
+ */
+let _cache: BarridoComunicaciones | null = null
+export function barridoCacheado(raiz = process.cwd()): BarridoComunicaciones {
+  if (!_cache) _cache = cargarBarrido(raiz)
+  return _cache
+}
+
+/**
+ * LA FRASE QUE VE ATLAS, para UNA cuenta.
+ *
+ * Vive aquí y no en `lib/atlas-context.ts` por dos razones. La primera es que
+ * así se puede probar sin montar el contexto entero. La segunda es la que
+ * importa: **recortar lo que ve un modelo en silencio cambia una fuga por una
+ * mentira**. Si la prosa se arma a pedazos en la plantilla del dossier, el día
+ * que alguien le meta un `slice` para que quepa, Atlas va a leer «tickets
+ * abiertos: 3 —» y completar la frase él. Aquí se arma entera, se le pone
+ * límite explícito, y se DICE cuántos se dejaron fuera.
+ * Ver [[feedback-contexto-ia-sin-huecos]].
+ *
+ * Las tres cosas que la frase tiene que dejar cerradas:
+ *
+ *   · LO QUE SÍ SABE — conteo, fecha de la última, y los tickets abiertos
+ *     reales con folio, estado, edad y asunto. Con la FECHA DEL CORTE pegada,
+ *     porque un dato sin fecha lo trata como si fuera de hoy.
+ *   · LO QUE SIGUE SIN SABER — el CONTENIDO: qué se dijo en una llamada, el
+ *     cuerpo de un correo, la conversación de WhatsApp. El conector enseña el
+ *     análisis de cada llamada en su pantalla, pero eso no entra en el corte.
+ *   · LO QUE NO ES CERO — las seis cuentas que el conector no supo leer.
+ */
+export function fraseParaAtlas(
+  m: Medicion<ComunicacionesCuenta>,
+  liga: string | null,
+  corte: string,
+  maxTickets = 8,
+): string {
+  if (!m.medible || !m.valor) {
+    return `${liga ? `${liga}\n    ` : ''}NO MEDIBLE en el corte del ${corte}: `
+      + `${m.motivo ?? 'sin motivo registrado'}\n`
+      + `    Eso NO es un cero y NO es «no habla con nosotros». Es que no se pudo leer. `
+      + `PROHIBIDO responder que esta cuenta no tiene comunicaciones.`
+  }
+
+  const v = m.valor
+  const reales = v.ticketsReales
+  const ruido = v.tickets.length - reales.length
+  const muestra = [...reales].sort((a, b) => (b.dias ?? -1) - (a.dias ?? -1))
+  const enseña = muestra.slice(0, maxTickets)
+  const fuera = muestra.length - enseña.length
+
+  const lineas: string[] = []
+  if (liga) lineas.push(liga)
+
+  lineas.push(
+    `CORTE DEL ${corte} (lectura manual con sesión; no es un flujo vivo). `
+    + `${v.techo
+        ? `El conector rotuló «las más recientes», así que ${v.total} es un TOPE, no un total`
+        : `${v.total} comunicaciones en total`}`
+    + `, de TODO Callpicker —Soporte, Ventas, Facturación, Provisión—, no sólo de SAC.`)
+
+  lineas.push(v.ultima
+    ? `Última comunicación de CUALQUIER área: ${v.ultima}`
+      + `${v.diasDesdeUltima !== null ? ` (hace ${v.diasDesdeUltima} días al corte)` : ''}.`
+      + ` OJO: esto NO contradice una alerta de silencio, que mide los seguimientos de la`
+      + ` mesa KAM. Las dos pueden ser verdad: habló con Soporte y el asesor no la tocó.`
+    : `La fuente no declaró fecha de última comunicación. No es que no haya: no se leyó.`)
+
+  if (reales.length === 0) {
+    lineas.push(`Tickets abiertos de trabajo real al corte: NINGUNO.`
+      + `${ruido ? ` (${ruido} avisos del sistema separados: buzones, respuestas automáticas, volcados de provisión.)` : ''}`)
+  } else {
+    lineas.push(`Tickets ABIERTOS de trabajo real al corte: ${reales.length}`
+      + `${ruido ? ` (+${ruido} avisos del sistema, separados a propósito: buzones de voz, respuestas automáticas y volcados de provisión que dicen «Canceled» sin ser una cancelación)` : ''}:`)
+    for (const t of enseña) {
+      lineas.push(`  · #${t.folio} ${t.estado}`
+        + `${t.dias !== null ? `, ${t.dias} días abierto` : ', sin fecha de apertura'}`
+        + `: «${t.asunto}»`)
+    }
+    if (fuera > 0) {
+      // SE DICE CUÁNTOS FALTAN. Un recorte callado es lo que el modelo rellena.
+      lineas.push(`  · y ${fuera} más que NO caben aquí —son ${reales.length} en total—. `
+        + `Si la pregunta es de tickets, di que hay ${reales.length} y manda a la liga.`)
+    }
+  }
+
+  if (v.cidsColapsados.length) {
+    lineas.push(`OJO: el conector resuelve ${v.cidsColapsados.length + 1} CIDs distintos `
+      + `(${[v.cid, ...v.cidsColapsados].join(', ')}) a la MISMA ficha de Zoho `
+      + `«${v.tituloZoho ?? '?'}». Esos tickets son los mismos, no se suman.`)
+  }
+
+  lineas.push(`LO QUE NO SABES: el CONTENIDO. Qué se dijo en una llamada, el cuerpo de un `
+    + `correo, la conversación de WhatsApp. Eso NO está en el corte —se abre en la liga, con `
+    + `la sesión de Google de Callpicker de quien pregunta—. Tampoco sabes nada posterior al `
+    + `${corte}. No lo resumas, no lo cites, no lo caracterices.`)
+
+  return lineas.join('\n    ')
+}
+
+/**
  * Los folios únicos de un conjunto de cuentas. Deduplica porque tres CIDs
  * pueden traer la misma ficha: sin esto, Zebra Digital Marketing aporta
  * quince tickets donde hay cinco.

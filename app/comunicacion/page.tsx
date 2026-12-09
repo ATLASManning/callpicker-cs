@@ -39,18 +39,28 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import PageHeader from '@/components/PageHeader'
-import { ExternalLink, Search, MessageSquare, Info } from 'lucide-react'
+import { ExternalLink, Search, MessageSquare, Info, Clock } from 'lucide-react'
 
 /* La liga vive en `lib/comunicaciones-liga.ts`, NO aquí: un archivo de página
    no puede tener exports con nombre —`next build` lo rechaza aunque `tsc` lo
    dé por bueno— y además la van a usar la ficha de cuenta y Alertas. */
 import { ligaConector } from '@/lib/comunicaciones-liga'
+/* Un color de marca sobre blanco NO sirve a secas: el verde `#22C55E` mide
+   2.28:1. Las pastillas de edad se CALCULAN. Ver
+   [[atlas-dashboard-contrast-architecture]], 10ª ronda. */
+import { pastillaClara } from '@/lib/contraste'
 
 const INK    = '#202E3B'
 const INK_M  = '#3D4B5C'
 const AZUL   = '#2696F1'
 const BORDE  = '#E3E9F0'
 const FONDO  = '#F5F8FB'
+
+/* El umbral de la mesa. Medido sobre los 90 tickets reales del corte: mediana
+   13 d, p75 26 d, máx 138 d; a 30 d disparan 17 en 15 cuentas (19%). No es
+   una condición de alerta —eso necesita tabla y autorización—, es el corte
+   visual de esta pantalla. */
+const UMBRAL_DIAS = 30
 
 interface Cuenta {
   id: string
@@ -60,12 +70,57 @@ interface Cuenta {
   asesor: string | null
 }
 
+/* ── EL CORTE ────────────────────────────────────────────────────────────── */
+
+interface TicketCorte {
+  folio: string
+  estado: string
+  abiertoEn: string | null
+  asunto: string
+  clase: string
+  dias: number | null
+}
+
+interface CuentaCorte {
+  cid: string
+  tituloZoho: string | null
+  total: number
+  techo: boolean
+  ultima: string | null
+  diasDesdeUltima: number | null
+  cidsColapsados: string[]
+  tickets: TicketCorte[]
+}
+
+interface Corte {
+  cortadoEn: string
+  lectura: string
+  cuentas: CuentaCorte[]
+  noMedibles: { cid: string; motivo: string | null }[]
+}
+
+/** Las seis clases que NO son trabajo de mesa, con su nombre en castellano. */
+const RUIDO_NOMBRE: Record<string, string> = {
+  'aviso-contacto':       'un número llamó',
+  'respuesta-automatica': 'fuera de oficina',
+  'notificacion-sistema': 'aviso de otro sistema',
+  'aviso-buzon':          'buzón de voz',
+  'volcado-provision':    'volcado de provisión',
+  'relevo-kam':           'relevo de KAM',
+}
+
 export default function ComunicacionPage() {
   const [cuentas, setCuentas] = useState<Cuenta[]>([])
   const [cargando, setCargando] = useState(true)
   const [busca, setBusca] = useState('')
   const [asesor, setAsesor] = useState('')
   const [libre, setLibre] = useState('')
+  const [corte, setCorte] = useState<Corte | null>(null)
+  /* TRES ESTADOS, NO DOS. Si el corte no se pudo leer, la mesa dice que no se
+     pudo leer — NO se pinta vacía, porque una mesa vacía se lee como «no hay
+     tickets atascados», que es lo contrario de lo que pasó.
+     [[feedback-cero-sin-medicion]] */
+  const [corteFalla, setCorteFalla] = useState<string | null>(null)
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -81,6 +136,19 @@ export default function ComunicacionPage() {
           asesor: (x.asesor as string) ?? null,
         })),
       )
+
+      try {
+        const r = await fetch('/api/comunicaciones/barrido')
+        const j = await r.json()
+        if (!r.ok || j?.error) {
+          setCorteFalla(String(j?.error ?? `la consulta respondió ${r.status}`))
+        } else {
+          setCorte(j as Corte)
+          setCorteFalla(null)
+        }
+      } catch (e) {
+        setCorteFalla(e instanceof Error ? e.message : 'no respondió')
+      }
     } finally {
       setCargando(false)
     }
@@ -113,6 +181,79 @@ export default function ComunicacionPage() {
 
   const abrir = (q: string) => window.open(ligaConector(q), '_blank', 'noopener,noreferrer')
 
+  /* ── LA MESA ──────────────────────────────────────────────────────────────
+   *
+   * Se arma con DOS cuidados que no son adorno:
+   *
+   * 1. DEDUPLICA POR FOLIO. El conector resuelve tres CIDs distintos a la
+   *    misma ficha de Zoho —tres devuelven «Zebra Digital Marketing» con los
+   *    mismos cinco tickets, tres devuelven «Bliss crédito libre»—, y el CID
+   *    30023 comparte el #120401 con Not Just. Sin esto, Zebra aporta quince
+   *    tickets donde hay cinco y el total miente hacia arriba.
+   *
+   * 2. UNA FECHA VACÍA NO VALE CERO DÍAS. `dias` llega `null` cuando la fuente
+   *    no dio fecha de apertura, y un `null` tratado como 0 pondría el ticket
+   *    al final de la lista como si se hubiera abierto hoy.
+   */
+  const mesa = useMemo(() => {
+    if (!corte) return null
+
+    const porCid = new Map(corte.cuentas.map(c => [c.cid, c]))
+    const cuentaDe = new Map<string, Cuenta>()
+    for (const c of cuentas) if (c.cid) cuentaDe.set(c.cid, c)
+
+    const vistos = new Set<string>()
+    const reales: Array<{ t: TicketCorte; cid: string; c: Cuenta | undefined }> = []
+    const ruido = new Map<string, number>()
+
+    for (const cc of corte.cuentas) {
+      for (const t of cc.tickets) {
+        if (vistos.has(t.folio)) continue
+        vistos.add(t.folio)
+        if (t.clase === 'real') {
+          reales.push({ t, cid: cc.cid, c: cuentaDe.get(cc.cid) })
+        } else {
+          ruido.set(t.clase, (ruido.get(t.clase) ?? 0) + 1)
+        }
+      }
+    }
+
+    /* El filtro de la pantalla manda también aquí: si estás viendo la cartera
+       de un asesor, la mesa es la de ese asesor. Una cuenta del corte que no
+       está en la cartera filtrada se cae de la mesa, no se cuela. */
+    const dentro = new Set(visibles.map(v => v.cid).filter(Boolean) as string[])
+    const mios = reales.filter(r => dentro.has(r.cid))
+
+    mios.sort((a, b) => (b.t.dias ?? -1) - (a.t.dias ?? -1))
+
+    const techo = corte.cuentas.filter(c => c.techo).length
+    const sinFecha = mios.filter(r => r.t.dias === null).length
+
+    return {
+      reales: mios,
+      pasados: mios.filter(r => (r.t.dias ?? 0) > UMBRAL_DIAS),
+      ruido: [...ruido.entries()].sort((a, b) => b[1] - a[1]),
+      ruidoTotal: [...ruido.values()].reduce((a, b) => a + b, 0),
+      techo,
+      sinFecha,
+      porCid,
+    }
+  }, [corte, cuentas, visibles])
+
+  /* Las pastillas de edad se CALCULAN sobre la tarjeta BLANCA. Un `#DC2626`
+     a secas mide 4.83:1 y pasa, pero el ámbar `#F59E0B` mide 1.93:1 y el
+     verde 2.28:1: a ojo no se distingue cuál falla. */
+  const PASTILLA = {
+    viejo:  pastillaClara('#DC2626', 0.12),
+    medio:  pastillaClara('#D97706', 0.12),
+    nuevo:  pastillaClara('#0F766E', 0.12),
+  }
+  const pastillaDe = (d: number | null) =>
+    d === null ? PASTILLA.nuevo
+      : d > UMBRAL_DIAS ? PASTILLA.viejo
+      : d > 15 ? PASTILLA.medio
+      : PASTILLA.nuevo
+
   return (
     <div style={{ background: FONDO, minHeight: '100vh' }}>
       <PageHeader
@@ -132,13 +273,16 @@ export default function ComunicacionPage() {
           <Info size={18} color={AZUL} style={{ flexShrink: 0, marginTop: 2 }} />
           <div style={{ fontSize: 13, color: INK_M, lineHeight: 1.65 }}>
             <div style={{ color: INK, fontWeight: 600, marginBottom: 4 }}>
-              La consulta abre el Registro de comunicaciones con tu sesión de Callpicker.
+              Este registro es de TODO Callpicker, no sólo de SAC.
             </div>
-            Se abre en una pestaña nueva y entra con tu cuenta de Google
-            (@callpicker.com). Todavía <strong><span style={{ background: 'transparent', color: INK }}>no</span></strong>{' '}
-            traemos estos datos al tablero: falta una credencial de servicio, y sin ella
-            una cuenta sin permiso se vería igual que una cuenta sin actividad.
-            Por eso se consulta en su fuente y no se copia a medias.
+            Soporte, Ventas, Facturación y Provisión están ahí dentro. Por eso una
+            cuenta puede llevar 90 días «en silencio» en Alertas —que mide los
+            seguimientos de la mesa KAM— y haber hablado ayer con Soporte:{' '}
+            <strong><span style={{ background: 'transparent', color: INK }}>las dos cosas son verdad</span></strong>{' '}
+            y las dos se publican. La mesa de abajo es un corte leído a mano con
+            sesión; el detalle de cada comunicación se abre en su fuente, que entra
+            con tu cuenta de Google (@callpicker.com). Sigue faltando una credencial
+            de servicio para que esto se actualice solo.
           </div>
         </div>
 
@@ -188,6 +332,139 @@ export default function ComunicacionPage() {
             el cliente y Callpicker, y eso se ve al abrirlo, no se resume de
             antemano. El inventario de canales sigue, donde sí sirve, en el
             artículo de la Base de Conocimiento. */}
+
+        {/* ── LA MESA: tickets abiertos que el tablero no mide ────────── */}
+        <div style={{ background: '#fff', border: `1px solid ${BORDE}`, borderRadius: 12, overflow: 'hidden', marginBottom: 20 }}>
+          <div style={{ padding: '16px 20px', borderBottom: `1px solid ${BORDE}` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 5 }}>
+              <Clock size={15} color={AZUL} />
+              <span style={{ background: 'transparent', color: INK, fontSize: 12, fontWeight: 700, letterSpacing: 0.3 }}>
+                TICKETS ABIERTOS QUE EL TABLERO NO MIDE
+              </span>
+            </div>
+            <div style={{ fontSize: 11.5, color: INK_M, lineHeight: 1.6 }}>
+              {/* LA FECHA DEL CORTE VA EN LA CARA, SIEMPRE. Un número sin fecha
+                  acaba siendo peor que no tenerlo: nadie sabe de cuándo es y se
+                  queda viejo sin que nada falle. */}
+              {corte
+                ? <>Corte del <strong><span style={{ background: 'transparent', color: INK }}>{corte.cortadoEn}</span></strong>,
+                   leído a mano con sesión de Callpicker. El export de Zoho sólo trae
+                   tickets CERRADOS, así que esto es lo único que ve los abiertos.</>
+                : 'El export de Zoho sólo trae tickets cerrados; esto es lo único que ve los abiertos.'}
+            </div>
+          </div>
+
+          {cargando ? (
+            <div style={{ padding: 32, textAlign: 'center', fontSize: 13, color: INK_M }}>
+              Leyendo el corte…
+            </div>
+          ) : corteFalla ? (
+            /* NO una tabla vacía: el motivo, con palabras. */
+            <div style={{ padding: '22px 20px', fontSize: 12.5, color: INK_M, lineHeight: 1.7 }}>
+              <strong><span style={{ background: 'transparent', color: INK }}>No se pudo leer el corte.</span></strong>{' '}
+              Eso <em>no</em> significa que no haya tickets atascados: significa que no
+              lo sabemos. Motivo: {corteFalla}
+            </div>
+          ) : !mesa || mesa.reales.length === 0 ? (
+            <div style={{ padding: '22px 20px', fontSize: 12.5, color: INK_M, lineHeight: 1.7 }}>
+              Ninguna cuenta del filtro tiene tickets abiertos en el corte del{' '}
+              {corte?.cortadoEn ?? '—'}.
+            </div>
+          ) : (
+            <>
+              <div style={{ padding: '12px 20px', display: 'flex', gap: 22, flexWrap: 'wrap', fontSize: 12, color: INK_M, background: FONDO, borderBottom: `1px solid ${BORDE}` }}>
+                <span style={{ background: 'transparent' }}>
+                  <strong><span style={{ background: 'transparent', color: INK }}>{mesa.reales.length}</span></strong> de trabajo real
+                </span>
+                <span style={{ background: 'transparent' }}>
+                  <strong><span style={{ background: 'transparent', color: PASTILLA.viejo.color }}>{mesa.pasados.length}</span></strong> pasan de {UMBRAL_DIAS} días
+                </span>
+                {mesa.ruidoTotal > 0 && (
+                  <span style={{ background: 'transparent' }}>
+                    {/* EL RUIDO SE DICE, NO SE ESCONDE. Un conteo que oculta lo
+                        que descartó es el mismo problema por el otro lado. */}
+                    <strong><span style={{ background: 'transparent', color: INK }}>{mesa.ruidoTotal}</span></strong> separados:{' '}
+                    {mesa.ruido.map(([k, n]) => `${RUIDO_NOMBRE[k] ?? k} ${n}`).join(' · ')}
+                  </span>
+                )}
+              </div>
+
+              <div style={{ maxHeight: 520, overflowY: 'auto' }}>
+                {mesa.reales.map(({ t, cid, c }) => {
+                  const p = pastillaDe(t.dias)
+                  return (
+                    <div
+                      key={t.folio}
+                      style={{
+                        display: 'flex', alignItems: 'flex-start', gap: 12,
+                        padding: '11px 20px', borderBottom: `1px solid ${BORDE}`,
+                      }}
+                    >
+                      <span
+                        style={{
+                          background: p.background, color: p.color, fontSize: 11,
+                          fontWeight: 700, padding: '3px 7px', borderRadius: 5,
+                          minWidth: 52, textAlign: 'center', flexShrink: 0,
+                        }}
+                      >
+                        {/* Una fecha vacía se declara, no se convierte en 0 d. */}
+                        {t.dias === null ? 'sin fecha' : `${t.dias} d`}
+                      </span>
+                      <span
+                        style={{
+                          background: FONDO, color: INK_M, fontSize: 11, fontWeight: 700,
+                          padding: '3px 7px', borderRadius: 5, minWidth: 44,
+                          textAlign: 'center', flexShrink: 0,
+                        }}
+                      >
+                        {c?.consecutivo ?? '—'}
+                      </span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 13, color: INK, lineHeight: 1.45 }}>
+                          {t.asunto || '(sin asunto)'}
+                        </div>
+                        <div style={{ fontSize: 11, color: INK_M, marginTop: 2 }}>
+                          {c?.empresa ?? `CID ${cid}`}
+                          {c?.asesor ? ` · ${c.asesor}` : ''}
+                          {' · '}#{t.folio} · {t.estado}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => abrir(cid)}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: 5,
+                          background: '#fff', color: AZUL, border: `1px solid ${AZUL}`,
+                          borderRadius: 7, padding: '5px 10px', fontSize: 12,
+                          fontWeight: 600, cursor: 'pointer', flexShrink: 0,
+                        }}
+                      >
+                        Abrir <ExternalLink size={11} />
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div style={{ padding: '11px 20px', fontSize: 11.5, color: INK_M, background: FONDO, lineHeight: 1.65 }}>
+                {mesa.techo > 0 && (
+                  <>
+                    {/* EL TECHO NO ES UN TOTAL, y por eso se rotula. */}
+                    En {mesa.techo} cuentas el conector rotuló «las más recientes»: ahí
+                    el conteo de comunicaciones es un <strong><span style={{ background: 'transparent', color: INK }}>tope</span></strong>, no un total.{' '}
+                  </>
+                )}
+                {corte && corte.noMedibles.length > 0 && (
+                  <>
+                    {corte.noMedibles.length} cuentas quedaron{' '}
+                    <strong><span style={{ background: 'transparent', color: INK }}>NO MEDIBLES</span></strong>{' '}
+                    (CID {corte.noMedibles.map(n => n.cid).join(', ')}): el conector
+                    contestó, pero no con una ficha. Eso no es un cero.
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </div>
 
         {/* ── Cartera ─────────────────────────────────────────────────── */}
         <div style={{ background: '#fff', border: `1px solid ${BORDE}`, borderRadius: 12, overflow: 'hidden' }}>

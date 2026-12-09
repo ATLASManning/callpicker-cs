@@ -23,6 +23,9 @@ import { MARCO_SUMMARY } from './marco-atlas'
 import { CLIENTES_CANCELADOS } from './churn-cancelados-data'
 import { LECTURA_LIBRE } from './dueno'
 import { ligaConector } from './comunicaciones-liga'
+import {
+  barridoCacheado, comunicacionesDe, fraseParaAtlas, foliosUnicos,
+} from './comunicaciones-barrido'
 
 // ── Pre-cómputo en carga de módulo (estático) ─────────────────────────────────
 const TICKETS = TICKETS_NORM
@@ -335,16 +338,24 @@ ${cortesTxt}
   Módulos SIN activar: ${modOff.join(', ') || 'ninguno'}
   Upsell/Cross marcado en CRM: ${c.upsell_producto ?? '—'} / ${c.crossell_producto ?? '—'}
   SOPORTE (leer completo antes de opinar de la salud de la cuenta): ${sop.frase}
-  REGISTRO DE COMUNICACIONES de esta cuenta: ${c.cid
-    ? `${ligaConector(String(c.cid))}
-    NO PUEDES LEER ESE REGISTRO. No tienes credencial para abrirlo, así que NO SABES qué dice.
-    Nunca respondas que la cuenta «no tiene comunicaciones», «no ha llamado», «no tiene tickets
-    abiertos» ni «lleva N días sin contacto» apoyándote en esto: no lo has visto. Lo que SÍ debes
-    hacer es entregar esa liga y decir qué va a encontrar ahí: tickets con su estado REAL —abiertos
-    incluidos, que es lo que el tablero no mide—, llamadas con duración, resultado y el análisis de
-    lo que se habló, correos con asunto y direcciones, y WhatsApp por bandeja. Se abre con su
-    sesión de Google de Callpicker, en el apartado Comunicación del tablero.`
-    : 'esta cuenta NO tiene CID, así que no hay forma de consultarla en el registro. Eso NO significa que no tenga comunicaciones: significa que no sabemos preguntarle.'}
+  REGISTRO DE COMUNICACIONES de esta cuenta — de TODO Callpicker, no sólo de SAC: ${(() => {
+    /* ESTE BLOQUE DECÍA «NO SABES QUÉ DICE», Y ERA VERDAD HASTA EL 9 DIC 2026.
+     *
+     * Ahora hay un corte: las 227 cuentas de cartera, leídas una por una con
+     * sesión. Así que el bloque cambia de naturaleza — pasa de prohibir a
+     * entregar— pero la prohibición NO desaparece, se acota: sigue sin poder
+     * leer el CONTENIDO (qué se dijo, el cuerpo del correo, la conversación),
+     * y sigue sin saber nada posterior al corte.
+     *
+     * La frase se arma en `lib/comunicaciones-barrido.ts` y no aquí a
+     * propósito: si se armara en esta plantilla, el día que alguien le meta un
+     * `slice` para que quepa, Atlas leería media frase y completaría el resto.
+     * Allá tiene límite explícito y DICE cuántos tickets dejó fuera.
+     * [[feedback-contexto-ia-sin-huecos]] */
+    const b = barridoCacheado()
+    const m = comunicacionesDe(b, c.cid ? String(c.cid) : null)
+    return fraseParaAtlas(m, c.cid ? ligaConector(String(c.cid)) : null, b.cortadoEn)
+  })()}
   Actividades SAC (HISTÓRICO, el generador se retiró el 8 oct 2026 — no se piden más): ${acts.length ? `${acts.length} registradas, ${actsComp} completadas; última semana ${acts[0].semana_inicio}` : 'ninguna quedó registrada'}
   Seguimientos KAM: ${segsTexto}
   Radar de Cuenta: ${radarN}/12 preguntas respondidas
@@ -1067,6 +1078,21 @@ ${topRiesgo || '    Ninguna en riesgo critico'}`
    * Entonces el bloque hace dos cosas, y las dos importan: le prohíbe
    * responder sobre el CONTENIDO, y le da lo único que sí puede entregar con
    * verdad — la liga correcta y qué va a encontrar al abrirla. */
+  /* LAS CIFRAS DE ESTE BLOQUE SE CALCULAN, NO SE TECLEAN.
+   *
+   * «Un espejo tecleado a mano deja de ser espejo»: si aquí dijera «227
+   * cuentas, 221 medibles, 90 tickets», esas tres cifras envejecerían el día
+   * que entre un lote nuevo y Atlas seguiría recitándolas con aplomo. Salen
+   * del propio corte. `foliosUnicos` deduplica porque tres CIDs resuelven a la
+   * misma ficha de Zoho. [[feedback-verificar-antes-asegurar]] */
+  const _cc = barridoCacheado()
+  const _ccVals = [..._cc.porCid.values()]
+  const _ccMed = _ccVals.filter(m => m.medible).length
+  const _ccNo = _ccVals.length - _ccMed
+  const _ccReales = foliosUnicos(
+    _ccVals.filter(m => m.medible && m.valor).map(m => m.valor!), 'real',
+  ).length
+
   sections.push(
     `REGISTRO DE COMUNICACIONES — apartado «Comunicación» del tablero\n` +
     `  QUÉ ES: la línea de tiempo completa de cada cuenta en CUATRO canales —tickets,\n` +
@@ -1076,21 +1102,40 @@ ${topRiesgo || '    Ninguna en riesgo critico'}`
     `  el análisis de cada llamada (qué pedía el cliente, qué se resolvió, siguiente\n` +
     `  paso) y el canal de correo, que no existe en el tablero.\n` +
     `\n` +
-    `  NO PUEDES LEERLO. No tienes credencial para abrirlo. Esto NO es una limitación\n` +
-    `  menor que puedas rodear razonando: significa que sobre el CONTENIDO de las\n` +
-    `  comunicaciones NO SABES NADA.\n` +
+    `  ── LO QUE SÍ SABES, desde el 9 dic 2026 ───────────────────────────────────\n` +
+    `  Hay un CORTE del ${_cc.cortadoEn}: las ${_cc.porCid.size} cuentas de cartera, leídas\n` +
+    `  una por una con sesión. ${_ccMed} se pudieron medir y ${_ccNo} NO.\n` +
+    `  De las medidas sabes, y puedes decir: cuántas comunicaciones tiene, de qué fecha\n` +
+    `  es la última de CUALQUIER área, y sus tickets ABIERTOS con folio, estado, edad y\n` +
+    `  asunto. El dossier de cada cuenta ya lo trae armado. Al corte hay ${_ccReales}\n` +
+    `  tickets abiertos de trabajo real en toda la cartera.\n` +
+    `\n` +
+    `  TRES TRAMPAS DE ESTE DATO, y las tres se han cobrado una cifra falsa ya:\n` +
+    `    · LA FECHA. El corte es del ${_cc.cortadoEn} y NO se actualiza solo. Di la fecha\n` +
+    `      cuando des una cifra. Nada posterior a ese día está aquí.\n` +
+    `    · EL TECHO. Cuando el conector rotula «las más recientes», el número es un TOPE,\n` +
+    `      no un total. El dossier lo dice con esa palabra. No lo promedies ni lo sumes.\n` +
+    `    · EL RUIDO. De los tickets abiertos, la mayoría son avisos que genera el propio\n` +
+    `      sistema: buzones de voz, respuestas automáticas, y volcados de provisión que\n` +
+    `      dicen literalmente «Canceled» SIN ser una cancelación. Ya están separados en\n` +
+    `      el dossier. Contarlos como incidencias o como bajas inventa seis cancelaciones.\n` +
+    `\n` +
+    `  ── LO QUE SIGUE SIN SABER, y no lo puedes rodear razonando ────────────────\n` +
+    `  El CONTENIDO. No tienes credencial para abrir el conector, así que sobre lo que se\n` +
+    `  DIJO no sabes nada.\n` +
     `\n` +
     `  PROHIBIDO, siempre, aunque la pregunta empuje hacia ahí:\n` +
-    `    · decir que una cuenta «no tiene comunicaciones», «no ha llamado», «no\n` +
-    `      responde» o «no tiene tickets abiertos»;\n` +
-    `    · contar cuántos tickets, llamadas o correos tiene alguien;\n` +
-    `    · resumir, citar o caracterizar lo que se habló en una llamada;\n` +
-    `    · afirmar cuándo fue el último contacto apoyándote en este registro.\n` +
-    `  Si no lo sabes por OTRA fuente de este contexto, la respuesta correcta es que no\n` +
-    `  lo sabes y que ahí se consulta. Un «no tiene» inventado manda a un asesor a\n` +
-    `  llamarle a un cliente que lleva tres tickets esperando.\n` +
+    `    · resumir, citar o caracterizar lo que se habló en una llamada, un correo o un\n` +
+    `      WhatsApp —el conector enseña un análisis por llamada, y NO está en el corte—;\n` +
+    `    · decir que una cuenta «no tiene comunicaciones» o «no tiene tickets abiertos»\n` +
+    `      cuando su dossier dice NO MEDIBLE: ahí el conector no supo leer, y eso no es\n` +
+    `      un cero. Son ${_ccNo} cuentas.\n` +
+    `    · dar cifras de una cuenta que no esté en el corte, o de un periodo posterior.\n` +
+    `  Un «no tiene» inventado manda a un asesor a llamarle a un cliente que lleva tres\n` +
+    `  tickets esperando. Y al revés: un conteo dado sin la fecha del corte se va a leer\n` +
+    `  como si fuera de hoy.\n` +
     `\n` +
-    `  LO QUE SÍ DEBES HACER: entregar la liga de la cuenta y decir qué encontrará.\n` +
+    `  LO QUE SÍ DEBES HACER ADEMÁS: entregar la liga de la cuenta para el detalle.\n` +
     `  La liga se arma con el CID: ${ligaConector('<CID>')}\n` +
     `  Cada dossier de cuenta de este contexto ya trae la suya armada. Se abre con la\n` +
     `  sesión de Google de Callpicker de quien pregunta, en una pestaña.\n` +
