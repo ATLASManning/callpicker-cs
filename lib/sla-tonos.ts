@@ -3,6 +3,9 @@ import {
   rellenoParaTextoClaro, FONDO_PAGINA,
 } from '@/lib/contraste'
 import { ETIQUETA_NIVEL, type NivelSemaforo } from '@/lib/alertas-sla'
+/* La plata se IMPORTA de la paleta, no se recopia: dos tonos gemelos en dos
+   archivos divergen en cuanto alguien corrige uno. [[atlas-dashboard-contrast-architecture]] */
+import { PLATA } from '@/lib/paleta-cs'
 
 /**
  * LOS TONOS DEL SEMÁFORO DE VENCIMIENTO — SE CALCULAN, NO SE LISTAN
@@ -80,6 +83,17 @@ export interface Tono {
   relleno: string | null
   /** La letra que va ENCIMA de ese relleno. */
   sobreRelleno: string | null
+  /**
+   * La letra SECUNDARIA encima de ese relleno — rótulos y cifras en cero.
+   *
+   * Existe porque sin ella la única salida era pintarlo TODO con
+   * `sobreRelleno` y perder la jerarquía, o —lo que pasó de verdad— dejar los
+   * tonos de superficie clara encima del relleno rojo: rojo sobre rojo.
+   * Se CALCULA aclarando la plata hasta que mide contra el relleno real, no se
+   * teclea un `rgba(255,255,255,0.X)`: un translúcido se mide por lo que
+   * resulta, nunca por su hex. [[atlas-dashboard-contrast-architecture]]
+   */
+  sobreRellenoTenue: string | null
   /** La palabra. Siempre acompaña al color; nunca lo sustituye. */
   etiqueta: string
 }
@@ -117,6 +131,17 @@ function tonoDe(nivel: NivelSemaforo, superficie: Superficie): Tono {
     tinte: `${hex}${Math.round(ALFA_TINTE * 255).toString(16).padStart(2, '0')}`,
     relleno,
     sobreRelleno: relleno ? textoSobreSolido(relleno) : null,
+    /* La plata del Customer Success OS, aclarada contra el relleno hasta los
+       4.5:1 de TEXTO —no los 3 de objeto gráfico—. Si ya pasara tal cual,
+       `tonoSobreOscuro` la devuelve intacta.
+
+       MEDIDO: sobre `#DC2626` sale `#F6F8FA` a 4.54:1, o sea CASI BLANCO. No
+       se espere un gris visible: contra un rojo así de oscuro no cabe un tono
+       más tenue que aguante AA, y forzarlo sería volver a lo de antes —el
+       `#E45656` de superficie clara medía 1.33:1 encima de este relleno—. La
+       jerarquía con la cifra la lleva el cuerpo y el peso de la letra, no el
+       color. `scripts/mide-tonos-sla.mjs` imprime las dos cifras. */
+    sobreRellenoTenue: relleno ? tonoSobreOscuro(PLATA, relleno, 4.5) : null,
     etiqueta: ETIQUETA_NIVEL[nivel],
   }
 }

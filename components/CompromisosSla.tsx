@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, CalendarClock, ArrowRight, Pin, Clock } from 'lucide-react'
-import { tonoSla, type Superficie } from '@/lib/sla-tonos'
+import { tonoSla, type Superficie, type Tono } from '@/lib/sla-tonos'
 import { agrupaPorCuenta, peorDe, porNivel, type GrupoDe } from '@/lib/agrupa-alertas'
 import type { NivelSemaforo } from '@/lib/alertas-sla'
 
@@ -291,6 +291,10 @@ export function BannerSla({ superficie = 'clara', asesor }:
     : r.abiertas > 0 ? 'verde' : 'cerrada'
   const tono = tonoSla(nivel, superficie)
   const grave = nivel === 'rojo_intenso' || nivel === 'rojo'
+  /* La caja sólo se pinta de rojo sólido si HAY relleno: si `rellenoParaTextoClaro`
+     devolviera null, el fondo se queda en el panel y pasar `tono` a los `Dato`
+     les pondría letra clara sobre superficie clara — el bug al revés. */
+  const sobreFondo = nivel === 'rojo_intenso' && tono.relleno ? tono : null
 
   return (
     <div style={{
@@ -317,11 +321,15 @@ export function BannerSla({ superficie = 'clara', asesor }:
 
       {r.abiertas > 0 && (
         <div style={{ marginTop: 6, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <Dato etq="incumplidas" n={r.incumplidas} nivel="rojo_intenso" superficie={superficie} t={t} />
-          <Dato etq="vencidas" n={r.vencidas} nivel="rojo" superficie={superficie} t={t} />
-          <Dato etq="vencen hoy" n={r.venceHoy} nivel="naranja" superficie={superficie} t={t} />
-          <Dato etq="atendidas, por validar" n={r.atendidas} nivel="atendida" superficie={superficie} t={t} />
-          <Dato etq="bloqueadas" n={r.bloqueadas} nivel="bloqueada" superficie={superficie} t={t} />
+          {/* `sobreFondo` es el tono del banner SÓLO cuando éste pinta de
+              verdad su relleno. Es la misma condición que usan las otras
+              cuatro líneas, escrita una vez arriba para que no pueda volver a
+              quedarse una fila fuera. */}
+          <Dato etq="incumplidas" n={r.incumplidas} nivel="rojo_intenso" superficie={superficie} t={t} sobre={sobreFondo} />
+          <Dato etq="vencidas" n={r.vencidas} nivel="rojo" superficie={superficie} t={t} sobre={sobreFondo} />
+          <Dato etq="vencen hoy" n={r.venceHoy} nivel="naranja" superficie={superficie} t={t} sobre={sobreFondo} />
+          <Dato etq="atendidas, por validar" n={r.atendidas} nivel="atendida" superficie={superficie} t={t} sobre={sobreFondo} />
+          <Dato etq="bloqueadas" n={r.bloqueadas} nivel="bloqueada" superficie={superficie} t={t} sobre={sobreFondo} />
         </div>
       )}
 
@@ -349,17 +357,46 @@ export function BannerSla({ superficie = 'clara', asesor }:
   )
 }
 
-function Dato({ etq, n, nivel, superficie, t }: {
+function Dato({ etq, n, nivel, superficie, t, sobre }: {
   etq: string; n: number; nivel: NivelSemaforo; superficie: Superficie
   t: ReturnType<typeof tema>
+  /**
+   * El tono del BANNER cuando éste pinta su relleno sólido, o `null` cuando la
+   * caja se queda en la superficie normal.
+   *
+   * ESTA FILA ERA LA ÚNICA DEL BANNER QUE NO CONMUTABA. Las otras cuatro
+   * líneas ya miraban `nivel === 'rojo_intenso'` para pasar a `sobreRelleno`;
+   * ésta seguía calculando sus tonos contra la SUPERFICIE CLARA y pintándolos
+   * encima del relleno rojo: «241 incumplidas» salía rojo sobre rojo y los
+   * rótulos en tinta gris de página. Reportado con captura el 10 dic 2026.
+   *
+   * Se pasa el tono ya resuelto en vez de recalcularlo aquí con `superficie`,
+   * porque el fondo real de esta fila NO lo decide la superficie: lo decide el
+   * nivel del banner que la monta. Es el caso `@contraste-padre:` de la 9ª
+   * ronda. [[atlas-dashboard-contrast-architecture]]
+   */
+  sobre: Tono | null
 }) {
   /* UN CERO SÍ SE PINTA. «0 vencidas» es el dato que uno viene a buscar, y
      esconderlo deja la duda de si se midió. [[feedback-cero-sin-medicion]] */
   const tono = tonoSla(nivel, superficie)
+
+  /* Encima del relleno el color del NIVEL se pierde, y está bien que se
+     pierda: ninguno de los cinco tonos del semáforo se puede aclarar lo
+     bastante sobre un rojo sólido sin volverse el mismo pastel que los otros
+     cuatro —es la lección del menú lateral, 14ª ronda—. No se pierde
+     información porque el rótulo dice la palabra al lado. Lo que SÍ se
+     conserva es la distinción que importa: una cifra en cero sigue siendo más
+     tenue que una que exige trabajo. */
+  const colorCifra = sobre
+    ? (n > 0 ? (sobre.sobreRelleno ?? '#FFFFFF') : (sobre.sobreRellenoTenue ?? '#FFFFFF'))
+    : (n > 0 ? tono.texto : t.low)
+  const colorEtq = sobre ? (sobre.sobreRellenoTenue ?? '#FFFFFF') : t.low
+
   return (
     <span style={{ display: 'inline-flex', gap: 4, alignItems: 'baseline' }}>
-      <span style={C(n > 0 ? tono.texto : t.low, { fontSize: 15, fontWeight: 700 })}>{n}</span>
-      <span style={C(t.low, { fontSize: 10.5 })}>{etq}</span>
+      <span style={C(colorCifra, { fontSize: 15, fontWeight: 700 })}>{n}</span>
+      <span style={C(colorEtq, { fontSize: 10.5 })}>{etq}</span>
     </span>
   )
 }

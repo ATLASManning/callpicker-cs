@@ -87,6 +87,28 @@ for (const sup of SUPERFICIES) {
         `    ${''.padEnd(14)} RELLENO SÓLIDO ${t.relleno} · letra ${t.sobreRelleno} ` +
         `${rSolido.toFixed(2)}:1 ${ok ? 'ok' : '*** NO PASA ***'}`,
       )
+
+      /* La letra SECUNDARIA del relleno — rótulos y cifras en cero del banner.
+         Se mide a 4.5, no a 3: es texto, no un objeto gráfico. Faltaba, y lo
+         que había encima del relleno eran los tonos de superficie CLARA: rojo
+         sobre rojo. Reportado con captura el 10 dic 2026. */
+      const rTenue = ratio(t.sobreRellenoTenue, t.relleno)
+      const okTenue = rTenue >= 4.5
+      if (!okTenue) fallan++
+      console.log(
+        `    ${''.padEnd(14)} secundaria sobre el relleno · ${t.sobreRellenoTenue} ` +
+        `${rTenue.toFixed(2)}:1 ${okTenue ? 'ok' : '*** NO PASA ***'}`,
+      )
+
+      /* CONTROL NEGATIVO DE ESTA FILA: lo que el banner pintaba ANTES. Si
+         alguna vez midiera 4.5, esta comprobación dejaría de probar nada y hay
+         que decirlo, no callarlo. */
+      const rAntes = ratio(t.texto, t.relleno)
+      console.log(
+        `    ${''.padEnd(14)} (lo que había antes: ${t.texto} sobre el relleno, ` +
+        `${rAntes.toFixed(2)}:1${rAntes >= 4.5 ? ' *** y PASA: este control ya no prueba nada ***' : ''})`,
+      )
+      if (rAntes >= 4.5) fallan++
     }
   }
   console.log('')
