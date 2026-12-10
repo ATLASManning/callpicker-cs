@@ -6,7 +6,9 @@ import {
 } from '@/lib/facturacion-cuenta'
 import { baseMinutos } from '@/lib/plan-minutos'
 import { hoyEnMexico } from '@/lib/fecha-local'
-import { CANALES_CONTACTO, llegoAlCliente, llegoAlClienteActividad } from '@/lib/contacto-cuenta'
+import {
+  CANALES_CONTACTO, llegoAlCliente, llegoAlClienteActividad, columnasSeguimiento,
+} from '@/lib/contacto-cuenta'
 import { senalesEscritas, type TextoCuenta } from '@/lib/senal-escrita'
 import { mesaDeCuenta } from '@/lib/mesa-ayuda'
 import { ticketStatsCuenta } from '@/lib/tickets-cuenta'
@@ -240,11 +242,27 @@ export async function detectarAlertas(
   const [radarRows, segRows, actRows, cortes] = await Promise.all([
     traerPorPaginas<{ cuenta_id: string }>((d, h) =>
       supabaseAdmin.from('radar_respuestas').select('cuenta_id').in('cuenta_id', ids).range(d, h)),
-    traerPorPaginas<{ cuenta_id: string; fecha: string; tipo: string | null;
-                      resultado: string | null; descripcion: string | null }>((d, h) =>
-      supabaseAdmin.from('seguimientos')
-        .select('cuenta_id, fecha, tipo, resultado, descripcion')
-        .in('cuenta_id', ids).range(d, h)),
+    /* `origen` entra el 9 dic 2026 y SÓLO si la base ya lo tiene: la migración
+       es manual y pedir una columna que no existe tumbaría el detector entero.
+       El filtro no vive aquí sino dentro de `llegoAlCliente`, que desde hoy
+       exige que lo haya escrito la mesa. Sin esa distinción, registrar en esta
+       tabla un contacto de Soporte APAGARÍA la alerta de silencio de esa
+       cuenta: nadie la habría llamado y desaparecería de la lista de llamadas.
+       Ver lib/contacto-cuenta.ts. */
+    (async () => {
+      const cols = await columnasSeguimiento('cuenta_id, fecha, tipo, resultado, descripcion')
+      return traerPorPaginas<{ cuenta_id: string; fecha: string; tipo: string | null;
+                        resultado: string | null; descripcion: string | null
+                        origen?: string | null }>((d, h) =>
+        supabaseAdmin.from('seguimientos')
+          .select(cols)
+          .in('cuenta_id', ids).range(d, h)
+          /* La lista se arma en ejecución, así que supabase-js no infiere la
+             fila; `.returns` se la dice sin apagar el chequeo de lo demás. */
+          .returns<Array<{ cuenta_id: string; fecha: string; tipo: string | null
+                           resultado: string | null; descripcion: string | null
+                           origen?: string | null }>>())
+    })(),
     /* `tipo`, las dos fechas, `resultado` y `descripcion` entran el 7 oct 2026,
        y no son adorno: sin ellos este detector no podía ver que una actividad
        de tipo `llamada` CERRADA es un contacto real, y acusaba de «nunca

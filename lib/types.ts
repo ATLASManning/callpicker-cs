@@ -182,6 +182,21 @@ export interface Seguimiento {
   duracion_min: number | null
   created_at: string
 
+  /**
+   * QUIÉN REGISTRÓ EL CONTACTO · 9 dic 2026
+   *
+   * `kam` | `soporte` | `ventas` | `facturacion` | `provision` | `conector`.
+   * Opcional en el tipo porque la migración es un paso manual en Supabase y
+   * el código tiene que funcionar igual antes y después: la AUSENCIA vale
+   * `kam`, y para las 616 filas de hoy eso es el dato, no un apaño.
+   *
+   * **Sólo `kam` reinicia el reloj de silencio del asesor.** Lo demás son
+   * contactos reales con el cliente que el asesor debe leer antes de llamar,
+   * pero que no son gestión suya. Ver `esDeLaMesa` en lib/contacto-cuenta.ts
+   * y scripts/migracion-seguimientos-origen.sql.
+   */
+  origen?: string | null
+
   /* ── LA EVIDENCIA DE UN COMPROMISO DE ATENCIÓN (25 nov 2026) ─────────────
    *
    * Opcionales, y lo son de verdad: de los nueve tipos de seguimiento, los que

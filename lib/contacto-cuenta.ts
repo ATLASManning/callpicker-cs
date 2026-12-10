@@ -45,7 +45,9 @@
  * las 192 cuentas vivas, y pintarlas como `0d` las manda al final de cualquier
  * orden por urgencia — justo las que más falta hacen.
  */
-import { supabaseAdmin, traerPorPaginas, esTablaInexistente } from './supabase'
+import {
+  supabaseAdmin, traerPorPaginas, esTablaInexistente, esColumnaInexistente,
+} from './supabase'
 import { ahoraEnMexico, fechaLocal } from './fecha-local'
 /* La regla de qué reunión es CON el cliente vive en un solo sitio y la
    importan el formulario, la API y —desde el 12 oct— este reloj. Copiar
@@ -115,6 +117,58 @@ const RX_NO_LLEGO = new RegExp([
  *  declaran haber fallado. `resultado` no es un enum: junto a 'exitoso' hay
  *  frases escritas a mano, así que se define lo que NO llegó. */
 export function llegoAlCliente(
+  s: {
+    tipo?: string | null; resultado?: string | null; descripcion?: string | null
+    origen?: string | null
+  },
+): boolean {
+  /* EL ORIGEN SE MIRA PRIMERO, y es deliberado que ésta —la función que todo
+     el mundo llama— sea la ESTRICTA. Ver `esDeLaMesa` abajo. */
+  if (!esDeLaMesa(s)) return false
+  return alcanzoAlCliente(s)
+}
+
+/**
+ * ¿LO ESCRIBIÓ LA MESA? · 9 dic 2026
+ *
+ * `seguimientos.origen` dice quién registró el contacto. **La ausencia es
+ * `kam`**, y eso no es un valor por defecto cómodo: las 616 filas que existen
+ * hoy son de la mesa —`asesor` sólo trae a Fátima, Claudia, Dan y Erick—, así
+ * que tratarlas como KAM es el dato. Por eso esto da la respuesta correcta
+ * tanto ANTES como DESPUÉS de correr la migración.
+ */
+export function esDeLaMesa(s: { origen?: string | null }): boolean {
+  const o = String(s.origen ?? '').trim().toLowerCase()
+  return o === '' || o === 'kam'
+}
+
+/**
+ * ¿ALCANZÓ AL CLIENTE, lo escribiera quien lo escribiera?
+ *
+ * LA DISTINCIÓN QUE JUSTIFICA LAS DOS FUNCIONES, y es la misma que ya está
+ * dibujada en el panel de comunicaciones de la ficha:
+ *
+ *   · ¿Habló ALGUIEN de Callpicker con el cliente?  → una llamada de Soporte
+ *     SÍ cuenta. El asesor tiene que leerla antes de marcar.
+ *   · ¿Habló LA MESA con el cliente?                → no cuenta, y por eso el
+ *     reloj de silencio no se reinicia.
+ *
+ * POR QUÉ LA ESTRICTA SE QUEDA CON EL NOMBRE BONITO
+ * -------------------------------------------------
+ * Porque el fallo es silencioso. Si `llegoAlCliente` fuera la permisiva, el
+ * próximo lector que se escriba la llamaría sin pensarlo y volvería a apagar
+ * las alertas de silencio con registros de Soporte: ninguna prueba fallaría,
+ * ninguna pantalla se rompería, y 55 cuentas saldrían de la lista de llamadas
+ * sin que nadie las llamara. El valor por defecto de una función tiene que ser
+ * el seguro; la excepción se pide por su nombre, y el nombre dice que es a
+ * propósito. [[feedback-probar-al-reves]]
+ *
+ * Sólo la usan los DOS sitios que no deben filtrar: el bloque «qué cambió con
+ * lo que capturamos» —un registro de Soporte sí es algo que pasó— y el
+ * contexto de Atlas, donde esconder el origen es exactamente el hueco que
+ * rellena inventando. [[feedback-contexto-ia-sin-huecos]]
+ */
+export function alcanzoAlCliente(
   s: { tipo?: string | null; resultado?: string | null; descripcion?: string | null },
 ): boolean {
   if (!CANALES_CONTACTO.has(String(s.tipo ?? '').toLowerCase())) return false
@@ -122,6 +176,58 @@ export function llegoAlCliente(
   if (r === 'sin_respuesta') return false
   return !(RX_NO_LLEGO.test(r) || RX_NO_LLEGO.test(String(s.descripcion ?? '')))
 }
+
+/** Los seis valores que admite `seguimientos.origen`. Espejo del CHECK de
+ *  `scripts/migracion-seguimientos-origen.sql`: si cambia allá, cambia aquí. */
+export const ORIGENES_SEGUIMIENTO = [
+  'kam', 'soporte', 'ventas', 'facturacion', 'provision', 'conector',
+] as const
+export type OrigenSeguimiento = typeof ORIGENES_SEGUIMIENTO[number]
+
+/** Cómo se nombra cada origen en pantalla. Nunca se enseña el valor crudo. */
+export const ETIQUETA_ORIGEN: Record<string, string> = {
+  kam: 'la mesa de Customer Success',
+  soporte: 'la mesa de ayuda',
+  ventas: 'el equipo comercial',
+  facturacion: 'facturación',
+  provision: 'provisión',
+  conector: 'el Registro de comunicaciones',
+}
+
+/* ── ¿EXISTE YA LA COLUMNA? ───────────────────────────────────────────────
+ *
+ * La migración es un paso MANUAL en Supabase, así que hay una ventana en la
+ * que el código está desplegado y la columna no está. Pedir `origen` en ese
+ * hueco devuelve 42703 y **tumba las nueve consultas que leen la tabla**: el
+ * reloj de contacto, el detector de alertas, el score relacional, el radar y
+ * la ficha. Un tablero caído por una migración pendiente.
+ *
+ * Así que se pregunta UNA vez por proceso y se recuerda. Si no está, se lee
+ * sin la columna y todo queda en `kam` — que para las 616 filas de hoy es la
+ * verdad, no un apaño.
+ *
+ * NO SE RECUERDA EL FALLO AJENO: si la sonda falla por otra cosa —red, permiso,
+ * la base caída— se contesta «no hay columna» para esta llamada pero no se
+ * guarda. Cachear un error transitorio dejaría el proceso entero leyendo sin
+ * origen hasta el siguiente despliegue, que es justo el fallo silencioso que
+ * esta columna existe para evitar. */
+let _tieneOrigen: boolean | null = null
+
+export async function seguimientosTienenOrigen(): Promise<boolean> {
+  if (_tieneOrigen !== null) return _tieneOrigen
+  const { error } = await supabaseAdmin.from('seguimientos').select('origen').limit(1)
+  if (!error) { _tieneOrigen = true; return true }
+  if (esColumnaInexistente(error)) { _tieneOrigen = false; return false }
+  return false
+}
+
+/** La lista de columnas, con `origen` sólo si la base ya lo tiene. */
+export async function columnasSeguimiento(base: string): Promise<string> {
+  return (await seguimientosTienenOrigen()) ? `${base}, origen` : base
+}
+
+/** Sólo para las pruebas: olvida lo que se sondeó. */
+export function olvidaSondaOrigen(): void { _tieneOrigen = null }
 
 /**
  * Lo mismo, para una ACTIVIDAD SAC. La diferencia es cuál texto se juzga, y no
@@ -179,14 +285,25 @@ export function llegoAlClienteActividad(
  * las de `validacion`, las de nota, y cualquiera sin cerrar.
  */
 export async function ultimoContactoEfectivoPorCuenta(): Promise<Map<string, string>> {
+  /* `origen` sólo si la base ya lo tiene; si no, todo queda en `kam`. Y el
+     filtro no se pone en la consulta sino en `llegoAlCliente`: así el día que
+     haya filas de Soporte, la lectura es la misma antes y después. */
+  const colsSeg = await columnasSeguimiento('cuenta_id, fecha, tipo, resultado, descripcion')
   const [filas, acts] = await Promise.all([
     traerPorPaginas<{ cuenta_id: string; fecha: string
                       tipo: string | null; resultado: string | null
-                      descripcion: string | null }>(
+                      descripcion: string | null; origen?: string | null }>(
+      /* `.returns<…>()` y no un `as`: con una lista de columnas que se arma en
+         tiempo de ejecución, supabase-js no puede inferir la fila y la degrada
+         a `GenericStringError[]`. Esto le dice la forma sin apagar el chequeo
+         del resto de la consulta. */
       (desde, hasta) => supabaseAdmin
         .from('seguimientos')
-        .select('cuenta_id, fecha, tipo, resultado, descripcion')
-        .range(desde, hasta),
+        .select(colsSeg)
+        .range(desde, hasta)
+        .returns<Array<{ cuenta_id: string; fecha: string; tipo: string | null
+                         resultado: string | null; descripcion: string | null
+                         origen?: string | null }>>(),
     ),
     traerPorPaginas<{ cuenta_id: string | null; tipo: string | null
                       completada: boolean | null; completada_en: string | null

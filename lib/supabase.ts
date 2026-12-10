@@ -402,6 +402,27 @@ export type AnexoRow = import('./anexos').Anexo
  * `42703` (columna inexistente) NO entra aquí: ése sí llega tal cual y
  * significa otra cosa — la tabla existe pero le falta una columna.
  */
+/**
+ * ¿La base se quejó de una COLUMNA que no existe?
+ *
+ * Hermana de `esTablaInexistente`, y hace falta por lo mismo: una migración
+ * que aún no se ha corrido no puede tumbar el tablero. PostgREST contesta
+ * `42703` —undefined_column— y, cuando el que falta no llegó al caché del
+ * esquema, `PGRST204`.
+ *
+ * El uso correcto es DEGRADAR, no silenciar: quien lo atrapa tiene que seguir
+ * con una lectura que siga siendo verdad sin esa columna. Ver
+ * `seguimientosTienenOrigen()` en lib/contacto-cuenta.ts, donde la ausencia de
+ * `origen` significa «todo es de la mesa» —que para las 616 filas de hoy es el
+ * dato, no un apaño—.
+ */
+export function esColumnaInexistente(error: unknown): boolean {
+  const e = error as { code?: string; message?: string } | null
+  if (!e) return false
+  if (e.code === '42703' || e.code === 'PGRST204') return true
+  return /column .* does not exist/i.test(e.message ?? '')
+}
+
 export function esTablaInexistente(error: unknown): boolean {
   const e = error as { code?: string; message?: string } | null
   if (!e) return false

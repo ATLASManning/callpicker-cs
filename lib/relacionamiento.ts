@@ -26,6 +26,7 @@
 import { supabaseAdmin, traerPorPaginas } from '@/lib/supabase'
 import { AUDITORIA_REFS } from '@/app/auditoria/registry'
 import { esConElCliente } from '@/lib/reuniones-tipo'
+import { seguimientosTienenOrigen } from '@/lib/contacto-cuenta'
 
 export interface DesgloseRelacion {
   seguimientos: number
@@ -112,10 +113,23 @@ export async function relacionamientoDeCuentas(
      a las cuentas que caigan del otro lado del corte se les evaporaría la
      evidencia y `score_relacional` bajaría solo, a la vista de nadie.
      Es el mismo tope que `traerPorPaginas` existe para absorber. */
+  const tieneOrigen = await seguimientosTienenOrigen()
   const [seg, act, reu] = await Promise.all([
-    traerPorPaginas<{ cuenta_id: string; fecha: string }>((d, h) =>
-      supabaseAdmin.from('seguimientos').select('cuenta_id, fecha')
-        .in('cuenta_id', ids).range(d, h)),
+    /* SÓLO LOS DE LA MESA · 9 dic 2026.
+       `seguimientos` pesa 30 —el peso mayor de los seis—, y lo que mide es la
+       relación que CONSTRUYÓ el asesor. Un contacto registrado por Soporte o
+       por Facturación es un contacto real con el cliente, pero no es gestión
+       suya: contarlo aquí le subiría el score por trabajo de otra área. El
+       filtro va en la CONSULTA y no después porque aquí sólo se cuentan filas;
+       no hay un `llegoAlCliente` donde esconderlo. Ver lib/contacto-cuenta.ts. */
+    (async () => {
+      const q = (d: number, h: number) => {
+        const base = supabaseAdmin.from('seguimientos').select('cuenta_id, fecha')
+        return (tieneOrigen ? base.eq('origen', 'kam') : base)
+          .in('cuenta_id', ids).range(d, h)
+      }
+      return traerPorPaginas<{ cuenta_id: string; fecha: string }>(q)
+    })(),
     traerPorPaginas<{ cuenta_id: string; estado: string; completada: boolean }>((d, h) =>
       supabaseAdmin.from('actividades').select('cuenta_id, estado, completada')
         .in('cuenta_id', ids).range(d, h)),

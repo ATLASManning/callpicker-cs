@@ -3,6 +3,7 @@ import path from 'path'
 import { supabaseAdmin } from '@/lib/supabase'
 import { evaluarRadar, type CorteSerie, type EntradaRadar } from '@/lib/radar'
 import { baseMinutos } from '@/lib/plan-minutos'
+import { seguimientosTienenOrigen } from '@/lib/contacto-cuenta'
 import { NOMBRES_CANCELACION, normalizarNombre } from '@/lib/elegibilidad'
 import { soporteDeCuenta } from '@/lib/soporte-cuenta'
 import { hoyEnMexico } from '@/lib/fecha-local'
@@ -170,10 +171,17 @@ export async function GET(req: NextRequest) {
   const adopcionBajaContratados = vigentes.filter(a => a.nivel === 'bajo').length
   const adopcionNoAplica = vigentes.length - adopcionContratados
 
-  /* Última conversación de valor */
-  const { data: seg } = await supabaseAdmin
+  /* Última conversación de valor · SÓLO DE LA MESA desde el 9 dic 2026.
+     «De valor» aquí significa de la gestión del asesor: el radar mide lo que
+     él sabe de la cuenta. Un contacto de Soporte o de Facturación es real,
+     pero responderlo no es haber tenido la conversación que este campo mide.
+     Si la columna aún no existe, no se filtra — y acierta igual, porque hoy
+     todo lo que hay en la tabla es de la mesa. */
+  const seguir = supabaseAdmin
     .from('seguimientos').select('fecha').eq('cuenta_id', cuentaId)
-    .order('fecha', { ascending: false }).limit(1)
+  const { data: seg } = await (
+    (await seguimientosTienenOrigen()) ? seguir.eq('origen', 'kam') : seguir
+  ).order('fecha', { ascending: false }).limit(1)
   const { data: act } = await supabaseAdmin
     .from('actividades').select('id, fecha_programada, estado').eq('cuenta_id', cuentaId)
 

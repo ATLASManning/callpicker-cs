@@ -6,6 +6,9 @@ import { supabaseAdmin } from './supabase'
 import { TICKETS as TICKETS_NORM, COBERTURA, NOTA_SOLO_CERRADOS } from './tickets-norm'
 import { STATIC_CASES } from '@/app/auditoria/cases'
 import { soporteDeCuenta } from './soporte-cuenta'
+import {
+  seguimientosTienenOrigen, columnasSeguimiento, ETIQUETA_ORIGEN,
+} from './contacto-cuenta'
 import { cortesDeCuenta } from './cortes-cuenta'
 import { detectDataGaps, CAMPOS_GAP_SELECT, type CuentaGapInput } from './data-gaps'
 import { contarRespuestasRadar } from './radar'
@@ -247,9 +250,21 @@ export async function buildCuentaDossier(
     supabaseAdmin.from('actividades')
       .select('tipo, estado, completada, semana_inicio, resultado')
       .eq('cuenta_id', c.id).order('semana_inicio', { ascending: false }).limit(12),
-    supabaseAdmin.from('seguimientos')
-      .select('fecha, tipo, descripcion, resultado')
-      .eq('cuenta_id', c.id).order('fecha', { ascending: false }).limit(5),
+    /* EL RÓTULO DICE «Seguimientos KAM», ASÍ QUE LA CONSULTA TIENE QUE SERLO.
+       9 dic 2026. Hoy la tabla sólo trae filas de la mesa, así que el rótulo
+       es verdad por accidente. En cuanto se registre ahí un contacto de
+       Soporte dejaría de serlo, y Atlas estaría leyendo trabajo de otra área
+       como gestión del asesor — y lo citaría así en el expediente. Un rótulo
+       que miente es peor que un hueco: el hueco se nota.
+       Lo que Soporte hizo con el cliente NO se le esconde a Atlas; llega por
+       el Registro de comunicaciones, que es su sitio. */
+    (async () => {
+      const q = supabaseAdmin.from('seguimientos')
+        .select('fecha, tipo, descripcion, resultado')
+        .eq('cuenta_id', c.id)
+      return ((await seguimientosTienenOrigen()) ? q.eq('origen', 'kam') : q)
+        .order('fecha', { ascending: false }).limit(5)
+    })(),
     supabaseAdmin.from('radar_respuestas')
       .select('respuestas, creado_en')
       .eq('cuenta_id', c.id).order('creado_en', { ascending: false }).limit(1),
@@ -521,11 +536,22 @@ export async function buildAtlasContext(
       .in('estado', ['activo', 'en_riesgo'])
     if (acotado) qCuentas = qCuentas.eq('asesor', miCanonico)
 
+    /* AQUÍ NO SE FILTRA, SE NOMBRA. Esto es «qué pasó en 7 días», y un
+       contacto de Soporte SÍ pasó. Lo que no puede es colarse sin apellido:
+       un campo que no dice de quién es se rellena con lo que Atlas suponga, y
+       supondría que lo hizo el asesor. Se marca con palabras, abajo.
+       [[feedback-contexto-ia-sin-huecos]] */
     let qSegs = supabaseAdmin
       .from('seguimientos')
-      .select('empresa,tipo,descripcion,asesor,created_at')
+      .select(await columnasSeguimiento('empresa,tipo,descripcion,asesor,created_at'))
       .gte('created_at', sevenDaysAgo)
     if (acotado) qSegs = qSegs.eq('asesor', miCanonico)
+    /* `.returns` va AL FINAL: devuelve un Transform builder y ya no admite
+       filtros. La lista de columnas se arma en ejecución, así que sin esto
+       supabase-js degrada la fila a `GenericStringError`. */
+    const qSegsTipada = qSegs.returns<Array<{
+      empresa: string | null; tipo: string | null; descripcion: string | null
+      asesor: string | null; created_at: string; origen?: string | null }>>()
 
     let qActs = supabaseAdmin
       .from('actividades')
@@ -552,7 +578,7 @@ export async function buildAtlasContext(
     const [csRes, segsRes, actRes, reuRes, todasRes] = await Promise.all([
       qCuentas.order('health_score', { ascending: true }),
 
-      qSegs.order('created_at', { ascending: false }).limit(12),
+      qSegsTipada.order('created_at', { ascending: false }).limit(12),
 
       qActs.limit(50),
 
@@ -631,7 +657,17 @@ ${topRiesgo || '    Ninguna en riesgo critico'}`
     // ── Seguimientos recientes ────────────────────────────────────────────────
     if (segsRes.data?.length) {
       const segs = segsRes.data
-        .map(s => `  [${s.asesor}] ${s.empresa} — ${s.tipo}: "${(s.descripcion ?? '').slice(0, 100)}"`)
+        .map(s => {
+          /* El apellido del registro. Si es de la mesa no se dice —es lo
+             normal y repetirlo 200 veces sólo gasta contexto—; si NO lo es,
+             se dice entero y en castellano, porque es la diferencia entre
+             «el asesor atendió la cuenta» y «la atendió otra área». */
+          const o = String((s as { origen?: string | null }).origen ?? '').toLowerCase()
+          const quien = !o || o === 'kam'
+            ? `[${s.asesor}]`
+            : `[NO es gestion del asesor: lo registro ${ETIQUETA_ORIGEN[o] ?? o}]`
+          return `  ${quien} ${s.empresa} — ${s.tipo}: "${(s.descripcion ?? '').slice(0, 100)}"`
+        })
         .join('\n')
       sections.push(
         `SEGUIMIENTOS ULTIMOS 7 DIAS${acotado ? ` (SOLO los de ${miCanonico})` : ''}:\n${segs}`)

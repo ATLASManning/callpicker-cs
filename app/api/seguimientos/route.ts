@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSeguimientos, addSeguimiento, updateSeguimientoResultado, supabaseAdmin } from '@/lib/supabase'
 import { hoyEnMexico } from '@/lib/fecha-local'
 import { exigeDuenoDeCuenta, firmaDeSesion, sesionDe, esRolAcotado, MENSAJE_SIN_CARTERA } from '@/lib/dueno'
-import { CANALES_CONTACTO } from '@/lib/contacto-cuenta'
+import {
+  CANALES_CONTACTO, ORIGENES_SEGUIMIENTO, seguimientosTienenOrigen,
+} from '@/lib/contacto-cuenta'
 import {
   validaSeguimiento, efectoDeResultado, limiteDeReintento,
 } from '@/lib/alertas-sla'
@@ -157,7 +159,30 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const s = await addSeguimiento({ ...body, asesor: firma.asesor })
+    /* ── EL ORIGEN NO SE TOMA DEL CUERPO A CIEGAS · 9 dic 2026 ────────────
+     *
+     * `addSeguimiento` inserta el objeto ENTERO, así que un `{...body}` deja
+     * que el cliente escriba cualquier columna que la tabla tenga. Con
+     * `origen` eso importa: un valor inventado lo rechazaría el CHECK —bien—,
+     * pero uno válido y equivocado NO, y ahí está el daño. Marcar `kam` una
+     * fila que no es de la mesa reinicia el reloj de silencio de esa cuenta:
+     * sale de la lista de llamadas sin que nadie la llame.
+     *
+     * Así que sólo pasan los seis del catálogo, y lo que no venga es `kam`
+     * —este formulario es el de la mesa—. Es la misma regla que `firmaDeSesion`
+     * aplica al nombre del asesor: quién firma no lo decide el cuerpo.
+     *
+     * Y se MANDA sólo si la columna existe: insertarla antes de la migración
+     * devuelve PGRST204 y el formulario de la mesa dejaría de poder guardar.
+     * Un arreglo de rigor tumbando la función que protege es el peor cambio
+     * posible. Mientras no exista, la fila entra sin `origen` —y el lector la
+     * lee como `kam`, que es lo que es—. */
+    const origenPedido = String(body?.origen ?? '').trim().toLowerCase()
+    const origen = (ORIGENES_SEGUIMIENTO as readonly string[]).includes(origenPedido)
+      ? origenPedido : 'kam'
+    const conOrigen = (await seguimientosTienenOrigen()) ? { origen } : {}
+
+    const s = await addSeguimiento({ ...body, asesor: firma.asesor, ...conOrigen })
 
     /* `ultimo_contacto` se escribe DIRECTO contra la tabla y ya no con un
        `fetch` a `/api/cuentas/[id]`. Ese salto interno no llevaba las cabeceras
