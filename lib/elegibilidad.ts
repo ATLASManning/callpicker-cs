@@ -67,6 +67,9 @@ const EXCLUSIONES_SAC: Array<{ nombre: string; cid?: string; razon: string }> = 
     razon:  '25 Ago 2026 · Fátima vía Slack, confirmado por dirección: downgrade en junio a CE 60 minutos — dejó de ser cuenta TOP/AAA. Pasa a seguimiento de retención, fuera del ritual SAC.',
   },
   {
+    /* @asesor-historico: la razón es la decisión FECHADA del 15 sep 2026 y se
+       cita tal cual; reescribirla con el asesor de hoy falsearía lo que se
+       decidió entonces. La cuenta está hoy en la cartera de Erick. */
     nombre: 'Centinela Property',
     cid:    '140527',
     razon:  '15 Sep 2026 · José Manuel, dirección: no es cuenta TOP y su facturación es un paquete de 400 minutos que paga de forma ANUAL. El ritual SAC está armado sobre el ciclo mensual —corte, consumo, seguimiento—; en una cuenta con un solo momento comercial al año esa cadencia genera tareas sin sustento. Se retira del SAC SIN cancelarla ni borrarla: sigue activa, sigue en la cartera de Claudia y sigue midiéndose. Revisar en la renovación anual.',

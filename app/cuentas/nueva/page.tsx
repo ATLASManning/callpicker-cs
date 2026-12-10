@@ -10,16 +10,21 @@ import {
 import PageHeader from '@/components/PageHeader'
 import CustomSelect from '@/components/CustomSelect'
 import type { Asesor, EstadoCuenta } from '@/lib/types'
-import { formatMXN } from '@/lib/types'
+import { formatMXN, ASESOR_CONFIG, ASESORES_CON_CARTERA } from '@/lib/types'
 
-/* A quién se le puede ASIGNAR una cuenta nueva. Claudia no está: dejó la
-   cartera el 15 oct 2026 y la heredó Erick, así que ofrecerla aquí sería
-   dar de alta trabajo a nombre de alguien que ya no lo atiende. Sigue en el
-   tipo `Asesor` porque el histórico la nombra — pero eso es leer, no asignar. */
-const ASESORES: Asesor[] = ['Fátima', 'Dan', 'Erick']
-const ASESOR_INITIALS: Record<Asesor, string> = {
-  'Fátima': 'F', 'Dan': 'D', 'Erick': 'E', 'Claudia': 'C',
-}
+/* A quién se le puede ASIGNAR una cuenta nueva: quien lleva cartera HOY.
+   Quien la dejó sigue en el tipo `Asesor` porque el histórico la nombra —
+   pero eso es leer, no asignar.
+
+   LAS DOS LISTAS ERAN GEMELAS TECLEADAS del padrón, y un gemelo diverge: la
+   de arriba ya estaba al día y la de iniciales no se había tocado. Ahora las
+   dos salen de `ASESOR_CONFIG`, que es el único sitio donde se da de alta o
+   de baja a alguien. [[erick-sustituye-a-claudia]] */
+const ASESORES: Asesor[] = ASESORES_CON_CARTERA
+const ASESOR_INITIALS: Record<Asesor, string> =
+  Object.fromEntries(
+    (Object.keys(ASESOR_CONFIG) as Asesor[]).map(a => [a, ASESOR_CONFIG[a].initial]),
+  ) as Record<Asesor, string>
 
 // ── Estado inicial del formulario ─────────────────────────────────────────────
 const DEFAULTS = {

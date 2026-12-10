@@ -381,21 +381,69 @@ export function getEstadoCuentaConfig(estado: string | null | undefined) {
 export const ASESOR_CONFIG: Record<Asesor, {
   color: string; initial: string
   fullName: string; ext: string; email: string; tel?: string
+  /**
+   * ¿LLEVA CARTERA HOY? Es lo único que distingue a quien sigue en la mesa de
+   * quien sólo vive en el histórico, y hacía falta decirlo con un dato.
+   *
+   * Sin esta bandera, «¿quién es asesor?» se contestaba leyendo las claves del
+   * mapa — y el mapa guarda a los que ya no están a propósito, para que el
+   * histórico no reviente. De ahí salió que una pregunta sugerida de Atlas
+   * siguiera diciendo «las cuentas en auditoría de Claudia» dos meses después
+   * de que su cartera pasara a Erick. [[erick-sustituye-a-claudia]]
+   */
+  conCartera: boolean
+  /**
+   * El asesor que se NOMBRA en los textos de ejemplo de la aplicación
+   * (preguntas sugeridas de Atlas, marcadores de posición, plantillas).
+   *
+   * Lleva bandera en vez de salir por orden alfabético —que daría «Dan»—
+   * porque el ejemplo que importa es el de quien heredó la cartera grande:
+   * las auditorías por las que alguien pregunta son las 71 que pasaron de
+   * Claudia a Erick el 15 oct 2026. Exactamente UNO lo lleva, y tiene que
+   * llevar cartera; `scripts/revisa-asesor-sin-cartera.py` comprueba las dos
+   * cosas y falla si alguien apaga su `conCartera` sin mover esto.
+   */
+  ejemploEnTextos?: boolean
 }> = {
-  'Fátima':  { color: '#A855F7', initial: 'F', fullName: 'Fátima González',   ext: '457', email: 'fatima@callpicker.com' },
-  'Dan':     { color: '#0EA5E9', initial: 'D', fullName: 'Dan Domínguez',     ext: '450', email: 'dominguez.dan@callpicker.com' },
+  'Fátima':  { color: '#A855F7', initial: 'F', fullName: 'Fátima González',   ext: '457', email: 'fatima@callpicker.com', conCartera: true },
+  'Dan':     { color: '#0EA5E9', initial: 'D', fullName: 'Dan Domínguez',     ext: '450', email: 'dominguez.dan@callpicker.com', conCartera: true },
   /* Erick Sánchez sustituye a Claudia Hernández — 15 oct 2026. Su cartera, las
      71 cuentas, ya está a su nombre en `cuentas.asesor`. Correo dado por
      dirección el 16 oct 2026. La EXTENSIÓN sigue sin darse: queda en «—» y no
      se hereda la 452 de Claudia — un número de teléfono equivocado se marca. */
-  'Erick':   { color: '#1D6CAA', initial: 'E', fullName: 'Erick Sánchez',     ext: '—',   email: 'erick@callpicker.com' },
+  'Erick':   { color: '#1D6CAA', initial: 'E', fullName: 'Erick Sánchez',     ext: '—',   email: 'erick@callpicker.com', conCartera: true, ejemploEnTextos: true },
   /* Claudia se queda en el mapa, sin cartera. Su nombre sigue escrito en el
      histórico —episodios de alerta abiertos a su nombre, tickets que atendió,
      expedientes que la citan— y ese histórico se muestra: si la quitamos de
      aquí, esas pantallas vuelven a quedarse sin `initial` y revientan igual.
      No tiene acceso: eso lo decide la lista blanca de `lib/auth.ts`. */
-  'Claudia': { color: '#F97316', initial: 'C', fullName: 'Claudia Hernández', ext: '452', email: 'claudia@callpicker.com', tel: '442 454 0355' },
+  'Claudia': { color: '#F97316', initial: 'C', fullName: 'Claudia Hernández', ext: '452', email: 'claudia@callpicker.com', tel: '442 454 0355', conCartera: false },
 }
+
+/**
+ * Los asesores que LLEVAN CARTERA hoy, derivados del mapa.
+ *
+ * Cualquier texto de pantalla que necesite nombrar a un asesor —una pregunta
+ * de ejemplo, un marcador de posición, una plantilla— sale de aquí y NUNCA se
+ * teclea: un nombre tecleado sobrevive a la persona y se queda ahí meses
+ * después, que es justo lo que pasó con la sugerencia de Atlas.
+ * `scripts/revisa-asesor-sin-cartera.py` caza los que queden.
+ */
+export const ASESORES_CON_CARTERA: Asesor[] =
+  (Object.keys(ASESOR_CONFIG) as Asesor[]).filter(a => ASESOR_CONFIG[a].conCartera)
+
+/**
+ * El asesor que se nombra en los textos de EJEMPLO de la aplicación.
+ *
+ * El respaldo NO es «el primero del mapa»: si nadie lleva la bandera, el
+ * respaldo es el primero CON CARTERA, y si tampoco hubiera ninguno esto sería
+ * `undefined` y el texto saldría roto — que es preferible a nombrar en
+ * pantalla a quien ya no está. Un respaldo que coincide con un dato malo es
+ * peor que no tenerlo. [[erick-sustituye-a-claudia]]
+ */
+export const ASESOR_DE_EJEMPLO: Asesor =
+  ASESORES_CON_CARTERA.find(a => ASESOR_CONFIG[a].ejemploEnTextos)
+  ?? ASESORES_CON_CARTERA[0]
 
 /**
  * EL ACCESO AL MAPA, A PRUEBA DE UN NOMBRE QUE NO ESTÉ.

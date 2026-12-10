@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { Send, Loader2, BookOpen, Clock, ChevronDown, ChevronUp, AlertCircle, Search } from 'lucide-react'
 import { VistaPendientes, VistaReporteMensual } from '@/components/AtlasPendientes'
 import PageHeader from '@/components/PageHeader'
+import { ASESOR_DE_EJEMPLO } from '@/lib/types'
 import AtlasSignal, { type EstadoSenal } from './AtlasSignal'
 import AtlasPresencia from './AtlasPresencia'
 import s from './atlas.module.css'
@@ -76,7 +77,12 @@ const SUGERENCIAS = [
   '¿Cómo identifico oportunidades de upsell con Callpicker Chat?',
   'Explícame el modelo de Health Score de Callpicker',
   '¿Qué clientes se cancelaron el mes pasado y cuánto MRR representaron?',
-  'Muéstrame las cuentas en auditoría de Claudia',
+  /* EL NOMBRE NO SE TECLEA. Esta sugerencia decía «Claudia» casi dos meses
+     después de que su cartera pasara a Erick (15 oct 2026): un nombre escrito
+     a mano sobrevive a la persona, y aquí se le ofrecía al usuario como la
+     pregunta que debía hacer. Sale de `ASESOR_DE_EJEMPLO`, que exige cartera
+     viva. [[erick-sustituye-a-claudia]] */
+  `Muéstrame las cuentas en auditoría de ${ASESOR_DE_EJEMPLO}`,
 ]
 
 /* ── Negritas ──────────────────────────────────────────────────────────────

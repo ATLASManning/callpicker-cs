@@ -10,6 +10,7 @@ import CustomSelect from '@/components/CustomSelect'
 import { hoyLocal } from '@/lib/fecha-local'
 import { llevaCuenta, exigeCuenta, type TipoReunion } from '@/lib/reuniones-tipo'
 import { TX_TENUE, tonoSobreOscuro } from '@/lib/contraste'
+import { ASESORES_CON_CARTERA } from '@/lib/types'
 
 /* Los rótulos de Acuerdos y Próximos Pasos van en color porque el color es lo
    que los distingue de un vistazo; se conserva el tono y se aclara hasta AA
@@ -588,7 +589,11 @@ export default function ReunionesPage() {
               <label className="text-xs font-medium mb-1 block" style={{ color: '#202E3B' }}>
                 <Users size={12} className="inline mr-1" />Participantes
               </label>
-              <input type="text" placeholder="Fátima, Dan, Claudia, ..."
+              {/* El ejemplo del placeholder sale del padrón: decía «Fátima,
+                  Dan, Claudia» casi dos meses después de que la cartera de
+                  Claudia pasara a Erick, y un marcador de posición es texto
+                  que el usuario LEE. [[erick-sustituye-a-claudia]] */}
+              <input type="text" placeholder={`${ASESORES_CON_CARTERA.join(', ')}, ...`}
                 value={form.participantes}
                 onChange={e => setForm(p => ({ ...p, participantes: e.target.value }))}
                 className="cp-input w-full" />

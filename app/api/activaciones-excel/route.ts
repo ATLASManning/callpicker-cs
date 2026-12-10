@@ -29,6 +29,10 @@ const activacionesData = {
       'Panel Admin': 'Completado',
       'Pagos Automáticos': 'Completado',
       'Porcentaje': '100%',
+      /* @asesor-historico: fila de MOCK con fechas de jun–ago 2026, cuando la
+         cuenta era suya. Ojo: este endpoint entero sirve datos inventados
+         —156 cuentas, 89 activaciones, 57%— y ésa es la falla de fondo, no
+         el nombre. Nada de la interfaz lo llama hoy. */
       'Responsable': 'Claudia',
       'Fecha Inicio': '2026-06-01',
       'Fecha Meta': '2026-08-15'

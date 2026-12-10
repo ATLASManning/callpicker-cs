@@ -26,6 +26,9 @@ const TX_LOW  = '#6A7889'   // --muted ·  4.56:1, el mas bajo que pasa AA
 const VENDEDOR_COLOR: Record<string, string> = {
   'Fátima':       '#1D6CAA',
   'Dan':          '#0EA5E9',
+  /* @asesor-historico: este mapa es de VENDEDORES del archivo de activaciones
+     —Monse, José, Ignacio, Jorge—, no del padrón de asesores SAC, y las
+     activaciones viejas siguen trayendo ese nombre en su columna. */
   'Claudia':      '#F97316',
   'Monse':        '#22C55E',
   'José':         '#F59E0B',
