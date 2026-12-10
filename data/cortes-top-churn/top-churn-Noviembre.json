@@ -7,10 +7,10 @@
     "D": 38,
     "C": 43
   },
-  "grc_nombres": 535,
-  "cancel_nombres": 148,
-  "marcadas_total": 34,
-  "se_ven_en_activas": 1,
+  "grc_nombres": 534,
+  "cancel_nombres": 152,
+  "marcadas_total": 33,
+  "se_ven_en_activas": 0,
   "ya_movidas": 10,
   "ya_movidas_detalle": [
     {
@@ -23,7 +23,8 @@
       "grc": true,
       "cancel": false,
       "dir": false,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "D7",
@@ -35,7 +36,8 @@
       "grc": true,
       "cancel": true,
       "dir": true,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "C16",
@@ -47,7 +49,8 @@
       "grc": true,
       "cancel": false,
       "dir": false,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "C28",
@@ -59,7 +62,8 @@
       "grc": true,
       "cancel": true,
       "dir": false,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "D22",
@@ -71,7 +75,8 @@
       "grc": true,
       "cancel": true,
       "dir": true,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "C29",
@@ -83,7 +88,8 @@
       "grc": true,
       "cancel": true,
       "dir": true,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "C32",
@@ -95,7 +101,8 @@
       "grc": true,
       "cancel": true,
       "dir": false,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "D15",
@@ -107,7 +114,8 @@
       "grc": true,
       "cancel": true,
       "dir": true,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "C33",
@@ -119,7 +127,8 @@
       "grc": true,
       "cancel": true,
       "dir": false,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     },
     {
       "cons": "D59",
@@ -131,21 +140,9 @@
       "grc": false,
       "cancel": true,
       "dir": false,
-      "dormidaPorEstado": true
+      "dormidaPorEstado": true,
+      "vaEnDormidas": true
     }
   ],
-  "candidatas": [
-    {
-      "cons": "C34",
-      "empresa": "CH Desarrollos",
-      "asesor": "Erick",
-      "estado": "activo",
-      "mrr": 2057,
-      "esTop": true,
-      "grc": false,
-      "cancel": true,
-      "dir": false,
-      "dormidaPorEstado": false
-    }
-  ]
+  "candidatas": []
 }

@@ -1,0 +1,56 @@
+{
+  "_lee_esto_primero": [
+    "CANCELACIONES QUE UN REPORTE SEMANAL DECLARO Y EL GRC DESMIENTE.",
+    "",
+    "`lib/churn-cancelados-data.ts` se GENERA con scripts/gen-churn-cancelados.py",
+    "desde los reportes de Churn > Analisis DATA: lo que se teclee ahi a mano",
+    "desaparece en la siguiente carga, sin aviso. Esta es la capa que sobrevive,",
+    "igual que data/contratos-addenda.json para contratos.",
+    "",
+    "POR QUE EXISTE. La puerta DATA no tenia escotilla. Un solo renglon de un",
+    "reporte semanal basta para que `NOMBRES_CANCELACION` marque a la cuenta, y",
+    "esa marca enciende `cancelacion_reportada`, que es una de las tres",
+    "condiciones de `vaEnDormidas`: la cuenta deja de verse en Cuentas Activas,",
+    "aparece entre las Dormidas y queda con la actividad bloqueada para su",
+    "asesor. Si el reporte se equivoco, nada lo corrige nunca. Eso es lo que",
+    "paso con Polak Grupo: viva y facturando, y cinco sitios dandola por",
+    "perdida.",
+    "",
+    "ESTO NO ES UNA REACTIVACION NI UN ALTA. No toca `estado`, no mueve a nadie",
+    "de cartera y no declara nada: solo retira del gate DATA un nombre que el",
+    "GRC contradice, para que la cuenta se lea como lo que es.",
+    "",
+    "NO ES PERMANENTE, Y ESO ES EL PUNTO. `scripts/revisa-desmentidos-cancelacion.py`",
+    "vuelve a medir cada entrada contra el GRC vigente en cada corrida. Si el",
+    "GRC se pone de acuerdo con la cancelacion —MRR final en 0, o movimiento de",
+    "churn— el desmentido queda OBSOLETO y el guion falla nombrandolo, en vez de",
+    "seguir tapando una baja real. Un override que nadie vuelve a medir es como",
+    "se fabrica el error que vino a corregir.",
+    "",
+    "COMO SE AGREGA UNA. Se mide primero: hay que poder escribir en `medido` la",
+    "lectura del GRC que desmiente al reporte, con el nombre del corte. Sin esa",
+    "medicion la entrada no entra."
+  ],
+  "desmentidos": [
+    {
+      "nombre": "CH Desarrollos",
+      "cid": "52196",
+      "consecutivo": "C34",
+      "declarada_en": "Semana 30 · Nov 2026",
+      "porque": "El reporte de la semana 30 la listo como cancelacion confirmada y ni la semana 31 ni la 32 lo repiten. El GRC —que es la fuente institucional del MRR— la trae facturando, estable y sin perdida, con 74 meses de relacion. En Supabase sigue `activo`, con pagos al corriente, cero incidencias de pago y ultimo contacto del 9 dic 2026. Un renglon de una semana contra ocho facturas del mes: no se da por cancelada.",
+      "medido": {
+        "fuente": "data/grc-zoho.json",
+        "corte": "GRF.2026-12-06.xlsx",
+        "clasif": "A",
+        "mrrIni": 6342.0,
+        "mrrFin": 6342.0,
+        "movimiento": "MRR estable",
+        "perdida": 0.0,
+        "facturas": 8,
+        "meses": 74,
+        "enCartera": true
+      },
+      "fecha": "2026-12-09"
+    }
+  ]
+}

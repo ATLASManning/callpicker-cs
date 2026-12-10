@@ -101,7 +101,7 @@ const sb   = await jiti.import(path.join(RAIZ, 'lib/supabase.ts'))
 
 const { mapaFacturacion, importeDeCuenta } = fact
 const { normalizarNombre, NOMBRES_CHURN_GRC, NOMBRES_CANCELACION,
-        esChurnConfirmadoDireccion } = eleg
+        esChurnConfirmadoDireccion, bloqueoComercialDeCuenta } = eleg
 const { isTopCustomer, TOP_RANGES } = topm
 
 const pesos = n => '$' + Math.round(n).toLocaleString('es-MX')
@@ -131,9 +131,23 @@ if (error || !data) {
   process.exit(2)
 }
 
-/* `getEstadoKey` de la pantalla: '4' es Dormido. Se replica SÓLO la parte que
-   decide dormida —estado hibernacion/cancelado— porque la otra rama ('0' por
-   facturación 0) no es churn y aquí confundiría «sin importe» con «de baja». */
+/* `getEstadoKey` de app/cuentas/page.tsx, REPLICADO ENTERO, rama '0' incluida.
+   Antes aquí vivía una versión recortada —sólo `hibernacion`/`cancelado`— con
+   el argumento de que la rama de facturación 0 «no es churn». Pero el que
+   decide qué se ve en Activas es `getEstadoKey` completo, y su rama '0' va
+   PRIMERO: una cuenta hibernada SIN facturación devuelve '0', no '4', así que
+   la tercera condición de `vaEnDormidas` no la tapa. Medido: con la sonda
+   puesta, el control destapó D59 TATSA justo por esa rama. Un espejo recortado
+   deja de ser espejo. [[feedback-verificar-antes-asegurar]] */
+const getEstadoKey = c => {
+  if (!c.facturacion || c.facturacion === 0) return '0'
+  if (c.estado === 'hibernacion' || c.estado === 'cancelado') return '4'
+  const hs = c.health_score
+  if (hs >= 60) return '1'
+  if (hs >= 40) return '2'
+  if (hs >= 20) return '3'
+  return '4'
+}
 const esDormidaPorEstado = c => c.estado === 'hibernacion' || c.estado === 'cancelado'
 
 const filas = data.map(c => {
@@ -150,6 +164,17 @@ const filas = data.map(c => {
        mes sigue vivo en el GRC, que son justamente las más recientes. */
     dir: esChurnConfirmadoDireccion(c),
     dormidaPorEstado: esDormidaPorEstado(c),
+    /* EL VEREDICTO DE LA PANTALLA, POR SU PROPIO CAMINO. No se deduce de las
+       tres puertas de arriba: se calcula con la MISMA función que corre
+       /api/cuentas (`bloqueoComercialDeCuenta`) y se compone igual que
+       `vaEnDormidas`. Deducirlo de las puertas lo volvía una tautología —ver
+       el control A—. Así, si el camino del script y el de la pantalla se
+       separan, el control lo ve; si coinciden, calla. */
+    vaEnDormidas: (() => {
+      const cod = bloqueoComercialDeCuenta(c).codigos
+      return cod.includes('churn_grc') || cod.includes('churn_direccion')
+        || cod.includes('cancelacion') || getEstadoKey(c) === '4'
+    })(),
   }
 })
 
@@ -162,13 +187,27 @@ console.log(`  cuentas leídas: ${filas.length} · TOP: ${filas.filter(f => f.es
 /* ── A · CONTROL: lo que la PANTALLA de Activas enseña ───────────────────── */
 console.log('\n  ' + '-'.repeat(72))
 console.log('  A · CONTROL — ¿alguna de éstas se VE hoy en Cuentas Activas?\n')
-const enPantalla = ambito.filter(f => !f.dormidaPorEstado)
-console.log('  Activas filtra `!vaEnDormidas(c)`, y `churn_confirmado` es una de sus')
-console.log('  tres condiciones, así que la respuesta correcta es NINGUNA. Si sale')
-console.log('  alguna, el filtro de la pantalla está roto — eso es el hallazgo.')
+/* Se pregunta por `vaEnDormidas`, que se calculó por el camino de la pantalla
+   —`bloqueoComercialDeCuenta` + sus tres condiciones—, NO por las puertas de
+   este script. La versión anterior filtraba por `dormidaPorEstado` a secas, y
+   como `ambito` son justamente las cuentas que encienden las otras dos
+   condiciones, el control acusaba a la pantalla SIEMPRE que hubiera una
+   candidata: no podía dar cero ni cuando todo estaba bien. Un verificador que
+   concluye lo mismo pase lo que pase no verifica nada, y da igual si lo que
+   concluye por defecto es «bien» o «mal»: éste concluía «mal» y mandaba a
+   buscar un bug inexistente en `vaEnDormidas`. Probado en los dos sentidos:
+   con el código bueno da NINGUNA, y al quitarle la puerta `cancelacion`
+   destapa C34 y D59. [[feedback-probar-al-reves]] */
+const enPantalla = ambito.filter(f => !f.vaEnDormidas)
+console.log('  Activas filtra `!vaEnDormidas(c)`: `churn_confirmado`,')
+console.log('  `cancelacion_reportada` o estado Dormido. Se recalcula aquí con la')
+console.log('  misma función que usa /api/cuentas, así que la respuesta correcta es')
+console.log('  NINGUNA. Si sale alguna, los dos caminos se separaron — eso es el')
+console.log('  hallazgo, y entonces sí hay que mirar `vaEnDormidas`.')
 console.log(`\n  → ${enPantalla.length === 0
   ? 'NINGUNA. El filtro de Activas hace su trabajo.'
-  : `*** ${enPantalla.length} SE VEN EN ACTIVAS. Revisar \`vaEnDormidas\`.`}`)
+  : `*** ${enPantalla.length} SE VEN EN ACTIVAS: `
+    + enPantalla.map(f => `${f.cons} ${f.empresa}`).join(', ')}`)
 
 /* ── B · DONDE SÍ PUEDE HABER TRABAJO: la columna `estado` ───────────────── */
 console.log('\n  ' + '-'.repeat(72))

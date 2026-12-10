@@ -1,0 +1,153 @@
+﻿
+  QUE SABE LA HERRAMIENTA DE «CH Desarrollos»
+  ══════════════════════════════════════════════════════════════════════
+  CID: (no se dio) · nombre: CH Desarrollos
+
+  SUPABASE · cartera y tablas colgadas de la cuenta
+  ──────────────────────────────────────────────────────────────────────
+    ── cuenta C34 ──
+      id                         594778e6-2f0d-4a07-af9c-20550529bdc0
+      consecutivo                C34
+      cid                        52196
+      empresa                    CH Desarrollos
+      asesor                     Erick
+      facturacion                2057.0
+      servicio                   Visibilidad y Control 1100 Minutos
+      activo_desde               2020-09-23
+      contacto_nombre            Laura Siller
+      contacto_email             marketing@crearhogares.com
+      contacto_tel               9991279312 / 9993223071
+      contacto_cargo             Marketing
+      tamano_empresa             Mediana
+      giro                       Desarrollo inmobiliario (residencial)
+      total_empleados            50 – 150 empleados directos
+      num_oficinas               3 a 5 puntos de atención activos simultáneamente
+      direccion_fiscal           CALLE 20 #287 Col. Montebello CP. 97113 Mérida, Yucatán.
+      pagina_web                 https://chdesarrollos.com
+      zoho_link                  https://crm.zoho.com/crm/org5406171/tab/Potentials/346103000042457008?pfrom=gsearch
+      grupo_empresarial          Empresa independiente
+      score_actividad            50
+      score_adopcion             50
+      score_pago                 50
+      score_relacional           19
+      health_score               45
+      dias_sin_actividad         0
+      llamadas_cambio_pct        0.0
+      llamadas_atendidas_pct     0.0
+      tiene_chat_activo          True
+      tiene_integracion_api      False
+      tiene_pago_automatico      False
+      tiene_ia_voz               False
+      tiene_ia_chat              False
+      dashboard_revisado         False
+      pagos_al_corriente         True
+      incidencias_pago           0
+      tickets_abiertos           0
+      tiene_ticket_reincidente   False
+      dias_como_cliente          0
+      ultimo_contacto            2026-12-09
+      estado                     activo
+      notas                      [FALTA_HS]
+      observaciones_kam          0
+      created_at                 2026-05-08T19:28:23.134963+00:00
+      updated_at                 2026-12-10T01:47:42.648956+00:00
+      contactos_json             [{'tel': '9991279312 / 9993223071', 'cargo': 'Marketing', 'email': 'marketing@crearhogares.com', 'nombre': 'Laura Siller'}, {'tel': '999 992 3005', 'cargo': 'Ingeniero TI', 'email': 'Ingenieriati@crearhogares.com', 'nombre': 'Gabriel Garcia'}]
+      servicios_json             [{'nombre': 'Visibilidad y Control 1100 Minutos', 'descripcion': '1100 Minutos'}, {'nombre': 'Callpicker Chat', 'descripcion': '15 Agentes'}]
+
+    seguimientos               3 registro(s)   ← MIRAR
+    reuniones                  1 registro(s)   ← MIRAR
+    actividades                2 registro(s)   ← MIRAR
+    adopcion_producto          4 registro(s)   ← MIRAR
+    anexos                     0 registro(s)
+    alertas_episodios          3 registro(s)   ← MIRAR
+    buzon_cliente              0 registro(s)
+    oportunidades              0 registro(s)
+    health_score_historial     0 registro(s)
+    radar_respuestas           0 registro(s)
+  *** NO SE PUDO LEER: supabase/snapshot_semanal — HTTP 404 · {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.snapshot_semanal' in the schema cache"}
+
+  ACTIVACIONES 2.0  ·  data/activaciones.xlsx
+  ──────────────────────────────────────────────────────────────────────
+    (no se dio CID)
+
+  CONTRATOS · data/contratos.json
+  ──────────────────────────────────────────────────────────────────────
+    —                            sin_estatus sin inicio → sin fin · vendedor — [hoja]
+    —                            sin_estatus sin inicio → sin fin · vendedor — [hoja]
+    Costo de implementación      en_proceso  sin inicio → sin fin · vendedor José Galván [hoja]
+    CE 400 min                   firmado     sin inicio → sin fin · vendedor Monse Valdéz [hoja]
+    —                            sin_estatus sin inicio → sin fin · vendedor José Luis [hoja]
+    —                            sin_estatus sin inicio → sin fin · vendedor José Galván [hoja]
+    Equipo vendido a un plazo de 12 meses firmado     sin inicio → sin fin · vendedor Monse Valdéz [hoja]
+    « NO SE CONCRETÓ VENTA »     no_firmado  sin inicio → sin fin · vendedor Monse Valdéz [hoja]
+    « NO FIRMADO »               sin_estatus sin inicio → sin fin · vendedor — [hoja]
+
+  GROSS REVENUE · data/grc-zoho.json
+  ──────────────────────────────────────────────────────────────────────
+    corte GRF.2026-12-06.xlsx · mes vivo Noviembre · 3679 fila(s), 3459 SIN CID (94%)
+    por CID: ninguna. Con 3459 filas sin CID, eso NO quiere decir
+             que no facture — sigue el cruce por nombre.
+
+    nombres con los que se cruza: «AZYCO», «CH Desarrollos», «DGI360», «Ecodeli», «Finsus», «HFG Lending Partners», «ODONTOPREV», «PULPI»
+    --- por NOMBRE (confirmar: el nombre NO es llave) ---
+      Azyco Guadalajara                  cid=162499   clasif=AAA  mrrIni=22984.0    mrrFin=22983.97   MRR estable
+      CH Desarrollos                     cid=52196    clasif=A    mrrIni=6342.0     mrrFin=6342.0     MRR estable
+      DGI360                             cid=—        clasif=B    mrrIni=0.0        mrrFin=0.0        Desactivado
+      ECODELI                            cid=164581   clasif=AAA  mrrIni=32740.0    mrrFin=32740.0    MRR estable
+      Finsus Growth                      cid=139590   clasif=AAA  mrrIni=38215.0    mrrFin=38872.0    Upsell por confirmar (corte de datos)
+      Finsus Crédito                     cid=—        clasif=A    mrrIni=2912.0     mrrFin=2912.0     MRR estable
+      Finsus Cross Selling               cid=—        clasif=AAA  mrrIni=17335.0    mrrFin=17335.0    MRR estable
+      Finsus PyME                        cid=—        clasif=C    mrrIni=0.0        mrrFin=0.0        
+      Finsus Crédito al Consumo          cid=—        clasif=AAA  mrrIni=93997.0    mrrFin=93997.0    MRR estable
+      Finsus Cobranza                    cid=—        clasif=AAA  mrrIni=4195.0     mrrFin=4195.0     MRR estable
+      Finsus Producto                    cid=—        clasif=AAA  mrrIni=121500.0   mrrFin=121599.0   Upsell por confirmar (corte de datos)
+      Odontoprev ATC                     cid=162545   clasif=AAA  mrrIni=19820.0    mrrFin=20176.4    Upsell por confirmar (corte de datos)
+      Odontoprev                         cid=162545   clasif=AAA  mrrIni=3505.0     mrrFin=3505.0     MRR estable
+      PULPI                              cid=172782   clasif=AAA  mrrIni=8057.5     mrrFin=8779.0     Upsell por confirmar (corte de datos)
+
+  DIDs · data/dids.json
+  ──────────────────────────────────────────────────────────────────────
+    el CID no tiene numeros.
+
+  RESTO DE data/  (barrido generico, para que nada quede fuera)
+  ──────────────────────────────────────────────────────────────────────
+    Top Customer.xlsx                            no es JSON — se revisa aparte
+    analisis-llamadas.2026-10-07.bak.json        CID×0  nombre×1   ← MIRAR
+    analisis-llamadas.json                       CID×0  nombre×1   ← MIRAR
+    auditorias-candidatura.json                  —
+    bajas-a-dormidas                             carpeta — se revisa aparte
+    barrido-comunicaciones-2026-12-09-lote2.json —
+    barrido-comunicaciones-2026-12-09-lote3.json CID×0  nombre×2   ← MIRAR
+    barrido-comunicaciones-2026-12-09.json       —
+    barrido-comunicaciones-lista.json            CID×0  nombre×1   ← MIRAR
+    contratos-addenda.json                       —
+    correcciones-pendientes.json                 —
+    cortes-facturacion.2026-08-30.bak.xlsx       no es JSON — se revisa aparte
+    cortes-facturacion.xlsx                      no es JSON — se revisa aparte
+    cortes-top-churn                             carpeta — se revisa aparte
+    crecimiento-escalera.json                    CID×0  nombre×1   ← MIRAR
+    crecimiento-veredicto.json                   CID×0  nombre×1   ← MIRAR
+    cuentas-downgrade.json                       —
+    dids-petroil-95890.xlsx                      no es JSON — se revisa aparte
+    dids-portabilidad.json                       —
+    grc-por-clasificacion-2026.html              no es JSON — se revisa aparte
+    grc-reclasificaciones.json                   —
+    grc-zoho.2026-10-02.bak.json                 CID×0  nombre×1   ← MIRAR
+    grc-zoho.2026-10-13-antes-desmentidos.bak.json CID×0  nombre×1   ← MIRAR
+    grc-zoho.2026-11-16.bak.json                 CID×0  nombre×1   ← MIRAR
+    grc-zoho.2026-11-22.bak.json                 CID×0  nombre×1   ← MIRAR
+    grc-zoho.2026-11-29.bak.json                 CID×0  nombre×1   ← MIRAR
+    grc-zoho.2026-12-06.bak.json                 CID×0  nombre×1   ← MIRAR
+    lote-comunicaciones-silencio.json            —
+    mesa-ayuda                                   carpeta — se revisa aparte
+    planes-pago.json                             —
+    puntos-ciegos.json                           —
+    reporte-crecimiento.json                     CID×0  nombre×3   ← MIRAR
+    reportes-actividad                           carpeta — se revisa aparte
+    respaldo-asesor-claudia.2026-10-15.json      CID×0  nombre×1   ← MIRAR
+    veredicto-candidatura.json                   CID×0  nombre×1   ← MIRAR
+
+  ══════════════════════════════════════════════════════════════════════
+  *** 1 FUENTE(S) NO SE PUDIERON LEER. Un hueco aqui NO prueba
+      que el dato no exista: prueba que no se miro.
+      · supabase/snapshot_semanal — HTTP 404 · {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.snapshot_semanal' in the schema cache"}

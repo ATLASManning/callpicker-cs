@@ -15,6 +15,10 @@
 import { AAA_GRC_2026 } from '@/app/churn/aaa-grc-data'
 import { GRC_MES_EN_CURSO } from '@/app/churn/grc-reporte'
 import { CLIENTES_CANCELADOS } from '@/lib/churn-cancelados-data'
+/* Import ESTÁTICO, no `fs`: un `data/*.json` leído con `fs` llega VACÍO a
+   Vercel, y un desmentido que no carga en producción no desmiente nada.
+   [[conector-comunicaciones]] */
+import DESMENTIDOS from '@/data/churn-cancelados-desmentidos.json'
 
 /** Tope duro de actividades por cuenta y por asesor en una misma semana. */
 export const LIMITE_SEMANAL = 4
@@ -252,14 +256,43 @@ export const NOMBRES_CHURN_GRC: Set<string> = (() => {
 })()
 
 /**
+ * Nombres que un reporte semanal declaró cancelados y el GRC desmiente.
+ *
+ * LA ESCOTILLA DE LA PUERTA DATA. Un solo renglón de un reporte semanal
+ * enciende `cancelacion_reportada`, que es una de las tres condiciones de
+ * `vaEnDormidas`: la cuenta sale de Cuentas Activas, aparece entre las
+ * Dormidas y queda bloqueada para su asesor. Si el reporte se equivocó, no
+ * había nada que lo corrigiera — así quedó Polak Grupo mal en cinco sitios.
+ *
+ * `lib/churn-cancelados-data.ts` se GENERA, así que esto no puede vivir ahí:
+ * la siguiente carga lo borraría sin avisar. Vive en
+ * `data/churn-cancelados-desmentidos.json`, y `revisa-desmentidos-cancelacion.py`
+ * lo vuelve a medir contra el GRC en cada corrida — un desmentido que el GRC
+ * deja de respaldar FALLA, no sigue tapando una baja real.
+ * [[polak-grupo-no-es-churn]]
+ */
+export const NOMBRES_CANCELACION_DESMENTIDOS: Set<string> = (() => {
+  const s = new Set<string>()
+  for (const d of DESMENTIDOS.desmentidos ?? []) s.add(normalizarNombre(d.nombre))
+  s.delete('')
+  return s
+})()
+
+/**
  * Cancelaciones confirmadas en Churn > Análisis DATA (reportes semanales).
  * Sustituye al módulo "Alertas · Cancelación", retirado el 24 Ago 2026: esa
  * información ya vive en los módulos que integran Churn. El cruce es por
  * nombre porque los reportes semanales no traen CID.
+ *
+ * Se le RESTAN los desmentidos, aquí y no en cada lector: los cinco sitios
+ * que leen este Set —radar, contexto de Atlas, las dos puertas de abajo y el
+ * corte de TOP— tienen que ver la misma lista, o el desmentido valdría en
+ * unos y no en otros, que es exactamente el bug de Polak.
  */
 export const NOMBRES_CANCELACION: Set<string> = (() => {
   const s = new Set<string>()
   for (const c of CLIENTES_CANCELADOS) s.add(normalizarNombre(c.cliente))
+  for (const n of NOMBRES_CANCELACION_DESMENTIDOS) s.delete(n)
   s.delete('')
   return s
 })()
