@@ -20,6 +20,16 @@ u"""¿Admite el CHECK de `alertas_episodios` TODAS las condiciones que el
    de `lib/alertas.ts`, asi que la numero once se comprueba sola el dia que
    alguien la añada.
 
+   HERMANO: `revisa-check-origen-vivo.py` hace lo propio con el CHECK de
+   `seguimientos.origen`. Son dos porque prueban tablas distintas y en
+   DIRECCIONES distintas: este mira que la base no RECHACE lo que el codigo
+   emite; aquel, que si RECHACE lo que nadie deberia escribir. Si hace falta
+   un tercero, generalizar estos dos ANTES de escribirlo — este guion ya tuvo
+   dos gemelos (`verifica-check-condicion.py`, retirado en `544bf6c`, y
+   `sonda-check-condicion.py`, retirado el 9 dic 2026). Se busca por el ASUNTO
+   —`CHECK`, el nombre de la tabla—, no por el codigo de error que uno
+   imagina: este guion no usa 23514 en ninguna linea.
+
    Credenciales de `.env.local`, y NO se imprimen.
 """
 import io
