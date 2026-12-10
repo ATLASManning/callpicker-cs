@@ -48,7 +48,21 @@ export interface Senal {
   frase: string
   /** Cuándo se escribió. `null` en las fuentes que no la guardan. */
   fecha: string | null
-  origen: 'seguimiento' | 'observaciones_kam' | 'notas'
+  /**
+   * `ticket` entra el 9 dic 2026: el ASUNTO de un folio abierto del Registro
+   * de comunicaciones.
+   *
+   * Los otros tres son cosas que escribió el EQUIPO. Éste no: es el título con
+   * el que se abrió el folio, y cuando dice «Cancelación de servicio» recoge
+   * lo que pidió el cliente. Es evidencia más directa, no menos.
+   *
+   * SOLO ENTRAN LOS DE CLASE `real`, y no es un detalle. El conector trae
+   * volcados de provisión cuyo asunto contiene literalmente «Canceled» sin que
+   * haya ninguna cancelación. Metidos aquí inventarían seis bajas declaradas
+   * de golpe, con la frase literal como «evidencia». `clasificaTicket` ya los
+   * separa en `volcado-provision`. [[conector-comunicaciones]]
+   */
+  origen: 'seguimiento' | 'observaciones_kam' | 'notas' | 'ticket'
   autor: string | null
   /** Letras que cubrió el patrón. Sólo desempata dos señales de la misma nota;
    *  nunca se muestra. Opcional para no romper a quien construya una a mano. */
@@ -96,6 +110,40 @@ const RX_BAJA = new RegExp([
   'confirm' + LETRA + '+\\s+(?:la\\s+)?cancelaci[oó]n\\s+(?:de\\s+)?(?:la\\s+cuenta|del\\s+servicio)',
   'informa' + LETRA + '*\\s+(?:que\\s+)?se\\s+dan?\\s+de\\s+baja',
   'en\\s+riesgo\\s+de\\s+cancelaci[oó]n',
+].join('|'), 'i')
+
+/**
+ * EL ASUNTO DE UN FOLIO NO ES UNA ORACIÓN, Y POR ESO NECESITA SU PROPIO
+ * VOCABULARIO · 9 dic 2026
+ *
+ * `RX_BAJA` pide una frase con verbo —«solicitó la baja del servicio»,
+ * «quiere cancelar la cuenta»— porque nació para leer NOTAS, que son prosa.
+ * Un asunto de ticket es un TÍTULO: «Cancelacion de servicio y migracion de
+ * lineas». No hay verbo, así que `RX_BAJA` no lo caza.
+ *
+ * Eso se midió, no se supuso: con el asunto entrando por `RX_BAJA`, el folio
+ * de Polak —91 días abierto, la petición de baja mejor documentada de la
+ * cartera— produjo CERO señales.
+ *
+ * ESTE PATRÓN SÓLO SE APLICA A `origen === 'ticket'`, y no es prudencia de
+ * más. Sin verbo, «cancelación de servicio» es una frase que aparece en
+ * cualquier nota que HABLE del tema sin que nadie haya pedido nada
+ * —«revisamos el riesgo de cancelación de servicio»—. En un título no: el
+ * título es la petición. Aplicarlo a la prosa inventaría bajas; aplicarlo
+ * sólo aquí las encuentra.
+ *
+ * Y sigue pasando por las mismas cuatro guardas que todo lo demás —negación,
+ * «baja» como adjetivo, plantilla y desmentido—, además del filtro de clase
+ * `real` que deja fuera los volcados de provisión que dicen «Canceled».
+ */
+const RX_BAJA_TITULO = new RegExp([
+  // «Cancelación de servicio», «Cancelacion del servicio omnicanal», «Baja de cuenta».
+  '^(?:re:\\s*|rv:\\s*|fwd:\\s*)*(?:solicitud\\s+de\\s+)?'
+    + '(?:cancelaci[oó]n|baja|desactivaci[oó]n|terminaci[oó]n)\\s+'
+    + '(?:de(?:l)?|del)\\s+(?:la\\s+)?(?:servicio|cuenta|contrato|plataforma)',
+  // «Solicitud de baja del servicio omnicanal Chatpicker» en cualquier posición.
+  'solicitud\\s+de\\s+(?:baja|cancelaci[oó]n)\\s+(?:de(?:l)?\\s+)?(?:la\\s+)?'
+    + '(?:servicio|cuenta|contrato|plataforma)',
 ].join('|'), 'i')
 
 const RX_RIESGO = new RegExp([
@@ -294,6 +342,10 @@ export function senalesEscritas(
   for (const t of textos) {
     if (!t.texto) continue
     probar(t, RX_BAJA, 'baja_declarada')
+    /* Sólo para títulos de folio: ver RX_BAJA_TITULO. En prosa este patrón
+       inventaría bajas, porque «cancelación de servicio» sin verbo aparece en
+       cualquier nota que hable del tema. */
+    if (t.origen === 'ticket') probar(t, RX_BAJA_TITULO, 'baja_declarada')
     probar(t, RX_RIESGO, 'riesgo_escrito')
     probar(t, RX_REDUCCION, 'reduccion_declarada')
   }

@@ -96,6 +96,32 @@ async function main() {
     console.log('  ninguna: las 16 son cuentas que no encendían nada de la mesa.')
   }
 
+  /* ── LAS SEÑALES ESCRITAS QUE SALEN DE UN ASUNTO DE FOLIO ──────────────
+   *
+   * El asunto de los folios abiertos entra a `senalesEscritas`, así que una
+   * cuenta cuyo folio diga «Cancelación de servicio» enciende `baja_declarada`
+   * —que SÍ es indicio de baja— en vez de quedarse en la columna ámbar de
+   * «Nos falta a nosotros».
+   *
+   * LA TRAMPA QUE HAY QUE PROBAR AL REVÉS: el conector trae volcados de
+   * provisión cuyo asunto contiene literalmente «Canceled». Si alguno se
+   * colara, inventaría una baja con la frase literal de evidencia. */
+  const deFolio = p1.alertas.filter(a =>
+    /^(Asunto de un folio abierto|Folio abierto el)/.test(a.evidencia))
+  console.log('')
+  console.log(`SEÑALES ESCRITAS que salen de un asunto de folio: ${deFolio.length}`)
+  for (const a of deFolio) {
+    console.log(`  ${(a.consecutivo ?? '?').padEnd(5)} ${(a.empresa ?? '?').slice(0, 26).padEnd(26)}`
+      + ` ${a.tipo}`)
+    console.log(`        ${a.evidencia}`)
+  }
+  const falsas = deFolio.filter(a => /canceled,\s*tags/i.test(a.evidencia))
+  if (falsas.length) {
+    throw new Error(`${falsas.length} señal(es) salen de un VOLCADO DE PROVISIÓN: `
+      + 'el asunto dice «Canceled» y no hay ninguna cancelación. El filtro de '
+      + 'clase `real` no está funcionando.')
+  }
+
   const p2 = await pase(2)
   const mias2 = p2.alertas.filter(a => a.tipo === TIPO)
   console.log('')

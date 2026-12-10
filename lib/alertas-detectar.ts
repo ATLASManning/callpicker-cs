@@ -287,6 +287,39 @@ export async function detectarAlertas(
       textos.push({ cuentaId: c.id, fecha: null, origen: 'notas',
                     autor: c.asesor, texto: c.notas })
     }
+
+    /* ── EL ASUNTO DE LOS FOLIOS ABIERTOS ────────────────────────────────
+     *
+     * Entra el 9 dic 2026, y entra AQUÍ y no en un clasificador nuevo.
+     *
+     * El motivo lo dio Polak. Su folio 114944 lleva 91 días abierto y se
+     * titula «Cancelación de servicio y migración de líneas»: el cliente
+     * pidió la baja POR ESCRITO. Sin esto, la alerta que lo detecta no es
+     * indicio de baja —`esIndicioDeBaja` va por una lista de tipos— y la
+     * ficha lo pintaba en ámbar, en la columna «Nos falta a nosotros», sin
+     * peso. La petición de baja mejor documentada de la cartera, archivada
+     * como un hueco de captura nuestro.
+     *
+     * Y no vale meter el tipo entero en la lista de indicios: ECODELI tiene
+     * un folio abierto que dice «Revisión conmutador», y eso NO es una baja.
+     * Lo que decide es el ASUNTO, uno por uno — que es exactamente lo que
+     * `senalesEscritas` ya sabe hacer, con su vocabulario, sus negaciones y
+     * su descarte de plantillas. Un segundo clasificador aquí sería un
+     * espejo que deja de serlo.
+     *
+     * SÓLO LOS DE CLASE `real`: los volcados de provisión dicen literalmente
+     * «Canceled» sin ser una cancelación, y colarlos aquí inventaría seis
+     * bajas declaradas con la frase literal de evidencia. */
+    const mc = comunicacionesDe(barrido, c.cid)
+    if (mc.medible && mc.valor) {
+      for (const t of mc.valor.ticketsReales) {
+        if (!t.asunto.trim()) continue
+        textos.push({
+          cuentaId: c.id, fecha: t.abiertoEn ?? null, origen: 'ticket',
+          autor: null, texto: t.asunto,
+        })
+      }
+    }
   }
   const escritas = senalesEscritas(textos, opciones?.asesor ?? 'cartera-completa')
 
@@ -651,10 +684,21 @@ export async function detectarAlertas(
      * mirar el texto real, no de imaginarlo. */
     const se = escritas.get(c.id)
     if (se) {
+      /* DE DÓNDE SALE LA CITA, y ahora importa más que antes.
+         Los tres orígenes viejos son cosas que escribió el EQUIPO, así que
+         «Escrito el …» bastaba. Un asunto de folio no lo escribió el equipo:
+         decir «Escrito en la ficha» sobre «Cancelación de servicio» pondría
+         en nuestra boca una frase del cliente, y es la diferencia entre «un
+         compañero anotó que podría irse» y «el cliente abrió un folio para
+         irse». El asesor va a usar esa frase delante del cliente. */
+      const donde = se.origen === 'ticket' ? 'Asunto de un folio abierto'
+                  : se.origen === 'notas'  ? 'Escrito en las notas'
+                  : 'Escrito en la ficha'
       const cuando = se.fecha
-        ? `Escrito el ${se.fecha}` + (se.autor ? ` por ${se.autor}` : '')
-        : `Escrito en ${se.origen === 'notas' ? 'las notas' : 'la ficha'}`
-            + (se.autor ? ` por ${se.autor}` : '') + ' (sin fecha)'
+        ? (se.origen === 'ticket'
+            ? `Folio abierto el ${se.fecha}`
+            : `Escrito el ${se.fecha}` + (se.autor ? ` por ${se.autor}` : ''))
+        : donde + (se.autor ? ` por ${se.autor}` : '') + ' (sin fecha)'
       const d = diasDesde(se.fecha, hoy)
       add(se.tipo, c,
           `${cuando}${d !== null ? `, hace ${d} días` : ''}: «${se.frase}»`,

@@ -26,7 +26,8 @@
     "mide:pastillas-comunicacion": "ts-node --project tsconfig.import.json scripts/mide-pastillas-comunicacion.ts",
     "reanaliza:comunicaciones": "ts-node --project tsconfig.import.json -r ./scripts/ws-global.js -r ./scripts/alias-ts.js scripts/reanaliza-cuentas-comunicaciones.ts",
     "mide:fichas-comunicaciones": "ts-node --project tsconfig.import.json -r ./scripts/ws-global.js -r ./scripts/alias-ts.js scripts/mide-fichas-comunicaciones.ts",
-    "prueba:episodios-ticket": "ts-node --project tsconfig.import.json -r ./scripts/ws-global.js -r ./scripts/alias-ts.js scripts/prueba-episodios-ticket-abierto.ts"
+    "prueba:episodios-ticket": "ts-node --project tsconfig.import.json -r ./scripts/ws-global.js -r ./scripts/alias-ts.js scripts/prueba-episodios-ticket-abierto.ts",
+    "test:senal-titulo": "ts-node --project tsconfig.import.json -r ./scripts/alias-ts.js scripts/test-senal-escrita-titulo.ts"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
