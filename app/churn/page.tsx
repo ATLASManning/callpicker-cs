@@ -4329,7 +4329,22 @@ export default function ChurnPage() {
   useEffect(() => { setUserReportes(loadReportes()) }, [])
 
   const BASE_IDS = ['abril-2026', 's4-mayo-2026', 's5-mayo-2026', 's1-junio-2026', 's2-junio-2026', 's3-junio-2026', 's4-junio-2026', 'cierre-junio-2026', 's1-julio-2026', 's2-julio-2026']
-  const allReportes: ChurnReporte[] = [REPORTE_ABRIL_2026, REPORTE_S4_MAYO_2026, REPORTE_S5_MAYO_2026, REPORTE_S1_JUNIO_2026, REPORTE_S2_JUNIO_2026, REPORTE_S3_JUNIO_2026, REPORTE_S4_JUNIO_2026, REPORTE_CIERRE_JUNIO_2026, REPORTE_S1_JULIO_2026, REPORTE_S2_JULIO_2026, REPORTE_S3_JULIO_2026, REPORTE_S4_JULIO_2026, REPORTE_S2_AGOSTO_2026, REPORTE_S3_AGOSTO_2026, REPORTE_S18_AGOSTO_2026, REPORTE_S19_SEPTIEMBRE_2026, REPORTE_S20_SEPTIEMBRE_2026, REPORTE_S21_SEPTIEMBRE_2026, REPORTE_S22_SEPTIEMBRE_2026, REPORTE_S23_T3_2026, REPORTE_S24_OCT_2026, REPORTE_S25_OCT_2026, REPORTE_S26_OCT_2026, REPORTE_S27_OCT_2026, REPORTE_S28_OCT_2026, REPORTE_S29_OCT_2026, REPORTE_S30_NOV_2026, REPORTE_S31_NOV_2026, REPORTE_S32_DIC_2026, ...userReportes]
+  /* Los cortes integrados, EN ORDEN CRONOLÓGICO. El último es el vigente, y de
+     ahí se deriva —no con una referencia literal más al nombre del corte—
+     porque `scripts/rota-corte-churn-vigente.py` espera exactamente 5 en este
+     archivo: una sexta rompería la rotación del próximo corte. */
+  const REPORTES_INTEGRADOS: ChurnReporte[] = [REPORTE_ABRIL_2026, REPORTE_S4_MAYO_2026, REPORTE_S5_MAYO_2026, REPORTE_S1_JUNIO_2026, REPORTE_S2_JUNIO_2026, REPORTE_S3_JUNIO_2026, REPORTE_S4_JUNIO_2026, REPORTE_CIERRE_JUNIO_2026, REPORTE_S1_JULIO_2026, REPORTE_S2_JULIO_2026, REPORTE_S3_JULIO_2026, REPORTE_S4_JULIO_2026, REPORTE_S2_AGOSTO_2026, REPORTE_S3_AGOSTO_2026, REPORTE_S18_AGOSTO_2026, REPORTE_S19_SEPTIEMBRE_2026, REPORTE_S20_SEPTIEMBRE_2026, REPORTE_S21_SEPTIEMBRE_2026, REPORTE_S22_SEPTIEMBRE_2026, REPORTE_S23_T3_2026, REPORTE_S24_OCT_2026, REPORTE_S25_OCT_2026, REPORTE_S26_OCT_2026, REPORTE_S27_OCT_2026, REPORTE_S28_OCT_2026, REPORTE_S29_OCT_2026, REPORTE_S30_NOV_2026, REPORTE_S31_NOV_2026, REPORTE_S32_DIC_2026]
+  const allReportes: ChurnReporte[] = [...REPORTES_INTEGRADOS, ...userReportes]
+
+  /* EL VIGENTE Y EL HISTORIAL. La tira mostraba los 29 cortes como tarjetas y
+     se desbordaba a scroll horizontal. Desde el 10 dic 2026 la tira sólo trae
+     el corte VIGENTE y los que haya capturado alguien (que son los que llevan
+     botón de borrar y hay que poder alcanzar); de la semana 31 hacia atrás
+     todo vive en UN selector. No cambia qué se puede ver: `selectedId` sigue
+     mandando sobre el mismo cuerpo de abajo, sólo cambia cómo se elige. */
+  const vigente   = REPORTES_INTEGRADOS[REPORTES_INTEGRADOS.length - 1]
+  const historial = REPORTES_INTEGRADOS.filter(r => r.id !== vigente.id).reverse()
+  const enHistorial = historial.some(r => r.id === selectedId)
   const reporte = allReportes.find(r => r.id === selectedId) ?? REPORTE_S32_DIC_2026
 
   const { pendientes, cancelados, downgrades, suspendidos, grc } = reporte
@@ -4623,7 +4638,7 @@ export default function ChurnPage() {
                 ~200 líneas en un archivo de 3,000 sin compilador local que la
                 respalde, y eso es otro cambio, no éste. */}
 
-            {[...allReportes].reverse().map(r => {
+            {[...userReportes].reverse().concat([vigente]).map(r => {
               const active   = selectedId === r.id
               const isBase    = BASE_IDS.includes(r.id)
               const totImpact = (r.pendientesTotalReal ?? r.pendientes.reduce((s, x) => s + (Number(x.monto) || 0), 0))
@@ -4679,6 +4694,65 @@ export default function ChurnPage() {
               )
             })}
           </div>
+
+          {/* ── HISTORIAL · de la semana 31 hacia atrás, en UN solo selector ──
+                 Reemplaza a 28 tarjetas que vivían en la misma tira y la
+                 obligaban a scroll horizontal. El `<select>` es `CustomSelect`
+                 y no el nativo: el menú nativo lo pinta el sistema y se come
+                 el color, que es como se fabrican los textos ilegibles.
+                 `searchable` porque son 28 y creciendo. */}
+          {historial.length > 0 && (
+            <div className="px-3 pb-3 pt-1 border-t border-gray-100 flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
+                Historial
+              </span>
+              <span className="text-[10px] font-medium text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full">
+                {historial.length}
+              </span>
+              <CustomSelect
+                value={enHistorial ? selectedId : ''}
+                onChange={id => { if (id) selectReporte(id) }}
+                options={historial.map(r => ({
+                  value: r.id,
+                  label: `${r.periodo}${r.fecha ? ` · ${r.fecha}` : ''}`,
+                }))}
+                placeholder="Elegir una semana anterior…"
+                searchable
+                wrapperClassName="w-72 flex-shrink-0"
+                className="text-xs"
+              />
+              {enHistorial && (() => {
+                const r = historial.find(x => x.id === selectedId)
+                if (!r) return null
+                const totImpact = (r.pendientesTotalReal ?? r.pendientes.reduce((s, x) => s + (Number(x.monto) || 0), 0))
+                                + r.cancelados.reduce((s, x) => s + (Number(x.mrr)     || 0), 0)
+                                + r.downgrades.reduce((s, x) => s + (Number(x.perdida) || 0), 0)
+                return (
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[9px] font-bold text-red-500">{fmt(totImpact)}</span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded font-medium"
+                      style={{ background: `${ORANGE}18`, color: ORANGE_TX }}>
+                      {r.pendientesCuentasReal ?? sinCubo(r.pendientes).length} pend.
+                    </span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded font-medium"
+                      style={{ background: `${RED}18`, color: RED_TX }}>
+                      {etiquetaCancelados(r)} canc.
+                    </span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded font-medium"
+                      style={{ background: `${AMBER}18`, color: AMBER_TX }}>
+                      {downgradesSinMedir(r) ? 'dg. s/d' : `${r.downgradeCasosReal ?? sinCubo(r.downgrades).length} dg.`}
+                    </span>
+                    <button
+                      onClick={() => selectReporte(vigente.id)}
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-md border border-gray-200 text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors"
+                    >
+                      Volver al vigente
+                    </button>
+                  </div>
+                )
+              })()}
+            </div>
+          )}
         </div>
       </div>
 

@@ -64,10 +64,16 @@ def main():
         for pat_v, pat_n in reglas:
             txt = txt.replace(pat_v % viejo, pat_n % nuevo)
 
-        # `allReportes` es el unico sitio donde el viejo SE QUEDA: el corte
-        # archivado sigue en el selector y el nuevo se agrega detras.
-        txt = txt.replace(u'%s, ...userReportes]' % viejo,
-                          u'%s, %s, ...userReportes]' % (viejo, nuevo))
+        # `REPORTES_INTEGRADOS` es el unico sitio donde el viejo SE QUEDA: el
+        # corte archivado sigue en la lista y el nuevo se agrega detras, que es
+        # de donde la pantalla deriva cual es el vigente (el ULTIMO del
+        # arreglo). El ancla era `%s, ...userReportes]`, pero el 10 dic 2026 el
+        # spread de los reportes capturados salio de ese arreglo a uno propio:
+        # el patron dejo de casar y la rotacion se habria quedado sin agregar
+        # el corte nuevo al selector. No paso callando porque el conteo de
+        # abajo exige los 5 sitios -- un reemplazo que no encuentra su sitio
+        # tiene que FALLAR, no seguir.
+        txt = txt.replace(u'%s]' % viejo, u'%s, %s]' % (viejo, nuevo))
 
         n = len(re.findall(re.escape(nuevo), txt))
         marca = u'ok' if n == esperados else u'** NO CUADRA'
