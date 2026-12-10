@@ -150,7 +150,7 @@ Propongo esa separación explícita y rotulada en pantalla, como pide el §15
 
 | Funcionalidad | Ubicación real | Fuente | Limitación verificable | Cambio propuesto | Dependencia |
 |---|---|---|---|---|---|
-| Activaciones 2.0 | `app/activaciones`, `api/activaciones-excel`, `api/activaciones/detalle` | `data/activaciones.xlsx` (2,821 filas × 34 col) | **El `.xlsx` ES el dato**: no hay tabla. Sin estado de entrega ni aceptación | tabla `entregas` + expediente; la hoja sigue siendo fuente de los campos que ya trae | ninguna |
+| Activaciones 2.0 | `app/activaciones`, `api/activaciones/detalle` | `data/activaciones.xlsx` (2,821 filas × 34 col) | **El `.xlsx` ES el dato**: no hay tabla. Sin estado de entrega ni aceptación | tabla `entregas` + expediente; la hoja sigue siendo fuente de los campos que ya trae | ninguna |
 | Alertas de Cliente | `lib/alertas*.ts` (5,259 líneas), `app/alertas`, `api/alertas` | `cuentas` + snapshots | ~25 tipos, 4 familias; **un solo eje de severidad**, sin acción con vencimiento | añadir tipo de riesgo (cancelación/parcial/downgrade) e índices separados | decisión sobre el candado del `MOTOR_RIESGO.md` |
 | Episodios con memoria | `alertas_episodios` (40+ col), `lib/alertas-episodios.ts` | la propia tabla | fechas en **`DATE`**, no `TIMESTAMPTZ`; sin `event_at`, sin `rule_version`, sin supervisor | migración a `timestamptz` + columnas nuevas | aprobación de migración |
 | Seguimiento | `seguimientos` (9 col), `app/seguimiento` | la tabla | **es una bitácora, no una tarea**: sin vencimiento, sin evidencia, sin estado | tabla `acciones` nueva; `seguimientos` queda como registro | aprobación de migración |
@@ -776,3 +776,39 @@ desplegable—: etiqueta, los 20 puntos abiertos y las columnas del archivo.
 
 **Y la ficha se pinta aunque no haya fila.** Antes, sin registros, decía «sin
 registros en el archivo» y se acababa ahí: una cuenta viva leída como un hueco.
+
+---
+
+## 16. Tres endpoints servían datos INVENTADOS, y uno de ellos un MRR
+
+**10 dic 2026.** Barriendo nombres de asesor viejos apareció
+`/api/activaciones-excel`, rotulado en su primera línea `// Mock data de
+Activaciones 2.0`. El barrido de la clase encontró **tres hermanos con el
+mismo defecto**:
+
+| Ruta | Qué publicaba |
+|---|---|
+| `/api/activaciones-excel` | 156 cuentas activas, 89 activaciones, «Tasa de Adopción 57%», 3.2 módulos por cuenta |
+| `/api/tickets-excel` | un listado de tickets con cuentas, asuntos y prioridades |
+| `/api/facturacion-excel` | **«Ingresos Recurrentes (MRR) $245,689»**, «Total Facturación $2,456,892», «Tasa de Cobranza 98.5%» |
+
+**El de facturación era el peligroso.** El MRR institucional es el del GRC y
+nada más, y esa cifra no salía de ninguna medición: estaba escrita a mano. Su
+orden de magnitud es lo bastante cercano al real para que alguien la citara
+sin sospechar.
+
+**Medido antes de borrar:** ninguna página, componente, guion ni documento
+llamaba a las tres. Las únicas referencias eran tres entradas de
+`lib/permisos.ts` —que además **no otorgaban nada**, porque el filtro casa por
+`startsWith` y `'/api/activaciones'` ya cubre a `'/api/activaciones-excel'`—
+y la fila de la tabla del §13 de este documento, que acreditaba a la ruta
+mock como parte del módulo y respaldada por el `.xlsx`. **Eso era falso y
+queda corregido ahí arriba**; se anota aquí porque corregir en silencio es
+otro error.
+
+El dato real de activaciones ya tiene camino propio y vivo: la página
+`app/activaciones` lee `data/activaciones.xlsx` directamente y
+`/api/activaciones/detalle` sirve la ficha por cliente desde el mismo archivo.
+Conectar las rutas retiradas habría creado un **segundo lector de la misma
+fuente**, que es justo lo que la regla de fuente única prohíbe. Por eso se
+retiran en vez de arreglarse.

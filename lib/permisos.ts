@@ -98,15 +98,15 @@ export const ROLES: Record<Rol, DefinicionRol> = {
     ],
     // Cada módulo necesita sus endpoints; sin esto la pantalla abre vacía.
     apis: [
-      '/api/activaciones', '/api/activaciones-excel',
+      '/api/activaciones',
       '/api/chat',
       '/api/cuentas', '/api/adopcion', '/api/radar', '/api/zoho-lookup',
       // /api/grc es la fuente del apartado Gross Revenue Facturación, que
       // sustituyo a LTV. Sin esto, el rol abre /facturacion y recibe 403: la
       // pagina carga y la tabla sale vacia, que es peor que un error porque
       // nadie sabe que lo que falta es un permiso.
-      '/api/facturacion', '/api/facturacion-excel', '/api/cortes', '/api/grc',
-      '/api/tickets', '/api/tickets-excel',
+      '/api/facturacion', '/api/cortes', '/api/grc',
+      '/api/tickets',
       '/api/enriquecimiento',
       '/api/customer-tenure',
     ],
@@ -187,14 +187,14 @@ export const ROLES: Record<Rol, DefinicionRol> = {
       '/base-cs',
     ],
     apis: [
-      '/api/activaciones', '/api/activaciones-excel',
+      '/api/activaciones',
     ],
     // Todo lo demás, de solo lectura. La ficha de cuenta tiene que pintarse
     // —si no, abre vacía con un 403 detrás, que es peor que un error porque se
     // lee como un dato— pero Activaciones no opera cartera.
     apisLectura: [
       '/api/cuentas', '/api/adopcion', '/api/radar', '/api/zoho-lookup',
-      '/api/tickets', '/api/tickets-excel',
+      '/api/tickets',
       '/api/customer-tenure',
       '/api/entregas',   // consulta el expediente. NO lo acepta ni lo firma.
     ],
@@ -228,8 +228,8 @@ export const ROLES: Record<Rol, DefinicionRol> = {
       '/api/alertas',
       '/api/cuentas', '/api/adopcion', '/api/radar', '/api/zoho-lookup',
       '/api/seguimientos', '/api/reuniones', '/api/anexos',
-      '/api/tickets', '/api/tickets-excel',
-      '/api/activaciones', '/api/activaciones-excel',
+      '/api/tickets',
+      '/api/activaciones',
       '/api/customer-tenure',
     ],
     inicio: '/alertas',
