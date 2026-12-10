@@ -84,8 +84,7 @@ ALTER TABLE seguimientos
 CREATE INDEX IF NOT EXISTS idx_seguimientos_origen
   ON seguimientos (origen);
 
-COMMENT ON COLUMN seguimientos.origen IS
-  'Quién registró el contacto. SÓLO `kam` reinicia el reloj de silencio del '
-  'asesor; los demás son contactos reales con el cliente que el asesor debe '
-  'leer antes de llamar, pero que no cuentan como gestión suya. '
-  'Ver scripts/migracion-seguimientos-origen.sql.';
+-- En UN solo literal a propósito. Partirlo en tres renglones funciona en
+-- Postgres sólo si entre ellos hay un salto de línea, y es la clase de detalle
+-- que se rompe al copiar y pegar en un editor que reflow'ea.
+COMMENT ON COLUMN seguimientos.origen IS 'Quien registro el contacto. SOLO kam reinicia el reloj de silencio del asesor; los demas son contactos reales con el cliente que el asesor debe leer antes de llamar, pero que no cuentan como gestion suya. Ver scripts/migracion-seguimientos-origen.sql.';
