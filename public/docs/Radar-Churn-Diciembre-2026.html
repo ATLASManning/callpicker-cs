@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Radar de churn · Diciembre 2026 | Callpicker</title>
+  <style>
+    :root {
+      --ink: #142b29;
+      --muted: #4b625d;
+      --accent: #086951;
+      --line: #dbe6e1;
+      --canvas: #f2f6f3;
+      --surface: #fff;
+      --positive: #08614a;
+      --positive-bg: #e3f3eb;
+      --warning: #794312;
+      --warning-bg: #fff0d7;
+      --danger: #982f31;
+      --danger-bg: #fae9e7;
+      --neutral: #4d5266;
+      --neutral-bg: #edf0f5;
+      --radius: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 4.75rem; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 1rem/1.55 "Segoe UI", Arial, sans-serif;
+    }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { color: #064936; }
+    :focus-visible { outline: 3px solid #087e61; outline-offset: 4px; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.14; text-wrap: balance; }
+    h2 { font-size: clamp(1.75rem, 4vw, 2.6rem); letter-spacing: -.04em; }
+    h3 { font-size: clamp(1.2rem, 3vw, 1.55rem); letter-spacing: -.025em; }
+    p { overflow-wrap: break-word; }
+    time, .num, .metric, .stat-value, .comparison { font-variant-numeric: tabular-nums; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+    .skip { position: fixed; top: -6rem; z-index: 3; background: white; padding: .7rem; }
+    .skip:focus { top: .75rem; left: .75rem; }
+    .masthead {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .masthead .wrap {
+      min-height: 3.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 1.5rem;
+    }
+    .identity { display: flex; align-items: center; gap: .65rem; font-weight: 700; }
+    .monogram {
+      width: 2.15rem;
+      height: 2.15rem;
+      background: #164d40;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      border-radius: .65rem;
+      font-size: 1rem;
+      letter-spacing: -.04em;
+    }
+    .masthead nav { display: flex; gap: .6rem 1.25rem; }
+    .masthead nav a { font-size: .85rem; font-weight: 700; text-decoration: none; }
+    .masthead nav a:hover { text-decoration: underline; }
+    .report { padding-block: 1.6rem 2.5rem; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      padding: clamp(1.3rem, 4vw, 2.8rem);
+      background: radial-gradient(ellipse at 100% 0, #256553 0, transparent 62%), #12382f;
+      border-radius: 23px;
+      color: #fff;
+    }
+    .hero h1 {
+      font-size: clamp(2.55rem, 6vw, 4.7rem);
+      font-weight: 760;
+      letter-spacing: -.06em;
+      max-width: 13ch;
+      margin-bottom: .75rem;
+    }
+    .hero-period { color: #dfefe8; font-size: 1rem; }
+    .hero-cut { color: #c1ddcf; font-size: .88rem; margin-top: .35rem; }
+    .overview {
+      border: 1px solid #64877a;
+      border-radius: 15px;
+      background: #163b33;
+      padding: 1.1rem 1.2rem;
+    }
+    .overview h2 { font-size: 1.14rem; letter-spacing: -.01em; }
+    .overview p { margin-top: .3rem; color: #cce3d9; font-size: .84rem; }
+    .overview dl { margin: .8rem 0 0; }
+    .overview dl div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .55rem;
+      border-top: 1px solid #496d61;
+      padding: .62rem 0;
+    }
+    .overview dl div:last-child { padding-bottom: 0; }
+    .overview dt { font-size: .88rem; font-weight: 600; }
+    .overview dd { margin: 0; font-size: 1.6rem; font-weight: 750; line-height: 1.15; }
+    .overview small { display: block; color: #fce3a9; line-height: 1.3; }
+    .intro { margin: 1rem 0 1.45rem; max-width: 77ch; color: var(--muted); }
+    .intro strong { color: var(--ink); }
+    .jump h2 { font-size: 1.2rem; letter-spacing: -.025em; }
+    .jump-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .75rem;
+      margin-top: .7rem;
+    }
+    .jump a {
+      display: block;
+      position: relative;
+      padding: .95rem 2.55rem .95rem 1.1rem;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .jump a:hover { border-color: var(--accent); background: #f9fdfb; }
+    .jump a::after {
+      content: "↓" / "";
+      position: absolute;
+      right: 1.05rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+    .jump small, .eyebrow {
+      display: block;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .jump strong { display: block; line-height: 1.25; margin-block: .2rem; }
+    .jump span { color: var(--muted); font-size: .9rem; }
+    .month { margin-top: clamp(2rem, 5vw, 3.5rem); }
+    .month-header { padding: 0 0 .8rem; border-bottom: 2px solid #8ab6a4; }
+    .month h2, .panel h3 { margin-top: .25rem; }
+    .section-copy { color: var(--muted); margin-top: .55rem; max-width: 91ch; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .7rem;
+      margin: .9rem 0 0;
+    }
+    .stat {
+      min-width: 0;
+      padding: .8rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .stat p { color: var(--muted); font-size: .82rem; }
+    .stat-value { color: var(--ink); font-weight: 750; font-size: 1.32rem; line-height: 1.2; margin: .55rem 0 .3rem; }
+    .tag {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .31rem;
+      padding: .17rem .48rem;
+      border-radius: 6px;
+      font-size: .75rem;
+      font-weight: 700;
+      line-height: 1.25;
+      background: var(--neutral-bg);
+      color: var(--neutral);
+    }
+    .tag::before { content: "●" / ""; font-size: .58em; }
+    .active, .paid { background: var(--positive-bg); color: var(--positive); }
+    .soft, .attention { background: var(--warning-bg); color: var(--warning); }
+    .hard, .cancelled { background: var(--danger-bg); color: var(--danger); }
+    .panel {
+      margin-top: .9rem;
+      padding: clamp(.85rem, 3vw, 1.5rem);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .metric {
+      display: inline-block;
+      margin-top: .75rem;
+      padding: .42rem .7rem;
+      border-radius: 8px;
+      background: var(--positive-bg);
+      color: var(--positive);
+      font-weight: 750;
+    }
+    .table-wrap {
+      display: block;
+      overflow-x: auto;
+      margin-top: .8rem;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+    }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    .wide table { min-width: 530px; }
+    th, td { text-align: left; padding: .66rem .85rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: #eaf2ed; color: #344c45; font-size: .8rem; }
+    tbody th { font-weight: 650; }
+    tbody tr:nth-child(even) { background: #f8fbf9; }
+    tr:last-child > * { border-bottom: 0; }
+    thead tr:last-child > * { border-bottom: 1px solid var(--line); }
+    tfoot th, tfoot td, .total-row > * { background: #edf5ef; font-weight: 750; }
+    tfoot tr:first-child > * { border-top: 1px solid var(--line); }
+    .num { text-align: right; white-space: nowrap; }
+    .subline { display: block; font-size: .82rem; font-weight: 400; color: var(--muted); }
+    .name-tag { display: table; margin-top: .3rem; }
+    .note, .callout {
+      padding: .75rem .9rem;
+      margin-top: .8rem;
+      border-radius: 9px;
+      background: #edf5f0;
+      color: #304e44;
+      font-size: .9rem;
+    }
+    .note p + p, .callout p + p { margin-top: .5rem; }
+    .attention-note { background: #fff5e3; color: #633c1b; }
+    .chart {
+      display: grid;
+      gap: .55rem;
+      margin: .9rem 0 0;
+      padding: .75rem .9rem;
+      background: #f5f8f6;
+      border-radius: 9px;
+    }
+    .chart figcaption { font-size: .84rem; font-weight: 700; }
+    .comparison { display: grid; grid-template-columns: 3.1rem 1fr 5.2rem; align-items: center; gap: .6rem; font-size: .84rem; }
+    .comparison strong { text-align: right; }
+    .bar { background: #e0eae4; height: .55rem; border-radius: 20px; }
+    .bar::before {
+      content: "";
+      display: block;
+      background: #55796e;
+      height: 100%;
+      width: var(--value);
+      border-radius: inherit;
+    }
+    .comparison:last-child .bar::before { background: #087259; }
+    .return { margin-top: 1rem; text-align: right; font-size: .87rem; font-weight: 700; }
+    footer { border-top: 1px solid var(--line); background: #e8f0eb; }
+    footer .wrap { padding-block: 1.4rem; }
+    .footer-main { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem 1.5rem; flex-wrap: wrap; }
+    .button {
+      display: inline-block;
+      border-radius: 9px;
+      padding: .55rem .85rem;
+      background: #12634f;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .button:hover { background: #0b4d3d; color: #fff; }
+    .next, .source { margin-top: .65rem; font-size: .85rem; color: var(--muted); }
+    .source { border-top: 1px solid #cadbd1; padding-top: .7rem; }
+
+    @media (max-width: 820px) {
+      .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 670px) {
+      .hero { grid-template-columns: 1fr; gap: 1rem; }
+      .hero h1 { max-width: 18ch; }
+    }
+    @media (max-width: 460px) {
+      .wrap { width: calc(100% - 24px); }
+      .jump-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .identity, .masthead nav a { font-size: .8rem; }
+      .masthead nav { gap: .55rem; }
+      th, td { padding: .55rem .45rem; overflow-wrap: anywhere; }
+      table { font-size: .82rem; }
+      .num { white-space: normal; }
+      .num.money { white-space: nowrap; }
+    }
+    @media print {
+      html { scroll-padding-top: 0; }
+      body { background: #fff; color: #000; font-size: 9pt; }
+      .wrap { width: 100%; }
+      .masthead { position: static; }
+      .masthead .wrap { min-height: 2rem; }
+      .masthead nav, .skip, .jump, .return { display: none; }
+      .report { padding-block: .7rem; }
+      .hero, .overview { background: #fff; border: 1px solid #b7c9bf; color: #000; }
+      .hero { grid-template-columns: 1.25fr 1fr; gap: .8rem; padding: .85rem; }
+      .hero h1 { font-size: 30pt; }
+      .hero-period, .hero-cut, .overview p, .overview small { color: #304e44; }
+      .month { margin-top: 1.2rem; }
+      .panel { padding: .7rem; }
+      h2, h3, .month-header { break-after: avoid; }
+      tr, .stat, .chart, .note, .callout { break-inside: avoid; }
+      .stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .table-wrap { overflow: visible; }
+      .wide table { min-width: 0; }
+      .tag, .bar, .bar::before { print-color-adjust: exact; }
+      .button { background: #fff; color: #12634f; border: 1px solid #12634f; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#inicio">Saltar al reporte</a>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="identity"><span class="monogram" aria-label="Callpicker">cp</span> <span>Seguimiento semanal</span></div>
+      <nav aria-label="Meses del reporte">
+        <a href="#cierre-mes-anterior">Noviembre</a>
+        <a href="#semana-en-curso">Diciembre</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap report" id="inicio">
+    <section class="hero" aria-labelledby="titulo">
+      <div>
+        <h1 id="titulo">Radar de churn · Diciembre</h1>
+        <p class="hero-period">Cierre de noviembre y diciembre en curso</p>
+        <p class="hero-cut">Corte al <time datetime="2026-12-08T16:00:00-06:00">8 de diciembre de 2026, 4:00 p. m.</time></p>
+      </div>
+      <section class="overview" aria-labelledby="vista-general">
+        <h2 id="vista-general">Churn · Vista general</h2>
+        <p>Porcentaje de churn que reporta Data en el tablero.</p>
+        <dl>
+          <div>
+            <dt>Noviembre <small>Mes corriendo · no definitivo</small></dt>
+            <dd class="num">3.3%</dd>
+          </div>
+          <div>
+            <dt>Churn acumulado hasta noviembre de 2026</dt>
+            <dd class="num">25.0%</dd>
+          </div>
+        </dl>
+        <p>La tasa de la revisión anterior queda sin dato en el material recibido.</p>
+      </section>
+    </section>
+
+    <p class="intro"><strong>Hola equipo,</strong> les comparto el seguimiento del churn al corte. Usen los accesos de abajo para consultar el cierre de noviembre o el avance de diciembre.</p>
+
+    <nav class="jump" aria-labelledby="consultar">
+      <h2 id="consultar">¿Qué quieres consultar?</h2>
+      <div class="jump-grid">
+        <a href="#cierre-mes-anterior">
+          <small>Noviembre · mes cerrado</small>
+          <strong>¿Cómo cerró noviembre?</strong>
+          <span>$85,281 pendientes de pago · 63 clientes</span>
+        </a>
+        <a href="#semana-en-curso">
+          <small>Diciembre · en curso</small>
+          <strong>¿Cómo vamos esta semana?</strong>
+          <span>$317,615 pendientes de pago · 169 clientes</span>
+        </a>
+      </div>
+    </nav>
+
+    <section class="month" id="cierre-mes-anterior" aria-labelledby="noviembre-titulo">
+      <header class="month-header">
+        <p class="eyebrow">Noviembre · cierre</p>
+        <h2 id="noviembre-titulo">¿Cómo cerró noviembre?</h2>
+        <p class="section-copy">Clientes con churn confirmado de noviembre, cruzados con el admin de Callpicker al día del corte. El churn se lee a mes vencido. La cifra de noviembre se termina de definir al cierre de diciembre.</p>
+        <p class="metric">90 clientes · $106,554 con churn de noviembre</p>
+      </header>
+
+      <div class="stat-grid" aria-label="Detalle por estatus de noviembre" role="group">
+        <article class="stat">
+          <h3><span class="tag active">Activo</span></h3>
+          <div class="stat-value">$7,746</div>
+          <p>5 clientes · <strong>7%</strong> del churn de noviembre</p>
+        </article>
+        <article class="stat">
+          <h3><span class="tag soft">Soft Suspend</span></h3>
+          <div class="stat-value">$38,898</div>
+          <p>26 clientes · <strong>37%</strong> del churn de noviembre</p>
+        </article>
+        <article class="stat">
+          <h3><span class="tag hard">Hard Suspend</span></h3>
+          <div class="stat-value">$38,637</div>
+          <p>32 clientes · <strong>36%</strong> del churn de noviembre</p>
+        </article>
+        <article class="stat">
+          <h3><span class="tag cancelled">Ya cancelaron</span></h3>
+          <div class="stat-value">$21,273</div>
+          <p>27 clientes · <strong>20%</strong> del churn de noviembre</p>
+        </article>
+        <article class="stat">
+          <h3><span class="tag paid">Ya pagaron</span></h3>
+          <div class="stat-value">$75,575</div>
+          <p>41 clientes pagaron desde el 2 de diciembre. Se excluyen del churn.</p>
+        </article>
+      </div>
+
+      <section class="panel" aria-labelledby="nov-comparativo">
+        <p class="eyebrow">Noviembre · comparativo</p>
+        <h3 id="nov-comparativo">Comparado con la semana anterior</h3>
+        <p class="section-copy">Cómo se movió el churn de noviembre entre el 2 y el 8 de diciembre.</p>
+        <figure class="chart">
+          <figcaption>Churn total de noviembre en cada corte</figcaption>
+          <div class="comparison"><span>2 dic.</span><span class="bar" style="--value: 100%" aria-hidden="true"></span><strong>$183,543</strong></div>
+          <div class="comparison"><span>8 dic.</span><span class="bar" style="--value: 58.05%" aria-hidden="true"></span><strong>$106,554</strong></div>
+        </figure>
+        <div class="table-wrap wide" role="region" aria-label="Comparativo de noviembre" tabindex="0">
+          <table aria-labelledby="nov-comparativo">
+            <thead>
+              <tr><th scope="col">Concepto</th><th class="num" scope="col">2 dic. · semana previa</th><th class="num" scope="col">8 dic. · corte actual</th><th class="num" scope="col">Cambio</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Pendiente de pago</th><td class="num"><strong>$158,295</strong><span class="subline">112 clientes</span></td><td class="num"><strong>$85,281</strong><span class="subline">63 clientes</span></td><td class="num money">−$73,014</td></tr>
+              <tr><th scope="row">Ya cancelaron</th><td class="num"><strong>$25,248</strong><span class="subline">21 clientes</span></td><td class="num"><strong>$21,273</strong><span class="subline">27 clientes</span></td><td class="num money">−$3,975</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Total</th><td class="num money">$183,543</td><td class="num money">$106,554</td><td class="num money">−$76,989</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="nov-movimientos">
+        <p class="eyebrow">Noviembre · movimientos</p>
+        <h3 id="nov-movimientos">¿Qué pasó desde el 2 de diciembre?</h3>
+        <p class="section-copy">Qué pasó con los clientes de la semana previa.</p>
+        <div class="table-wrap" role="region" aria-label="Movimientos de noviembre" tabindex="0">
+          <table aria-labelledby="nov-movimientos">
+            <thead><tr><th scope="col">Movimiento</th><th class="num" scope="col">Clientes</th><th class="num" scope="col">Importe</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Siguen pendientes de pago <span class="tag attention name-tag">Atención</span></th><td class="num">20</td><td class="num money">$16,293</td></tr>
+              <tr><th scope="row">Siguen pendientes y cambiaron de estatus <span class="tag attention name-tag">Atención</span></th><td class="num">41</td><td class="num money">$59,625</td></tr>
+              <tr><th scope="row">Cancelaron <span class="tag cancelled name-tag">Cancelado</span></th><td class="num">9</td><td class="num money">$6,667</td></tr>
+              <tr><th scope="row">Estaban cancelados y volvieron a pendiente <span class="tag attention name-tag">Atención</span></th><td class="num">2</td><td class="num money">$9,364</td></tr>
+              <tr><th scope="row">Ya pagaron <span class="tag paid name-tag">Recuperado</span></th><td class="num">41</td><td class="num money">$75,575</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <p>Desde esta semana, el reporte cruza cada cliente con el admin de Callpicker. Si su vencimiento es posterior al corte, su periodo se considera pagado y la cuenta se excluye del churn. Esto explica por qué algunos clientes del 2 de diciembre dejaron de aparecer.</p>
+          <p>Los tres renglones con estatus pendiente suman <strong>$85,282</strong>. El resumen reporta <strong>$85,281</strong>, una diferencia de <strong>$1</strong> por conciliar.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="nov-pendientes">
+        <p class="eyebrow">Noviembre · pendientes</p>
+        <h3 id="nov-pendientes">Top 10 · Pendientes de pago de noviembre</h3>
+        <p class="section-copy">Clientes que siguen sin pagar, ordenados por importe.</p>
+        <div class="table-wrap" role="region" aria-label="Diez pendientes de mayor importe en noviembre" tabindex="0">
+          <table aria-labelledby="nov-pendientes">
+            <thead><tr><th scope="col">Cliente · estatus</th><th class="num" scope="col">Días sin pagar</th><th class="num" scope="col">Importe</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">COESPRO <span class="tag hard name-tag">Hard Suspend</span><span class="subline">Mayor importe pendiente de noviembre · 12% del total</span></th><td class="num">21</td><td class="num money">$9,880</td></tr>
+              <tr><th scope="row">CENTRO DE ESTUDIOS DE POSGRADO <span class="tag hard name-tag">Hard Suspend</span></th><td class="num">5</td><td class="num money">$8,875</td></tr>
+              <tr><th scope="row">MY NEXT STEP <span class="tag soft name-tag">Soft Suspend</span></th><td class="num">13</td><td class="num money">$7,293</td></tr>
+              <tr><th scope="row">RANCH MART <span class="tag soft name-tag">Soft Suspend</span></th><td class="num">13</td><td class="num money">$4,771</td></tr>
+              <tr><th scope="row">TAQUERIA EL PARIENTE <span class="tag active name-tag">Activo</span></th><td class="num">10</td><td class="num money">$3,500</td></tr>
+              <tr><th scope="row">GeoUAV Suministros <span class="tag active name-tag">Activo</span></th><td class="num">8</td><td class="num money">$2,599</td></tr>
+              <tr><th scope="row">Nano Care America <span class="tag soft name-tag">Soft Suspend</span></th><td class="num">13</td><td class="num money">$2,357</td></tr>
+              <tr><th scope="row">KW Andares <span class="tag hard name-tag">Hard Suspend</span></th><td class="num">18</td><td class="num money">$2,280</td></tr>
+              <tr><th scope="row">Electrónicos y Más <span class="tag hard name-tag">Hard Suspend</span></th><td class="num">19</td><td class="num money">$2,189</td></tr>
+              <tr><th scope="row">Maqsar <span class="tag soft name-tag">Soft Suspend</span></th><td class="num">10</td><td class="num money">$2,029</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total top 10</th><td class="num money">$45,773</td></tr></tfoot>
+          </table>
+        </div>
+        <p class="note"><strong>Días sin pagar.</strong> Se cuentan desde el vencimiento en el admin de Callpicker. En cuentas con factura manual, se cuentan desde la factura vencida más antigua en Zoho Invoice.</p>
+      </section>
+      <p class="return"><a href="#inicio">↑ Volver al inicio</a></p>
+    </section>
+
+    <section class="month" id="semana-en-curso" aria-labelledby="diciembre-titulo">
+      <header class="month-header">
+        <p class="eyebrow">Diciembre · semana en curso</p>
+        <h2 id="diciembre-titulo">¿Cómo vamos esta semana?</h2>
+        <p class="section-copy">Churn confirmado de diciembre al corte, con el MRR al inicio del contrato de cada cliente en Zoho Analytics, separado por su estatus en el admin de Callpicker. Elige un concepto para consultar su detalle.</p>
+        <p class="callout">Diciembre sigue en curso. El reporte incluye las cuentas en riesgo según el admin y los downgrades del mes. Los clientes nuevos y los segmentos se revisarán al cierre.</p>
+      </header>
+
+      <div class="table-wrap" role="region" aria-label="Resumen de diciembre" tabindex="0">
+        <table aria-labelledby="diciembre-titulo">
+          <thead><tr><th scope="col">Concepto</th><th class="num" scope="col">Clientes</th><th class="num" scope="col">Importe</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="#pendientes-de-pago">Pendiente de pago ↓</a> <span class="tag attention name-tag">Atención</span></th><td class="num">169</td><td class="num money"><strong>$317,615</strong></td></tr>
+            <tr><th scope="row"><a href="#cancelados">Ya cancelaron ↓</a></th><td class="num">8</td><td class="num money"><strong>$6,173</strong></td></tr>
+            <tr class="total-row"><th scope="row">Churn de diciembre</th><td class="num">177</td><td class="num money">$323,788</td></tr>
+            <tr><th scope="row"><a href="#downgrades">Downgrades ↓</a><span class="subline">Ingreso perdido neto del mes reportado en el tablero. Se excluye del total de churn.</span></th><td class="num">18</td><td class="num money"><strong>$26,841</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="panel" id="pendientes-de-pago" aria-labelledby="dic-pendientes">
+        <p class="eyebrow">Diciembre · pendientes de pago</p>
+        <h3 id="dic-pendientes">Top 10 · ¿Qué clientes están pendientes de pago?</h3>
+        <p class="section-copy">Clientes con churn confirmado y sin cancelación, ordenados por el MRR al inicio del contrato.</p>
+        <p class="callout"><strong>$317,615</strong> pendientes de pago en <strong>169 clientes</strong>. Los diez de mayor importe concentran <strong>$126,008</strong>, el <strong>40% del total</strong>.</p>
+        <div class="table-wrap" role="region" aria-label="Diez pendientes de mayor importe en diciembre" tabindex="0">
+          <table aria-labelledby="dic-pendientes">
+            <thead><tr><th scope="col">Cliente · estatus</th><th class="num" scope="col">Días sin pagar</th><th class="num" scope="col">Importe</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ancona Autopartes <span class="tag active name-tag">Activo</span><span class="subline">Mayor importe pendiente de pago · 6% del total</span></th><td class="num">3</td><td class="num money">$18,516</td></tr>
+              <tr><th scope="row">Universidad UniverMilenium <span class="tag hard name-tag">Hard Suspend</span></th><td class="num">39</td><td class="num money">$18,514</td></tr>
+              <tr><th scope="row">Finsus Cross Selling <span class="tag active name-tag">Activo</span></th><td class="num">44</td><td class="num money">$17,335</td></tr>
+              <tr><th scope="row">FabricAir Latin America <span class="tag active name-tag">Activo</span></th><td class="num">14</td><td class="num money">$16,154</td></tr>
+              <tr><th scope="row">Cintas Cove <span class="tag active name-tag">Activo</span></th><td class="num">7</td><td class="num money">$13,560</td></tr>
+              <tr><th scope="row">ALARMAS GUARDIAN <span class="tag active name-tag">Activo</span></th><td class="num">7</td><td class="num money">$11,324</td></tr>
+              <tr><th scope="row">GRUPO 2711 <span class="tag active name-tag">Activo</span></th><td class="num">3</td><td class="num money">$10,048</td></tr>
+              <tr><th scope="row">Medicall Expert <span class="tag active name-tag">Activo</span></th><td class="num">7</td><td class="num money">$8,067</td></tr>
+              <tr><th scope="row">Linden <span class="tag active name-tag">Activo</span></th><td class="num">1</td><td class="num money">$6,522</td></tr>
+              <tr><th scope="row">HumanSmart Consulting <span class="tag active name-tag">Activo</span></th><td class="num">2</td><td class="num money">$5,968</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total top 10</th><td class="num money">$126,008</td></tr></tfoot>
+          </table>
+        </div>
+        <p class="note"><strong>Días sin pagar.</strong> Se cuentan desde la fecha en que debió pagarse en el admin de Callpicker. En cuentas con factura manual, se cuentan desde la factura vencida más antigua en Zoho Invoice.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="dic-estatus">
+        <p class="eyebrow">Diciembre · estatus de cobranza</p>
+        <h3 id="dic-estatus">¿En qué estatus están los pendientes de pago?</h3>
+        <p class="section-copy">Los clientes pendientes de pago, agrupados por su estatus en el admin de Callpicker. El promedio de días sin pagar incluye únicamente cuentas cuyo vencimiento ya pasó. Se incluyen las 152 cuentas Activo, las 14 Soft Suspend y las 3 Hard Suspend.</p>
+        <div class="table-wrap" role="region" aria-label="Pendientes de diciembre por estatus" tabindex="0">
+          <table aria-labelledby="dic-estatus">
+            <thead><tr><th scope="col">Estatus · clientes</th><th class="num" scope="col">Días sin pagar (prom.)</th><th class="num" scope="col">Importe</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="tag active">Activo</span><span class="subline">152 clientes</span></th><td class="num">4</td><td class="num money"><strong>$290,009</strong><span class="subline">91% del total</span></td></tr>
+              <tr><th scope="row"><span class="tag soft">Soft Suspend</span><span class="subline">14 clientes</span></th><td class="num">12</td><td class="num money"><strong>$7,423</strong><span class="subline">2% del total</span></td></tr>
+              <tr><th scope="row"><span class="tag hard">Hard Suspend</span><span class="subline">3 clientes</span></th><td class="num">29</td><td class="num money"><strong>$20,183</strong><span class="subline">6% del total</span></td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total · 169 clientes</th><td class="num money">$317,615</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="note">
+          <p><strong>Activo.</strong> Sigue usando la plataforma, en corte y a la espera del pago. <strong>Soft Suspend.</strong> Cuenta inactiva por falta de pago. <strong>Hard Suspend.</strong> Cuenta suspendida.</p>
+          <p>Definiciones provisionales por confirmar con Dani. Los porcentajes se muestran redondeados.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="cancelados" aria-labelledby="dic-cancelados">
+        <p class="eyebrow">Diciembre · cancelaciones</p>
+        <h3 id="dic-cancelados">¿Quiénes cancelaron el servicio?</h3>
+        <p class="section-copy">Clientes con churn confirmado y estatus «cancelación de servicio» en el admin. El importe es el MRR al inicio del contrato. La antigüedad corresponde a los meses que la cuenta estuvo activa con Callpicker. El segmento proviene de Zoho Analytics.</p>
+        <p class="callout"><strong>8 clientes</strong> cancelaron por <strong>$6,173</strong>. Dos tenían tres meses o menos con Callpicker. Las cinco cuentas de la tabla suman el <strong>88% del importe</strong>.</p>
+        <div class="table-wrap" role="region" aria-label="Cinco cancelaciones de diciembre" tabindex="0">
+          <table aria-labelledby="dic-cancelados">
+            <thead><tr><th scope="col">Cliente · segmento</th><th class="num" scope="col">Meses como cliente</th><th class="num" scope="col">Importe</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Instal México<span class="subline">Segmento AAA · Mayor cancelación del mes, 44% del total</span></th><td class="num">91</td><td class="num money">$2,725</td></tr>
+              <tr><th scope="row">Grupo SPH<span class="subline">Segmento A</span></th><td class="num">14</td><td class="num money">$979</td></tr>
+              <tr><th scope="row">Remax Platino<span class="subline">Segmento A</span></th><td class="num">80</td><td class="num money">$734</td></tr>
+              <tr><th scope="row">Depelle<span class="subline">Segmento B</span></th><td class="num">111</td><td class="num money">$489</td></tr>
+              <tr><th scope="row">Dr. Foot<span class="subline">Segmento B</span></th><td class="num">61</td><td class="num money">$489</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total de los cinco clientes</th><td class="num money">$5,416</td></tr></tfoot>
+          </table>
+        </div>
+        <p class="note attention-note"><strong>Dr. Foot · Motivo de cancelación.</strong> El cliente reportó que el servicio se ajustaba mal a sus necesidades y que algunas llamadas presentaban fallas de conexión. Según el cliente, estas fallas le hicieron perder clientes.</p>
+      </section>
+
+      <section class="panel" id="downgrades" aria-labelledby="dic-downgrades">
+        <p class="eyebrow">Diciembre · downgrades</p>
+        <h3 id="dic-downgrades">¿Quién bajó su plan?</h3>
+        <p class="section-copy">Un downgrade ocurre cuando el cliente continúa con Callpicker y paga menos. Esta semana, el tablero registró cuentas que adquirieron productos antes de su corte de facturación. La revisión semanal confirmó un downgrade.</p>
+        <p class="callout"><strong>El tablero reporta</strong> 18 clientes y $26,841 de ingreso perdido neto del mes. <strong>La validación semanal confirma</strong> 1 cliente y $7,440.</p>
+        <div class="table-wrap" role="region" aria-label="Downgrade confirmado de diciembre" tabindex="0">
+          <table aria-labelledby="dic-downgrades">
+            <thead><tr><th scope="col">Cliente</th><th class="num" scope="col">Cuánto bajó su plan</th><th class="num" scope="col">Ingreso perdido</th></tr></thead>
+            <tbody><tr><th scope="row">Publicidad en Buscadores</th><td class="num"><strong>−48%</strong></td><td class="num money"><strong>$7,440</strong></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <p class="return"><a href="#inicio">↑ Volver al inicio</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-main">
+        <div>
+          <p>¡Gracias! Cualquier duda quedo atenta.</p>
+          <p><strong>Equipo Data</strong></p>
+        </div>
+        <a class="button" href="https://marketingplus.zoho.com/reports/open-view/245443000007094051">Ver tablero completo ›</a>
+      </div>
+      <p class="next"><strong>Siguiente revisión.</strong> Miércoles próximo, por la mañana.</p>
+      <p class="source"><strong>Fuentes.</strong> Zoho Analytics (DT_Churn/etiquetas y DT_Churn/movimiento por artículo), cruzado con el admin de Callpicker (estatus, vencimiento y pagos de cada cuenta, con la copia de la noche anterior) y con Zoho Invoice en los casos grandes. Importes en MXN, MRR mensual, redondeados a pesos.</p>
+    </div>
+  </footer>
+</body>
+</html>

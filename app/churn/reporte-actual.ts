@@ -1,225 +1,245 @@
 import type { ChurnReporte } from './tipos'
 
 /* ══════════════════════════════════════════════════════════════════════════
-   CORTE VIGENTE · SEMANA 31 DE ANÁLISIS DATA · al 1 de diciembre de 2026
+   CORTE VIGENTE · SEMANA 32 DE ANÁLISIS DATA · al 8 de diciembre de 2026
    ══════════════════════════════════════════════════════════════════════════
 
-   LO QUE TRAE, Y DÓNDE CAE CADA BLOQUE. El rótulo del correo manda, no la
-   costumbre: cada tabla va al slot que dice su propio encabezado.
-   [[churn-analisis-data]]
+   ESTE CORTE TRAE DOS MESES Y LA PANTALLA TIENE UN JUEGO DE SLOTS. La regla
+   la fija el propio documento: noviembre viene como CIERRE («¿Cómo cerró
+   noviembre?») y diciembre como MES EN CURSO («¿Cómo vamos esta semana?»).
+   Los slots se llenan con DICIEMBRE, que es el periodo vigente, y noviembre
+   viaja entero en las notas con su rótulo. Mezclarlos sumaría dos meses
+   distintos en «Total en riesgo». [[churn-analisis-data]]
 
-     · Vista general (Oct 2.8 / Nov 5.0)  → `grc.evolucion` + acumulado
-     · Pendientes de pago · top 10 (112)  → `pendientes` + sus totales reales
-     · Estatus Activo/Soft/Hard (112)     → NINGÚN SLOT. Va en la nota.
-     · Cancelados · top 10 (21)           → `cancelados` + `canceladosCasosReal`
-     · Clientes nuevos ≤3 meses (18)      → NINGÚN SLOT. Va en la nota.
-     · Segmentos AAA…C (133)              → NINGÚN SLOT. Va en la nota.
-     · Downgrades · top 8 (43)            → `downgrades` + `downgradeArticulos`
+     · Vista general (Nov 3.3 / acum 25.0) → `grc.evolucion` + acumulado
+     · DIC · Pendientes top 10 (169)       → `pendientes` + sus totales reales
+     · DIC · Estatus Activo/Soft/Hard      → NINGÚN SLOT. Va en la nota.
+     · DIC · Cancelados top 5 (8)          → `cancelados` + `canceladosCasosReal`
+     · DIC · Downgrades (18 vs 1)          → `downgrades` + sus totales reales
+     · NOV · cierre, comparativo y top 10  → NINGÚN SLOT. Va en las notas.
 
-   LOS SUSPENDIDOS NO VAN EN `suspendidos`, Y ES LA TRAMPA DE ESTE CORTE. Los
-   57 suspendidos (33 soft + 24 hard, $53,312) están DENTRO de los 112
-   pendientes de pago, no al lado. `Total en riesgo` de la pantalla suma
-   `totalPendiente + totalDowngrades + totalSuspendidos`, así que ponerlos en
-   los dos slots habría contado $53,312 dos veces. Van en la nota, y la
-   tarjeta de suspendidos dice «no reportado» —que es la verdad: este corte no
-   los publica como población aparte—. [[feedback-cero-sin-medicion]]
+   LA TRAMPA DE ESTE CORTE ES LA MISMA DE LA S31 Y LA S24: LOS SUSPENDIDOS
+   ESTÁN DENTRO DE LOS PENDIENTES. Los 14 Soft + 3 Hard de diciembre
+   ($27,606) son un desglose de los 169, no una población paralela —y lo
+   prueba la suma: 152 + 14 + 3 = 169 exactos—. `Total en riesgo` suma
+   `totalPendiente + totalDowngrades + totalSuspendidos`, así que llenar los
+   dos slots habría contado $27,606 dos veces. Van en la nota y la tarjeta
+   dice «no reportado». [[feedback-cero-sin-medicion]]
 
-   NOVIEMBRE ES EL MES VIVO Y SU 5.0% NO ES CHURN CONSUMADO. El 86% de lo que
-   mide ($158,295 de $183,543) son clientes que no han cancelado: es cartera
-   por cobrar. Por eso noviembre NO entra en `grc.evolucion`, que es serie de
-   meses CERRADOS. El salto que importa es el otro: el mes vivo pasó del 15.5%
-   de la semana 30 al 5.0% de ésta, y no porque mejorara nada — porque los
-   clientes pagaron. [[regla-churn-mes-vencido]]
+   LOS DOWNGRADES NO LLEVAN CUBO DE CIERRE, Y ES DELIBERADO. El tablero
+   reporta 18 clientes / $26,841; la validación semanal confirma UNO / $7,440.
+   Los otros 17 no son un «resto» por nombrar: el corte dice que adquirieron
+   productos antes de su corte de facturación, o sea que NO son downgrades.
+   Derivar aquí la fila de cierre que este módulo deriva en todos los demás
+   cortes publicaría $19,401 de pérdida que el propio corte niega. Por eso
+   `downgradeTotalReal` es el CONFIRMADO y la cifra del tablero va en la nota,
+   nombrada como lo que es. [[feedback-cero-sin-medicion]]
 
-   OCTUBRE VA EN SU TERCERA LECTURA: 6.1% → 5.5% → 2.8%. La serie guarda la
-   anterior en `anterior` para que la corrección se vea, no se tape.
+   NOVIEMBRE VA EN SU TERCERA LECTURA: 15.5% → 5.0% → 3.3%. No mejoró tres
+   veces: es el mes vivo y los clientes pagaron. El corte lo rotula «mes
+   corriendo, no definitivo» y dice que se define al cierre de diciembre. Por
+   eso noviembre NO entra en `grc.evolucion`, que es serie de meses CERRADOS.
+   [[regla-churn-mes-vencido]]
 
-   EL ACUMULADO 26.6% NO ES COMPARABLE CON EL 24.7% DEL CORTE PASADO, y no se
-   publica como si lo fuera: aquél era «hasta Octubre» y éste INCLUYE el mes
-   vivo. Además no reconstruye como suma de tasas (19.2 + 2.8 + 5.0 = 27.0,
-   0.4 puntos de hueco), que es lo que ya sabíamos del acumulado de DATA: es
-   una suma de tasas, no un ponderado. [[churn-nivel-cuenta]]
+   LA TASA ANTERIOR NO VIENE Y NO SE ARRASTRA. El corte dice literalmente que
+   «la tasa de la revisión anterior queda sin dato en el material recibido».
+   `anterior` se deja sin definir: poner el 24.7% de la semana 30 sería
+   inventar que este corte lo dijo.
 
-   CONCILIADO con `scripts/concilia-churn-s31.py`: 0 comprobaciones fallidas,
-   21 avisos y 8 cosas que este corte no permite decidir, todas dentro de las
-   notas. Un aviso que se queda en la consola es un aviso que nadie leyó.
+   CONCILIADO con `scripts/concilia-churn-s32.py`: 0 comprobaciones fallidas y
+   12 avisos, todos dentro de las notas. Un aviso que se queda en la consola es
+   un aviso que nadie leyó.
    ══════════════════════════════════════════════════════════════════════════ */
 
-export const REPORTE_S31_NOV_2026: ChurnReporte = {
-  id: 's31-noviembre-2026',
-  periodo: 'Semana 31 · Nov 2026',
-  fecha: '01/12/2026',
-  notas: 'Seguimiento del churn de noviembre con corte al cierre del 1 de '
-    + 'diciembre: pendientes de pago y su estatus en el admin, cancelaciones, '
-    + 'clientes nuevos que se van, segmentos y downgrades. NOVIEMBRE ES EL MES '
-    + 'VIVO: el 86% de lo que mide son clientes que aún no cancelan, o sea '
-    + 'retraso de cobranza, no bajas. Fuentes del propio corte: Zoho Analytics '
-    + '(DT_Churn/etiquetas y DT_Churn/movimiento por artículo) y admin de '
-    + 'Callpicker (estatus de la cuenta, corte de la noche anterior). Importes '
-    + 'en MXN, MRR mensual, redondeados a pesos.',
-  notaRemitente: 'Valeria Zepeda Hernández · Equipo Data',
+export const REPORTE_S32_DIC_2026: ChurnReporte = {
+  id: 's32-diciembre-2026',
+  periodo: 'Semana 32 · Dic 2026',
+  fecha: '08/12/2026',
+  notas: 'Radar de churn con corte al 8 de diciembre de 2026, 4:00 p.m. Trae '
+    + 'DOS periodos: el cierre de noviembre (90 clientes, $106,554) y '
+    + 'diciembre en curso (177 clientes, $323,788). Las tarjetas muestran '
+    + 'DICIEMBRE, que es el periodo vigente; noviembre va completo en las '
+    + 'notas. DICIEMBRE ES EL MES VIVO: el 98% de lo que mide ($317,615 de '
+    + '$323,788) son clientes que aún no cancelan, o sea retraso de cobranza, '
+    + 'no bajas. Novedad del corte: desde esta semana cada cliente se cruza '
+    + 'con el admin de Callpicker, y si su vencimiento es posterior al corte '
+    + 'se considera pagado y sale del churn. Fuentes del propio corte: Zoho '
+    + 'Analytics (DT_Churn/etiquetas y DT_Churn/movimiento por artículo), '
+    + 'admin de Callpicker (estatus, vencimiento y pagos, copia de la noche '
+    + 'anterior) y Zoho Invoice en los casos grandes. Importes en MXN, MRR '
+    + 'mensual, redondeados a pesos.',
+  notaRemitente: 'Equipo Data',
 
-  /* La liga del HTML que llegó (`2454430007094051`) contesta 404; ésta, 200.
-     Se midió con una petición antes de pegarla. */
+  /* Medida con GET antes de pegarla: contesta 200. La de dos ceros menos
+     (`2454430007094051`), que llegó en el HTML de la S31, sigue dando 404.
+     Zoho contesta 400 a un HEAD de las dos por igual, así que un guardia que
+     mida con HEAD no distingue nada. [[feedback-probar-al-reves]] */
   tableroUrl: 'https://marketingplus.zoho.com/reports/open-view/245443000007094051',
 
-  /* El HTML que mandó el equipo Data, publicado con
-     `scripts/publica-anexo-churn.py` en `public/docs/` —detrás del middleware
-     y fuera del precache del PWA, porque trae nombres e importes de cliente—.
-     Lleva dentro, declarada, la corrección de su liga al tablero. */
-  anexoUrl: '/docs/Radar-Churn-Noviembre-2026.html',
+  /* El HTML original, publicado con `scripts/publica-anexo-churn.py` en
+     `public/docs/` —detrás del middleware y fuera del precache del PWA,
+     porque trae nombres e importes de cliente—. [[pwa-documentos-cliente]] */
+  anexoUrl: '/docs/Radar-Churn-Diciembre-2026.html',
 
-  /* ── PENDIENTES DE PAGO ────────────────────────────────────────────────
-     Top 10 de 112, y cierran al declarado con el cubo. Este corte NO publica
-     meses de relación de los pendientes ni fecha de última factura: publica
-     DÍAS SIN PAGAR desde la fecha de corte, que es lo que va en la columna
-     —rotulada con `pendientesColumnaFecha`— y por eso `mesesActivo` queda en
-     0, que la pantalla pinta «no reportado». */
+  /* ── PENDIENTES DE PAGO · DICIEMBRE ────────────────────────────────────
+     Top 10 de 169, y cierran al declarado con el cubo. Este corte publica
+     DÍAS SIN PAGAR, no fecha de última factura ni meses de relación, así que
+     `mesesActivo` queda en 0 y la pantalla pinta «no reportado».
+
+     OJO CON LOS DÍAS: no son comparables con los de la S31. Cinco clientes
+     repiten AL PESO y a los cinco les BAJAN los días (COESPRO 46→21, MY NEXT
+     STEP 38→13, RANCH MART 38→13, Taquería El Pariente 65→10, GeoUAV 63→8).
+     La S32 declara que los cuenta «desde el vencimiento en el admin»; la S31
+     los contaba de otra forma. Mismo rótulo, otra medida: nadie mejoró. */
   pendientes: [
-    { cliente: 'Lineacel',                monto: 37222, mesesActivo: 0, ultimaFactura: '66 días · Activo' },
-    { cliente: 'COESPRO',                 monto: 9880,  mesesActivo: 0, ultimaFactura: '46 días · Soft Suspend' },
-    { cliente: 'MY NEXT STEP',            monto: 7293,  mesesActivo: 0, ultimaFactura: '38 días · Activo' },
-    { cliente: 'RANCH MART',              monto: 4771,  mesesActivo: 0, ultimaFactura: '38 días · Activo' },
-    { cliente: 'queplan',                 monto: 4310,  mesesActivo: 0, ultimaFactura: '41 días · Soft Suspend' },
-    { cliente: 'TAQUERIA EL PARIENTE',    monto: 3500,  mesesActivo: 0, ultimaFactura: '65 días · Activo' },
-    { cliente: 'Municipio de Teoloyucan', monto: 3290,  mesesActivo: 0, ultimaFactura: '45 días · Soft Suspend' },
-    { cliente: 'Custodias RJ',            monto: 2920,  mesesActivo: 0, ultimaFactura: '55 días · Hard Suspend' },
-    { cliente: 'Hotel cumbres',           monto: 2779,  mesesActivo: 0, ultimaFactura: '51 días · Hard Suspend' },
-    { cliente: 'GeoUAV Suministros',      monto: 2599,  mesesActivo: 0, ultimaFactura: '63 días · Activo' },
-    { cliente: '+ Resto de los 112 pendientes (102 clientes)', monto: 79731, mesesActivo: 0, ultimaFactura: 'Ver tablero' },
+    { cliente: 'Ancona Autopartes',          monto: 18516, mesesActivo: 0, ultimaFactura: '3 días · Activo' },
+    { cliente: 'Universidad UniverMilenium', monto: 18514, mesesActivo: 0, ultimaFactura: '39 días · Hard Suspend' },
+    { cliente: 'Finsus Cross Selling',       monto: 17335, mesesActivo: 0, ultimaFactura: '44 días · Activo' },
+    { cliente: 'FabricAir Latin America',    monto: 16154, mesesActivo: 0, ultimaFactura: '14 días · Activo' },
+    { cliente: 'Cintas Cove',                monto: 13560, mesesActivo: 0, ultimaFactura: '7 días · Activo' },
+    { cliente: 'ALARMAS GUARDIAN',           monto: 11324, mesesActivo: 0, ultimaFactura: '7 días · Activo' },
+    { cliente: 'GRUPO 2711',                 monto: 10048, mesesActivo: 0, ultimaFactura: '3 días · Activo' },
+    { cliente: 'Medicall Expert',            monto: 8067,  mesesActivo: 0, ultimaFactura: '7 días · Activo' },
+    { cliente: 'Linden',                     monto: 6522,  mesesActivo: 0, ultimaFactura: '1 día · Activo' },
+    { cliente: 'HumanSmart Consulting',      monto: 5968,  mesesActivo: 0, ultimaFactura: '2 días · Activo' },
+    { cliente: '+ Resto de los 169 pendientes (159 clientes)', monto: 191607, mesesActivo: 0, ultimaFactura: 'Ver tablero' },
   ],
-  pendientesTotalReal:   158295,
-  pendientesCuentasReal: 112,
+  pendientesTotalReal:   317615,
+  pendientesCuentasReal: 169,
   pendientesColumnaFecha: 'Días sin pagar · Estatus',
-  pendientesEtiqueta: 'Churn CONFIRMADO que todavía NO cancela (86% del churn '
-    + 'del mes) — importe = MRR al inicio del contrato de cada cliente, no la '
-    + 'factura vigente. Este corte NO publica tramos de antigüedad de saldo',
+  pendientesEtiqueta: 'Churn CONFIRMADO de diciembre que todavía NO cancela '
+    + '(98% del churn del mes) — importe = MRR al inicio del contrato de cada '
+    + 'cliente, no la factura vigente. Este corte NO publica tramos de '
+    + 'antigüedad de saldo',
 
-  /* ── CANCELADOS ────────────────────────────────────────────────────────
-     Top 10 de 21 ($21,102 = 84%) más el cubo de los 11 restantes ($4,146),
-     que la conciliación ubicó SÓLO en los segmentos B y C (B corto $1,321,
-     C corto $2,825). `acumulado` en 0 porque este corte no publica lo
-     facturado histórico de cada baja: la pantalla pinta «—». */
+  /* ── CANCELADOS · DICIEMBRE ────────────────────────────────────────────
+     Cinco de ocho ($5,416 = 88%) más el cubo de los tres restantes ($757),
+     que son justamente los dos «con tres meses o menos» que el corte
+     menciona: las cinco nombradas tienen 14 meses o más. `acumulado` en 0
+     porque el corte no publica lo facturado histórico: la pantalla pinta «—». */
   cancelados: [
-    { cliente: 'CENTRO DE ESTUDIOS DE POSGRADO', mrr: 8875, mesesActivo: 12, acumulado: 0 },
-    { cliente: 'DESARROLLADORA ROAI',            mrr: 3349, mesesActivo: 1,  acumulado: 0 },
-    { cliente: 'VERITest',                       mrr: 1596, mesesActivo: 33, acumulado: 0 },
-    { cliente: 'Novahogar',                      mrr: 1278, mesesActivo: 98, acumulado: 0 },
-    { cliente: 'ARIM',                           mrr: 1029, mesesActivo: 2,  acumulado: 0 },
-    { cliente: 'VEV Travels',                    mrr: 1029, mesesActivo: 1,  acumulado: 0 },
-    { cliente: 'Berri Inmobiliaria',             mrr: 989,  mesesActivo: 6,  acumulado: 0 },
-    { cliente: 'Nanuk',                          mrr: 989,  mesesActivo: 36, acumulado: 0 },
-    { cliente: 'Ferjer soluciones',              mrr: 989,  mesesActivo: 6,  acumulado: 0 },
-    { cliente: 'VRE México',                     mrr: 979,  mesesActivo: 88, acumulado: 0 },
-    { cliente: '+ Resto de las 21 cancelaciones (11 clientes)', mrr: 4146, mesesActivo: 0, acumulado: 0 },
+    { cliente: 'Instal México',  mrr: 2725, mesesActivo: 91,  acumulado: 0 },
+    { cliente: 'Grupo SPH',      mrr: 979,  mesesActivo: 14,  acumulado: 0 },
+    { cliente: 'Remax Platino',  mrr: 734,  mesesActivo: 80,  acumulado: 0 },
+    { cliente: 'Depelle',        mrr: 489,  mesesActivo: 111, acumulado: 0 },
+    { cliente: 'Dr. Foot',       mrr: 489,  mesesActivo: 61,  acumulado: 0 },
+    { cliente: '+ Resto de las 8 cancelaciones (3 clientes)', mrr: 757, mesesActivo: 0, acumulado: 0 },
   ],
-  canceladosCasosReal: 21,
+  canceladosCasosReal: 8,
 
-  /* ── DOWNGRADES ────────────────────────────────────────────────────────
-     Top 8 de 43 ($49,055 = 81%). Los porcentajes son DECLARADOS por el
-     corte: no publica la base de MRR de cada cliente, así que no se pueden
-     reconstruir por división. El ingreso perdido es NETO (ya descuenta lo
-     que aumentó). */
+  /* ── DOWNGRADES · DICIEMBRE ────────────────────────────────────────────
+     UNA SOLA FILA Y SIN CUBO DE CIERRE. Ver la cabecera: los 17 restantes
+     del tablero no son un resto por nombrar, son casos que el propio corte
+     descarta. `downgradeTotalReal` es el CONFIRMADO. */
   downgrades: [
-    { cliente: '🔴 Blueservices', perdida: 18399, nota: 'EL 30% DE TODO EL BLOQUE y el mayor downgrade de la serie: 75% de reducción declarada, se queda con el 25% de lo que facturaba. Está en la cartera CS: cid 135456, cuenta C35, de Erick, y la base la tiene en «en_riesgo». Esto se atiende como riesgo de churn, no como un ajuste de plan. VA EN SU TERCERA LECTURA: $24,616.03 en un corte anterior, $18,399.03 en otro y $18,399.00 en éste — las dos últimas son el mismo caso al centavo, la primera no.' },
-    { cliente: 'Hospital Santa Rosa', perdida: 7824, nota: '43% de reducción declarada. Está en la cartera CS: cuenta C4, de Erick, y la base la tiene ACTIVA. Segundo downgrade del mes y el único del top 8 que no repite de cortes anteriores.' },
-    { cliente: '⚠️ Ancona Autopartes', perdida: 7610, nota: 'DOS FUENTES INDEPENDIENTES DICEN LO MISMO: DATA publica $7,610 netos y 29%, que es EXACTAMENTE la corrección que nuestra auditoría v2.0 le hizo el 30 de noviembre. Cuenta F4, de Fátima, activa. Confirma la corrección; no la contradice.' },
-    { cliente: '⚠️ CASTDIM', perdida: 4500, nota: '46% de reducción declarada. REPITE DE UN CORTE ANTERIOR AL MISMO IMPORTE. NO está en la cartera CS, así que el impacto es institucional y no hay asesor asignado que lo defienda.' },
-    { cliente: '⚠️ Onilog', perdida: 3538, nota: '56% de reducción declarada. REPITE DE UN CORTE ANTERIOR AL MISMO IMPORTE. Es uno de los dos casos que la semana 28 señalaba quitando el Agente CP Chat. NO está en la cartera CS.' },
-    { cliente: '⚠️ Grupo Guía', perdida: 2400, nota: 'TERCER CORTE CONSECUTIVO CON EL MISMO IMPORTE Y EL MISMO PUNTO: $2,400.00 y 30%, reduciendo el paquete Min VyC. La semana 27 lo publicó a $1,600.00 y 25%, la 28 lo corrigió a $2,400.00 y 30%, la 30 lo repitió y ésta otra vez. Como los dos cortes rotulan el mismo noviembre, es la MISMA población re-medida, no doble conteo — lo que dice el dato es que el caso lleva tres revisiones abierto sin resolverse. 90 meses de relación y $203,899.48 facturados (GRC). NO está en la cartera CS.' },
-    { cliente: '⚠️ Grupo SPH', perdida: 2392, nota: 'IGUAL QUE GRUPO GUÍA: tercer corte con $2,392.00 y 71%, quitando Agente CP Chat. Se queda con el 29% de lo que facturaba. 14 meses de relación y $42,410.00 facturados (GRC). NO está en la cartera CS, pero SÍ existe en Activaciones 2.0: ID 174954, vendedor Monse.' },
-    { cliente: '⚠️ DO ALL MEXICANA', perdida: 2392, nota: '22% de reducción declarada — la más suave del top 8. Un corte anterior la traía a $2,391.97: tres centavos de diferencia, o sea el mismo caso redondeado. Está en la cartera CS: cuenta F21, de Fátima, y la base la tiene en «en_riesgo».' },
-    { cliente: '+ Resto de los 43 downgrades (35 casos)', perdida: 11350, nota: 'Cubo de cierre, medido por diferencia: $60,405 declarados − $49,055 del top 8. El corte no publica quiénes son ni cuánto bajó cada uno.' },
+    { cliente: 'Publicidad en Buscadores', perdida: 7440, nota: 'EL ÚNICO DOWNGRADE QUE LA VALIDACIÓN SEMANAL CONFIRMA: −48%, se queda con poco más de la mitad de lo que facturaba. Y NO ES UNA SORPRESA PARA NOSOTROS: es la cuenta F17 de la cartera CS, y el 9 de diciembre el motor de alertas la encendió por un folio ABIERTO DESDE HACE 34 DÍAS titulado «Re: Ajuste de plan Callpicker». Dos fuentes independientes —el tablero de Data y el Registro de comunicaciones— están mirando el mismo ajuste de plan, y el folio sigue sin cerrarse. Su auditoría además mide que los 4 teléfonos que publica son los 4 nuestros.' },
   ],
-  downgradeTotalReal: 60405,
-  downgradeCasosReal: 43,
+  downgradeTotalReal: 7440,
+  downgradeCasosReal: 1,
 
-  /* ── PRODUCTOS RECORTADOS ──────────────────────────────────────────────
-     Cierra en las tres columnas: 7 redujeron + 5 cancelaron = 12. Pero es
-     SÓLO del top 8 de clientes, no de los 43, y es BRUTA: el propio corte
-     avisa que «no incluye productos que aumentaron», mientras el importe de
-     arriba sí es neto. Nueve artículos sobre ocho clientes: el cruce NO es
-     único, así que no se reparten nombres. */
-  downgradeArticulos: [
-    { articulo: 'Agente CP Chat',         vecesAfectado: 3, clientes: ['EL ARTÍCULO MÁS GOLPEADO Y EL ÚNICO CON DOS CANCELACIONES: 1 cliente lo REDUJO y 2 lo CANCELARON. Es el mismo artículo que encabezaba la semana 28 (Onilog y Grupo SPH lo quitaban), y los dos siguen en este top 8. El corte no dice quiénes son los tres.'] },
-    { articulo: 'Extensión VyC min IP',   vecesAfectado: 2, clientes: ['1 redujo y 1 canceló.'] },
-    { articulo: 'DiD Nacional',           vecesAfectado: 1, clientes: ['1 redujo.'] },
-    { articulo: 'Extension CE',           vecesAfectado: 1, clientes: ['1 canceló.'] },
-    { articulo: 'Extension Callcenter',   vecesAfectado: 1, clientes: ['1 redujo.'] },
-    { articulo: 'Plan Celular',           vecesAfectado: 1, clientes: ['1 redujo.'] },
-    { articulo: 'paquete Min Voicebot',   vecesAfectado: 1, clientes: ['1 redujo.'] },
-    { articulo: 'paquete Min VyC',        vecesAfectado: 1, clientes: ['1 redujo. Es el que Grupo Guía viene reduciendo desde la semana 27.'] },
-    { articulo: 'paquete PSTN Nacional',  vecesAfectado: 1, clientes: ['1 canceló.'] },
-  ],
+  /* Este corte NO publica el desglose por artículo recortado. Se deja vacío
+     en vez de arrastrar el de la S31: un bloque heredado se lee como si lo
+     hubiera dicho este corte. */
+  downgradeArticulos: [],
 
   grc: {
+    /* Serie de meses CERRADOS. Noviembre NO entra: el propio corte lo rotula
+       «mes corriendo · no definitivo» y dice que se define al cierre de
+       diciembre. Octubre se conserva de la serie anterior con su corrección
+       a la vista. */
     evolucion: [
       { mes: 'Agosto',     pct: 2.1 },
       { mes: 'Septiembre', pct: 2.4 },
       { mes: 'Octubre',    pct: 2.8, anterior: 5.5 },
     ],
-    acumulado: 26.6,
-    anterior:  24.7,
-    /* La etiqueta es el TÍTULO de una tarjeta, no una nota: la primera versión
-       metía ahí la explicación entera y el rótulo se comía el KPI. El porqué
-       completo vive en `notaClave` y en `notaEspecial`, que es donde se lee. */
-    acumuladoEtiqueta: 'Acumulado 2026 hasta Noviembre · incluye el mes vivo',
-    notaClave: 'Octubre 2.8% (tercera lectura: 6.1% → 5.5% → 2.8%). Noviembre '
-      + '5.0%, MES CORRIENDO Y NO DEFINITIVO: bajó desde el 15.5% de la semana '
-      + '30 porque los clientes pagaron, no porque mejorara la retención. '
-      + 'Acumulado hasta noviembre 26.6%, que INCLUYE el mes vivo y por tanto '
-      + 'no se compara con el 24.7% «hasta Octubre» de la semana 30. · '
-      + 'LO QUE EL CORTE MIDE: $183,543 en 133 clientes, de los que $158,295 '
-      + '(86%, 112 clientes) todavía NO cancelan y $25,248 (14%, 21 clientes) '
-      + 'sí. Downgrades aparte: $60,405 en 43 clientes. · '
-      + 'ESTATUS DE LOS 112 PENDIENTES: Activo 55 clientes / $104,983 / 66% / '
-      + '50 días promedio sin pagar · Soft Suspend 33 / $37,084 / 23% / 48 '
-      + 'días · Hard Suspend 24 / $16,228 / 10% / 53 días. Los 57 suspendidos '
-      + '($53,312) están DENTRO de los 112, no al lado. · '
-      + 'LOS PROMEDIOS DE DÍAS NO CUBREN A TODOS: se midieron sobre 103 de los '
-      + '112 (Activo 52 de 55, Soft 33 de 33, Hard 18 de 24), porque sólo '
-      + 'entran los clientes con fecha de corte. Y el corte llama a sus '
-      + 'propias definiciones de Activo / Soft / Hard «provisionales, por '
-      + 'confirmar con Dani». · '
-      + 'SEGMENTOS: A concentra el 39% ($71,239, 39 clientes) · AAA 29% '
-      + '($53,390, 3 clientes, de los que $8,875 ya cancelaron) · B 17% '
-      + '($30,770, 26) · C 11% ($20,485, 63) · AA 4% ($7,659, 2). Las tres '
-      + 'cuentas AAA pesan más que las 63 cuentas C. · '
-      + 'CLIENTES NUEVOS QUE YA SE VAN: 18 con 3 meses o menos, $15,716, y 7 '
-      + 'de ellos YA cancelaron. Top: DESARROLLADORA ROAI $3,349 (1 mes, ya '
-      + 'cancelado, el 21% del bloque) · GeoUAV Suministros $2,599 (2) · '
-      + 'Maqsar $2,029 (3) · ZD - Chapur $1,767 (2) · Colibri Turquesa $1,029 '
-      + '(0 meses) · ARIM $1,029 (2, cancelado) · VEV Travels $1,029 (1, '
-      + 'cancelado) · Datasafe $489 (3, hard suspend) · GRUPO CGBS $379 (1) · '
-      + 'Servicios Aduanales del Bajío $359 (3). De los 21 que cancelaron en '
-      + 'el mes, 7 tenían 3 meses o menos: un tercio de las bajas son de '
-      + 'arranque, no de desgaste.',
-    notaEspecial: '🚨 DOS CUENTAS DE LA MESA PIDEN DECISIÓN, Y SON DE SIGNO '
-      + 'CONTRARIO. (1) CENTRO DE ESTUDIOS DE POSGRADO (F63, Dan) es la MAYOR '
-      + 'cancelación del mes —$8,875, segmento AAA, 12 meses, el 35% del '
-      + 'bloque— y nuestra base la tiene en «en_riesgo»: es CANDIDATA a '
-      + 'Dormidas, no una baja, y no se mueve sin autorización de dirección. '
-      + 'Su expediente se cargó el 30 de noviembre, donde su «factura mensual '
-      + '$0» era el dato y no un vacío; los $8,875 son MRR AL INICIO DEL '
-      + 'CONTRATO, así que las dos cifras son ciertas. (2) Al revés: TAQUERÍA '
-      + 'EL PARIENTE (C49, Erick) está CANCELADO en nuestra base y DATA la '
-      + 'trae como pendiente de pago de $3,500 con 65 días sin pagar — o '
-      + 'cobramos algo que dimos por perdido, o una de las dos fuentes está '
-      + 'mal. · SÓLO 8 DE LOS 133 CLIENTES DEL CORTE CRUZAN CON LAS 227 '
-      + 'CUENTAS DE LA MESA CS: Blueservices (C35), Hospital Santa Rosa (C4), '
-      + 'Ancona (F4), DO ALL MEXICANA (F21), Lineacel (C), MY NEXT STEP (F36), '
-      + 'RANCH MART (Z29) y Taquería El Pariente (C49). El resto del churn del '
-      + 'mes es institucional y no tiene asesor que lo defienda. · '
-      + 'TRES PENDIENTES REPITEN AL MISMO IMPORTE de cortes anteriores '
-      + '(queplan $4,310 · Taquería El Pariente $3,500 · Municipio de '
-      + 'Teoloyucan $3,290 · Custodias RJ $2,920) y DOS cambiaron de golpe: '
-      + 'Lineacel pasó de $9,618 a $37,222 y COESPRO de $579 a $9,880. Como '
-      + 'los dos cortes rotulan el mismo noviembre, repetir es re-medir la '
-      + 'misma población, no contar doble; lo que no se decide contando es por '
-      + 'qué un pendiente se cuadruplica. · UNA CIFRA QUE NO SE PUEDE '
-      + 'RECUPERAR: el correo avisa que «el valor tachado es el de la revisión '
-      + 'anterior», y ni el texto ni el HTML que llegaron conservan el tachado. '
-      + 'Si una de las dos cifras de la vista general traía valor anterior, se '
-      + 'perdió al copiar. No se inventa.',
+    acumulado: 25.0,
+    /* `anterior` SIN DEFINIR a propósito: el corte declara que la tasa de la
+       revisión previa «queda sin dato en el material recibido». Arrastrar el
+       24.7% de la semana 30 sería ponerle a este corte una cifra que no dijo. */
+    acumuladoEtiqueta: 'Acumulado 2026 hasta Noviembre · suma de tasas, no ponderado',
+    notaClave: 'NOVIEMBRE 3.3%, TERCERA LECTURA DEL MISMO MES: 15.5% (S30) → '
+      + '5.0% (S31) → 3.3% (S32). No mejoró tres veces — es el mes vivo y los '
+      + 'clientes pagaron. El corte lo rotula «mes corriendo, no definitivo» y '
+      + 'dice que se termina de definir al cierre de diciembre. · '
+      + 'ACUMULADO 25.0% «hasta noviembre»: NO se compara con el 26.6% de la '
+      + 'semana 31, que incluía el mes vivo, ni es una tasa ponderada — es una '
+      + 'suma de tasas mensuales. Y la tasa de la revisión anterior NO VIENE: '
+      + 'el corte dice que «queda sin dato en el material recibido». · '
+      + 'LO QUE MIDE DICIEMBRE: $323,788 en 177 clientes, de los que $317,615 '
+      + '(98%, 169 clientes) todavía NO cancelan y $6,173 (2%, 8 clientes) sí. '
+      + 'Downgrades aparte y fuera del total. · '
+      + 'ESTATUS DE LOS 169 PENDIENTES: Activo 152 clientes / $290,009 / 91% / '
+      + '4 días promedio sin pagar · Soft Suspend 14 / $7,423 / 2% / 12 días · '
+      + 'Hard Suspend 3 / $20,183 / 6% / 29 días. Los 17 suspendidos ($27,606) '
+      + 'están DENTRO de los 169, no al lado, y la suma lo prueba: 152+14+3 = '
+      + '169. Los promedios sólo cuentan cuentas cuyo vencimiento ya pasó, y '
+      + 'el corte llama a sus definiciones de Activo / Soft / Hard '
+      + '«provisionales, por confirmar con Dani». · '
+      + 'CÓMO CERRÓ NOVIEMBRE: 90 clientes y $106,554, repartidos en Activo '
+      + '$7,746 (5 clientes, 7%) · Soft Suspend $38,898 (26, 37%) · Hard '
+      + 'Suspend $38,637 (32, 36%) · ya cancelaron $21,273 (27, 20%). Bajó '
+      + 'desde los $183,543 del 2 de diciembre, −$76,989, y la razón está en '
+      + 'los movimientos: 41 clientes PAGARON $75,575 desde el 2 de diciembre '
+      + 'y salen del churn. Siguen pendientes 20 ($16,293), siguen pendientes '
+      + 'con otro estatus 41 ($59,625), cancelaron 9 ($6,667) y 2 que estaban '
+      + 'cancelados VOLVIERON a pendiente ($9,364). · '
+      + 'TOP 10 DE PENDIENTES DE NOVIEMBRE ($45,773, el 54% de los $85,281 que '
+      + 'quedan): COESPRO $9,880 (21 días, Hard Suspend, el 12% del bloque) · '
+      + 'CENTRO DE ESTUDIOS DE POSGRADO $8,875 (5, Hard) · MY NEXT STEP $7,293 '
+      + '(13, Soft) · RANCH MART $4,771 (13, Soft) · TAQUERÍA EL PARIENTE '
+      + '$3,500 (10, Activo) · GeoUAV Suministros $2,599 (8, Activo) · Nano '
+      + 'Care America $2,357 (13, Soft) · KW Andares $2,280 (18, Hard) · '
+      + 'Electrónicos y Más $2,189 (19, Hard) · Maqsar $2,029 (10, Soft). · '
+      + 'MOTIVO DE UNA BAJA, PUBLICADO POR EL CORTE: Dr. Foot dice que el '
+      + 'servicio se ajustaba mal a sus necesidades y que algunas llamadas '
+      + 'tenían fallas de conexión que, según el cliente, le hicieron perder '
+      + 'clientes suyos.',
+    notaEspecial: '🚨 EL DOWNGRADE CONFIRMADO YA LO TENÍAMOS ENCENDIDO, Y ES LA '
+      + 'PRIMERA VEZ QUE LAS DOS FUENTES COINCIDEN EN TIEMPO REAL. Publicidad '
+      + 'en Buscadores (F17) es el único downgrade que la validación semanal '
+      + 'confirma (−48%, $7,440), y el mismo 9 de diciembre nuestro motor de '
+      + 'alertas la encendió por un folio ABIERTO DESDE HACE 34 DÍAS titulado '
+      + '«Re: Ajuste de plan Callpicker». El tablero de Data y el Registro de '
+      + 'comunicaciones están mirando el mismo ajuste, y el folio sigue sin '
+      + 'cerrarse. · CUIDADO CON LA CIFRA DE DOWNGRADES: el tablero reporta 18 '
+      + 'clientes y $26,841, la validación confirma UNO y $7,440. Los otros 17 '
+      + '($19,401) NO son un resto por nombrar — el corte dice que adquirieron '
+      + 'productos antes de su corte de facturación, o sea que no son '
+      + 'downgrades. Si alguien cita $26,841 como pérdida del mes, está '
+      + 'citando lo que el propio corte descarta. · '
+      + 'TRES CUENTAS DE LA MESA CAMBIAN DE CUBO ENTRE CORTES, Y NINGUNA ES '
+      + 'UNA CORRECCIÓN. (1) CENTRO DE ESTUDIOS DE POSGRADO (F63, Dan): la '
+      + 'semana 31 la publicó como la MAYOR CANCELACIÓN de noviembre ($8,875, '
+      + 'AAA) y ésta la trae como PENDIENTE DE PAGO de noviembre, mismo '
+      + 'importe, Hard Suspend, 5 días. Cubo contrario con la misma cifra: '
+      + 'sigue siendo CANDIDATA a Dormidas y no una baja, y no se mueve sin '
+      + 'autorización. (2) ANCONA AUTOPARTES (F4, Fátima): era el 3er '
+      + 'downgrade de noviembre ($7,610 netos, 29%) y ahora es el MAYOR '
+      + 'pendiente de pago de diciembre ($18,516, Activo, 3 días). Son dos '
+      + 'hechos distintos del mismo cliente. (3) GRUPO SPH aparece por CUARTA '
+      + 'vez y por fin CANCELADA ($979, 14 meses, segmento A): venía como '
+      + 'downgrade de $2,392 al 71% en tres cortes seguidos. La escalera '
+      + 'terminó en baja — y NO está en la cartera CS, así que nadie la '
+      + 'defendió. · '
+      + 'TAQUERÍA EL PARIENTE (C49, Erick) SIGUE CONTRADICIÉNDONOS: está '
+      + 'CANCELADO en nuestra base y DATA la trae otra vez como pendiente de '
+      + 'pago de $3,500. Lleva dos cortes igual. O cobramos algo que dimos por '
+      + 'perdido, o una de las dos fuentes está mal. · '
+      + 'DOS DESCUADRES DE CONTEO QUE EL CORTE NO EXPLICA, y son de UN cliente '
+      + 'cada uno: de los 112 pendientes del 2 de diciembre, los movimientos '
+      + 'explican 111; y los cancelados pasan de 21 a 27 cuando 21 − 2 + 9 = '
+      + '28. El corte avisa de que algunos clientes salen al cruzar con el '
+      + 'admin pero no dice cuántos, así que el hueco se pregunta, no se '
+      + 'rellena. El corte SÍ declara, y con honestidad, otro descuadre de $1 '
+      + 'entre sus renglones de pendientes y su resumen. · '
+      + '«DÍAS SIN PAGAR» NO SE COMPARA CON EL CORTE ANTERIOR: cinco clientes '
+      + 'repiten al peso y a los cinco les BAJAN los días (COESPRO 46→21, MY '
+      + 'NEXT STEP 38→13, RANCH MART 38→13, Taquería El Pariente 65→10, GeoUAV '
+      + '63→8). La semana 32 los cuenta desde el vencimiento en el admin; la '
+      + '31 los contaba de otra forma. Mismo rótulo, otra medida: nadie '
+      + 'mejoró. · LO QUE SÍ ES UNA CONFIRMACIÓN INDEPENDIENTE: la columna '
+      + '«semana previa» de este corte reproduce AL PESO lo que publicamos en '
+      + 'la semana 31 —$158,295 en 112 pendientes y $25,248 en 21 '
+      + 'cancelados—, así que la transcripción de aquel corte fue correcta.',
   },
 }
