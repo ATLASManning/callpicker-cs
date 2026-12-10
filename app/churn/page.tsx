@@ -4608,7 +4608,12 @@ export default function ChurnPage() {
       <>
       {/* ── Selector de períodos ─────────────────────────────────────── */}
       <div className="px-6 pt-4 pb-0">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        {/* SIN `overflow-hidden`. Lo traía para redondear las esquinas, pero el
+            menú de `CustomSelect` se posiciona `absolute` y SIN portal: con
+            recorte en cualquier ancestro, el desplegable del historial salía
+            cortado y parecía que «no desplegaba información». Las esquinas no
+            lo necesitan — ningún hijo llega a sangre hasta el borde. */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
           <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
             <FileBarChart2 size={14} className="text-gray-400" />
             <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Análisis DATA</span>
@@ -4626,7 +4631,14 @@ export default function ChurnPage() {
             </div>
           </div>
 
-          <div className="flex overflow-x-auto gap-1 p-2">
+          {/* UNA SOLA FILA: el corte vigente a la izquierda y el historial a su
+              lado, no debajo. Debajo robaba un renglón entero para un control
+              que cabe al costado. El `overflow-x-auto` se queda SÓLO en el
+              carril de las tarjetas: si envolviera también al selector le
+              recortaría el menú, que es el mismo bug del `overflow-hidden` de
+              arriba —`overflow-x` en un eje fuerza `auto` en el otro—. */}
+          <div className="flex flex-wrap items-center gap-3 p-2">
+          <div className="flex overflow-x-auto gap-1 min-w-0">
             {/* El botón ACUMULADO se retiró por instrucción de dirección (22 sep
                 2026): la concentración de Churn confirmado y Downgrade vive
                 ahora en GRC AAA 2026, acotada a AAA y AA y con el asesor
@@ -4697,12 +4709,13 @@ export default function ChurnPage() {
 
           {/* ── HISTORIAL · de la semana 31 hacia atrás, en UN solo selector ──
                  Reemplaza a 28 tarjetas que vivían en la misma tira y la
-                 obligaban a scroll horizontal. El `<select>` es `CustomSelect`
-                 y no el nativo: el menú nativo lo pinta el sistema y se come
-                 el color, que es como se fabrican los textos ilegibles.
-                 `searchable` porque son 28 y creciendo. */}
+                 obligaban a scroll horizontal. Va AL LADO del corte vigente,
+                 no debajo: debajo robaba un renglón entero. El `<select>` es
+                 `CustomSelect` y no el nativo: el menú nativo lo pinta el
+                 sistema y se come el color, que es como se fabrican los textos
+                 ilegibles. `searchable` porque son 28 y creciendo. */}
           {historial.length > 0 && (
-            <div className="px-3 pb-3 pt-1 border-t border-gray-100 flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 flex-shrink-0 pl-3 border-l border-gray-100">
               <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
                 Historial
               </span>
@@ -4753,6 +4766,7 @@ export default function ChurnPage() {
               })()}
             </div>
           )}
+          </div>
         </div>
       </div>
 
