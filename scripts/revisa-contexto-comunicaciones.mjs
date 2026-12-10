@@ -29,6 +29,7 @@
 import jitiPkg from 'jiti'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { readFile } from 'node:fs/promises'
 
 const crear = jitiPkg.createJiti ?? jitiPkg
 const RAIZ = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -283,6 +284,30 @@ console.log(`  ${cazados}/${PROHIBIDO.length} patrones cazaron el texto fabricad
 /* Y la otra mitad del control: el bloque BUENO no debe dispararlos, aunque
    contenga las mismas palabras dentro de la prohibición. Eso ya se comprobó
    arriba al correr PROHIBIDO sobre el contexto real. */
+
+/* ── EL AVISO DE CADENCIA ESTÁ ENCHUFADO ──────────────────────────────────
+ *
+ * El registro se rehace la primera semana de cada mes. Cuando el corte deja
+ * de ser de este mes, Atlas tiene que recibir un aviso ANTES de las cifras o
+ * las citará como si fueran de hoy: tiene la fecha delante y no sabe que esa
+ * fecha venció.
+ *
+ * ESTA COMPROBACIÓN ES ESTRUCTURAL Y SE DICE: mira el CÓDIGO, no la salida.
+ * No puede ser de salida porque hoy el corte está al día y el aviso —con
+ * razón— no se emite; exigirlo en el texto obligaría a emitir ruido
+ * permanente para que el detector estuviera contento, que es el detector
+ * mandando sobre el producto. Que el aviso DIGA lo correcto lo prueba
+ * `npm run test:cadencia` con el calendario en la mano; lo que falta cubrir
+ * aquí es que alguien borre la llamada, y eso es lo que caza esto. */
+console.log('\n  EL AVISO DE CADENCIA SIGUE ENCHUFADO (comprobación de código)\n')
+const fuenteAtlas = await readFile(path.join(RAIZ, 'lib/atlas-context.ts'), 'utf8')
+for (const [re, porque] of [
+  [/avisoParaIA\s*\(/, 'el contexto tiene que calcular el aviso de cadencia'],
+  [/_ccAviso\s*\?/, 'y tiene que ANTEPONERLO al bloque de comunicaciones'],
+]) {
+  if (re.test(fuenteAtlas)) ok(porque)
+  else falla(`${porque}  (${re})`)
+}
 
 console.log('\n  ' + '─'.repeat(70))
 if (fallos) {

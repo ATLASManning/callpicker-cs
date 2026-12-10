@@ -26,6 +26,7 @@ import { MARCO_SUMMARY } from './marco-atlas'
 import { CLIENTES_CANCELADOS } from './churn-cancelados-data'
 import { LECTURA_LIBRE } from './dueno'
 import { ligaConector } from './comunicaciones-liga'
+import { cadenciaDelCorte, avisoParaIA } from './comunicaciones-cadencia'
 import {
   barridoCacheado, comunicacionesDe, fraseParaAtlas, foliosUnicos,
 } from './comunicaciones-barrido'
@@ -1128,6 +1129,8 @@ ${topRiesgo || '    Ninguna en riesgo critico'}`
   const _ccReales = foliosUnicos(
     _ccVals.filter(m => m.medible && m.valor).map(m => m.valor!), 'real',
   ).length
+  /* Vacío cuando el corte es de este mes. Ver lib/comunicaciones-cadencia.ts. */
+  const _ccAviso = avisoParaIA(cadenciaDelCorte(_cc.cortadoEn, hoyEnMexico()))
 
   sections.push(
     `REGISTRO DE COMUNICACIONES — apartado «Comunicación» del tablero\n` +
@@ -1138,6 +1141,13 @@ ${topRiesgo || '    Ninguna en riesgo critico'}`
     `  el análisis de cada llamada (qué pedía el cliente, qué se resolvió, siguiente\n` +
     `  paso) y el canal de correo, que no existe en el tablero.\n` +
     `\n` +
+    /* EL ESTADO DE LA CADENCIA VA ANTES QUE EL DATO, no después.
+       El registro se rehace la primera semana de cada mes. Si el corte ya no
+       es de este mes y no se dice AQUÍ —arriba, donde se lee—, Atlas cita las
+       cifras como si fueran de hoy: tiene la fecha delante y no sabe que esa
+       fecha venció. Cuando está al día esta línea no existe, para no gastar
+       contexto en decir que todo va bien. */
+    (_ccAviso ? `  ${_ccAviso}\n\n` : '') +
     `  ── LO QUE SÍ SABES, desde el 9 dic 2026 ───────────────────────────────────\n` +
     `  Hay un CORTE del ${_cc.cortadoEn}: las ${_cc.porCid.size} cuentas de cartera, leídas\n` +
     `  una por una con sesión. ${_ccMed} se pudieron medir y ${_ccNo} NO.\n` +

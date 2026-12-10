@@ -42,6 +42,7 @@ import { ligaConector } from '@/lib/comunicaciones-liga'
 import { pastillaClara } from '@/lib/contraste'
 import type { ComunicacionesCuenta } from '@/lib/comunicaciones-barrido'
 import type { Medicion } from '@/lib/comunicaciones-tipos'
+import type { CadenciaCorte } from '@/lib/comunicaciones-cadencia'
 
 const INK   = '#202E3B'
 const INK_M = '#3D4B5C'
@@ -64,6 +65,7 @@ export default function CuentaComunicaciones({
   cid,
   cortadoEn,
   ultimoContactoKam,
+  cadencia,
 }: {
   medicion: Medicion<ComunicacionesCuenta>
   cid: string | null
@@ -71,7 +73,19 @@ export default function CuentaComunicaciones({
   /** Lo que la alerta de silencio mide: el último seguimiento de la mesa KAM
    *  que llegó al cliente. Se recibe para poder contrastar, no para pisarlo. */
   ultimoContactoKam: string | null
+  /** En qué punto de la cadencia mensual está el corte. Se calcula fuera
+   *  —esto es un componente de servidor y no debe mirar el reloj— y se pasa
+   *  entero para que el panel no tenga que saber la regla. */
+  cadencia: CadenciaCorte
 }) {
+  /* LAS TRES PASTILLAS, ARRIBA DEL TODO.
+     Estaban declaradas despues de `titulo`, que las usa: un `const`
+     leido antes de su declaracion revienta por TDZ, y la ficha entera
+     se cae con un error de runtime que ningun tipo atrapa. */
+  const pAviso = pastillaClara('#D97706', 0.12)
+  const pViejo = pastillaClara('#DC2626', 0.12)
+  const pBien  = pastillaClara('#0F766E', 0.12)
+
   const marco: React.CSSProperties = {
     background: '#fff', border: `1px solid ${BORDE}`, borderRadius: 12,
     padding: '16px 18px',
@@ -82,8 +96,23 @@ export default function CuentaComunicaciones({
       <span style={{ background: 'transparent', color: INK, fontSize: 12, fontWeight: 700, letterSpacing: 0.3 }}>
         REGISTRO DE COMUNICACIONES — TODO CALLPICKER
       </span>
-      <span style={{ background: FONDO, color: INK_M, fontSize: 10.5, fontWeight: 600, padding: '2px 7px', borderRadius: 5 }}>
-        corte {cortadoEn}
+      {/* LA FECHA DEL CORTE, Y SI ESA FECHA YA VENCIÓ.
+          Publicar sólo la fecha no basta: un asesor que lee «corte del
+          2026-12-09» el 20 de enero ve una fecha, no una advertencia, y toma
+          por actual una foto de seis semanas atrás. El registro se rehace la
+          primera semana de cada mes, así que el panel sabe en qué punto de
+          esa cadencia está. Los tres tonos son los que el panel YA calcula
+          con `pastillaClara`; no se inventa ninguno. */}
+      <span
+        title={cadencia.mensaje}
+        style={cadencia.estado === 'al_dia'
+          ? { background: FONDO, color: INK_M, fontSize: 10.5, fontWeight: 600, padding: '2px 7px', borderRadius: 5 }
+          : { ...(cadencia.estado === 'toca_ahora' ? pAviso : pViejo), fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 5 }}
+      >
+        {cadencia.estado === 'al_dia'   ? `corte ${cortadoEn}`
+         : cadencia.estado === 'toca_ahora' ? `corte ${cortadoEn} · TOCA REHACERLO`
+         : cadencia.estado === 'ilegible'   ? 'CORTE SIN FECHA LEGIBLE'
+         : `corte ${cortadoEn} · VENCIDO`}
       </span>
       {cid && (
         <a
@@ -101,6 +130,24 @@ export default function CuentaComunicaciones({
     </div>
   )
 
+  /* EL AVISO GRANDE, Y SÓLO CUANDO HACE FALTA.
+     La pastilla del título dice «VENCIDO» en tres palabras; eso basta para
+     que se note, no para que se entienda. Cuando el corte ya no es de este
+     mes, el asesor necesita saber QUÉ deja de ser cierto —un ticket abierto
+     puede estar cerrado, puede haber conversaciones que no aparecen—, y eso
+     no cabe en una pastilla.
+     Con el corte al día no se pinta nada: un aviso que sale siempre se
+     aprende a ignorar, y entonces tampoco se ve el día que importa. */
+  const avisoCadencia = cadencia.estado === 'al_dia' ? null : (
+    <div style={{
+      ...(cadencia.estado === 'toca_ahora' ? pAviso : pViejo),
+      fontSize: 12, fontWeight: 600, lineHeight: 1.6,
+      padding: '8px 10px', borderRadius: 8, marginBottom: 10,
+    }}>
+      {cadencia.mensaje}
+    </div>
+  )
+
   /* SECCIÓN FIJA: se pinta aunque no haya dato, y entonces DICE por qué.
      Esconderla haría que «sin comunicaciones» y «no se midió» se vieran
      igual, que es justo lo que no se puede colapsar. */
@@ -108,6 +155,7 @@ export default function CuentaComunicaciones({
     return (
       <div style={marco}>
         {titulo}
+        {avisoCadencia}
         <div style={{ fontSize: 12.5, color: INK_M, lineHeight: 1.7 }}>
           <strong><span style={{ background: 'transparent', color: INK }}>NO MEDIBLE.</span></strong>{' '}
           {medicion.motivo ?? 'sin motivo registrado'}{' '}
@@ -136,14 +184,12 @@ export default function CuentaComunicaciones({
     : null
   const nuncaKam = !ultimoContactoKam && !!v.ultima
 
-  const pAviso = pastillaClara('#D97706', 0.12)
-  const pViejo = pastillaClara('#DC2626', 0.12)
-  const pBien  = pastillaClara('#0F766E', 0.12)
   const pEdad  = d === null ? pBien : d > 60 ? pViejo : d > UMBRAL_DIAS ? pAviso : pBien
 
   return (
     <div style={marco}>
       {titulo}
+      {avisoCadencia}
 
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center', marginBottom: (sep !== null || nuncaKam) ? 10 : 0 }}>
         <span style={{ fontSize: 12.5, color: INK_M }}>

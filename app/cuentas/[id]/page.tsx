@@ -25,6 +25,7 @@ import EstadoCuentaBadge from '@/components/EstadoCuentaBadge'
 import CuentaBloqueoBanner from '@/components/CuentaBloqueoBanner'
 import CuentaVeredicto from '@/components/CuentaVeredicto'
 import CuentaComunicaciones from '@/components/CuentaComunicaciones'
+import { cadenciaDelCorte } from '@/lib/comunicaciones-cadencia'
 import { barridoCacheado, comunicacionesDe } from '@/lib/comunicaciones-barrido'
 import { llegoAlCliente } from '@/lib/contacto-cuenta'
 import { CompromisosDeCuenta } from '@/components/CompromisosSla'
@@ -524,6 +525,10 @@ export default async function CuentaDetailPage({ params }: Props) {
             cid={cuenta.cid ? String(cuenta.cid) : null}
             cortadoEn={comunicaciones.corte}
             ultimoContactoKam={ultimoContactoKam}
+            /* El reloj se mira AQUÍ y no dentro del panel: un componente que
+               lee la hora no se puede probar con el calendario en la mano, y
+               esta regla —primera semana de cada mes— sólo se prueba así. */
+            cadencia={cadenciaDelCorte(comunicaciones.corte, hoyEnMexico())}
           />
         </div>
       )}
