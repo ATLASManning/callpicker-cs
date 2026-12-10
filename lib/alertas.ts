@@ -731,11 +731,18 @@ export const LO_QUE_LA_APAGA: Record<Condicion, string> = {
  * **Era falso**, y llevaba meses siéndolo: las migraciones se corrieron y el
  * comentario se quedó.
  *
- * Se midió con `scripts/sonda-check-condicion.py`, que lo pregunta AL REVÉS
- * —intenta insertar cada valor y mira si el código es 23514, el del CHECK—.
- * Resultado: **las DOCE condiciones se aceptan, cero rechazos.** Y los
- * episodios guardados lo confirman por otro camino: `mesa` 27, `importe` 44,
- * `atencion` 26, `facturacion` 20.
+ * Se midió con `scripts/revisa-check-condicion-vivo.py`, que lo pregunta AL
+ * REVÉS: manda una fila incompleta y distingue «la base rechaza POR LA
+ * CONDICIÓN» de «rechaza por otra cosa». Resultado: **las DOCE se aceptan.**
+ * Y los episodios guardados lo confirman por otro camino: `mesa` 27,
+ * `importe` 44, `atencion` 26, `facturacion` 20.
+ *
+ * (Ese guion YA EXISTÍA y escribí un duplicado antes de encontrarlo. Lo
+ * busqué por el código de error que imaginé —23514— y por nombres que empiezan
+ * por «sonda», y él no usa ninguno de los dos: se llama `revisa-*` y lee el
+ * mensaje. Se busca por el ASUNTO —`condicion`, `CHECK`—, no por la
+ * implementación que uno habría escrito. Es la tercera vez que este guion
+ * tiene un gemelo: ver `544bf6c`. [[feedback-barrer-la-herramienta]])
  *
  * NO ES UN DETALLE DE DOCUMENTACIÓN. Un comentario así manda a escribir una
  * migración que ya existe y a pedirle a dirección un paso manual que no hace
